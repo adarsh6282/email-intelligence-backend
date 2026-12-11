@@ -1,0 +1,37 @@
+From: buyer@example.test
+To: analyst@example.test
+Subject: Revised synthetic renewal request
+Date: Fri, 11 Dec 2026 10:00:00 +0000
+Message-ID: <renewal-revised@example.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="renewal-fixture"
+
+--renewal-fixture
+Content-Type: text/plain; charset=utf-8
+
+Please report the estimated renewal total after the service credit.
+Can you confirm whether Finance has approved the renewal?
+
+On Thu, 10 Dec 2026 at 10:00 +0000, buyer@example.test wrote:
+> Please report the base renewal amount before applying any credit.
+
+--renewal-fixture
+Content-Type: application/pdf; name="renewal-estimate.pdf"
+Content-Disposition: attachment; filename="renewal-estimate.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2Jq
+CjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2Jq
+CjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIg
+NzkyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAw
+IFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNl
+Rm9udCAvQ291cmllciA+PgplbmRvYmoKNSAwIG9iago8PCAvTGVuZ3RoIDIxNiA+PgpzdHJlYW0K
+QlQgL0YxIDEyIFRmIDQ1IDcyMCBUZCAoU3ludGhldGljIHJlbmV3YWwgZXN0aW1hdGUpIFRqCjAg
+LTIyIFRkIChJdGVtICAgICAgICAgICAgICAgICAgICAgICAgIEFtb3VudCAoVVNEKSkgVGoKMCAt
+MjIgVGQgKEJhc2UgcmVuZXdhbCAgICAgICAgICAgICAgICAgMTIwMC4wMCkgVGoKMCAtMjIgVGQg
+KFNlcnZpY2UgY3JlZGl0ICAgICAgICAgICAgICAgIC03NS4yNSkgVGoKRVQKZW5kc3RyZWFtCmVu
+ZG9iagp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAw
+MDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyNDEgMDAwMDAgbiAK
+MDAwMDAwMDMwOSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDYgL1Jvb3QgMSAwIFIgPj4Kc3Rh
+cnR4cmVmCjU3NQolJUVPRgo=
+--renewal-fixture--
