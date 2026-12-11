@@ -1,14 +1,14 @@
 import express, { type Express } from 'express';
 import { resolve } from 'node:path';
 import { HealthController } from './controllers/health.controller.js';
-import { UploadController } from './controllers/upload.controller.js';
-import { LocalQuarantineRepository } from './repositories/local-quarantine.repository.js';
+import { EmailController } from './controllers/email.controller.js';
+import { EmailRepository } from './repositories/email.repository.js';
 import { createHealthRouter } from './routes/health.routes.js';
-import { createUploadRouter } from './routes/upload.routes.js';
+import { createEmailRouter } from './routes/email.routes.js';
 import { HealthService } from './services/health.service.js';
-import { UploadService } from './services/upload.service.js';
+import { EmailService } from './services/email.service.js';
 
-export function createApp(quarantineRoot = resolve(process.cwd(), '.data', 'quarantine')): Express {
+export function createApp(quarantineRoot?: string): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -16,8 +16,11 @@ export function createApp(quarantineRoot = resolve(process.cwd(), '.data', 'quar
   const healthController = new HealthController(healthService);
   app.use('/api/health', createHealthRouter(healthController));
 
-  const quarantine = new LocalQuarantineRepository(quarantineRoot);
-  app.use('/api/cases', createUploadRouter(new UploadController(new UploadService(quarantine))));
+  const quarantine = new EmailRepository(
+    quarantineRoot ?? resolve(process.cwd(), 'storage', 'quarantine'),
+    quarantineRoot === undefined ? resolve(process.cwd(), '.data', 'quarantine') : undefined,
+  );
+  app.use('/api/cases', createEmailRouter(new EmailController(new EmailService(quarantine))));
 
   return app;
 }

@@ -1,0 +1,121 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProcessingStatus {
+  RECEIVED
+  QUARANTINED
+  QUEUED
+  SCANNING
+  SCAN_FAILED
+  INFECTED
+  SCANNED_CLEAN
+  UPLOADING_TO_S3
+  STORED
+  EXTRACTING
+  CLEANING
+  VALIDATING
+  CHUNKING
+  EMBEDDING
+  INDEXING
+  READY
+  FAILED
+}
+
+enum ScanOutcome {
+  CLEAN
+  INFECTED
+  ERROR
+  LIMIT_EXCEEDED
+  INCOMPLETE
+}
+
+model StoredFile {
+  id         String   @id @default(uuid()) @db.Uuid
+  sha256     String   @db.Char(64)
+  byteLength Int
+  localKey   String   @unique
+  s3Bucket   String?
+  s3Key      String?
+  s3Version  String?
+  createdAt  DateTime @default(now())
+
+  email        Email?
+  attachments  Attachment[]
+  scanReceipts ScanReceipt[]
+
+  @@index([sha256])
+}
+
+model Email {
+  id               String    @id @default(uuid()) @db.Uuid
+  fileId           String    @unique @db.Uuid
+  originalFilename String?
+  messageId        String?
+  subject          String?
+  sender           String?
+  bodyText         String?   @db.Text
+  sentAt           DateTime?
+  createdAt        DateTime  @default(now())
+
+  file        StoredFile     @relation(fields: [fileId], references: [id])
+  attachments Attachment[]
+  job         ProcessingJob?
+  recipients  String?
+  cc          String?
+  bcc         String?
+  inReplyTo   String?
+  references  String?
+  bodyHtml    String? @db.Text
+  rawHeaders  Json?
+
+  @@index([messageId])
+}
+
+model Attachment {
+  id        String   @id @default(uuid()) @db.Uuid
+  emailId   String   @db.Uuid
+  fileId    String   @db.Uuid
+  mimePart  String
+  filename  String?
+  mediaType String?
+  createdAt DateTime @default(now())
+
+  email Email      @relation(fields: [emailId], references: [id])
+  file  StoredFile @relation(fields: [fileId], references: [id])
+
+  @@unique([emailId, mimePart])
+}
+
+model ProcessingJob {
+  id         String           @id @default(uuid()) @db.Uuid
+  emailId    String           @unique @db.Uuid
+  status     ProcessingStatus @default(RECEIVED)
+  queueJobId String?          @unique @db.Uuid
+  error      String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  email Email @relation(fields: [emailId], references: [id])
+}
+
+model ScanReceipt {
+  id          String      @id @default(uuid()) @db.Uuid
+  fileId      String      @db.Uuid
+  scannedHash String      @db.Char(64)
+  engine      String
+  signature   String?
+  outcome     ScanOutcome
+  detail      String?
+  createdAt   DateTime    @default(now())
+
+  file StoredFile @relation(fields: [fileId], references: [id])
+
+  @@index([fileId])
+}
