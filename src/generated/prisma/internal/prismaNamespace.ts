@@ -405,7 +405,8 @@ export const ModelName = {
   Document: 'Document',
   DocumentPage: 'DocumentPage',
   ExtractionBatch: 'ExtractionBatch',
-  SourceUnit: 'SourceUnit'
+  SourceUnit: 'SourceUnit',
+  PageRecovery: 'PageRecovery'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1091,6 +1092,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PageRecovery: {
+      payload: Prisma.$PageRecoveryPayload<ExtArgs>
+      fields: Prisma.PageRecoveryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PageRecoveryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PageRecoveryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>
+        }
+        findFirst: {
+          args: Prisma.PageRecoveryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PageRecoveryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>
+        }
+        findMany: {
+          args: Prisma.PageRecoveryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>[]
+        }
+        create: {
+          args: Prisma.PageRecoveryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>
+        }
+        createMany: {
+          args: Prisma.PageRecoveryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PageRecoveryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>[]
+        }
+        delete: {
+          args: Prisma.PageRecoveryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>
+        }
+        update: {
+          args: Prisma.PageRecoveryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>
+        }
+        deleteMany: {
+          args: Prisma.PageRecoveryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PageRecoveryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PageRecoveryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>[]
+        }
+        upsert: {
+          args: Prisma.PageRecoveryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageRecoveryPayload>
+        }
+        aggregate: {
+          args: Prisma.PageRecoveryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePageRecovery>
+        }
+        groupBy: {
+          args: Prisma.PageRecoveryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PageRecoveryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PageRecoveryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PageRecoveryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1293,6 +1368,26 @@ export const SourceUnitScalarFieldEnum = {
 export type SourceUnitScalarFieldEnum = (typeof SourceUnitScalarFieldEnum)[keyof typeof SourceUnitScalarFieldEnum]
 
 
+export const PageRecoveryScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  variantKey: 'variantKey',
+  rotation: 'rotation',
+  status: 'status',
+  imageSha256: 'imageSha256',
+  imageBytes: 'imageBytes',
+  metadata: 'metadata',
+  rawJson: 'rawJson',
+  rawSha256: 'rawSha256',
+  attempts: 'attempts',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PageRecoveryScalarFieldEnum = (typeof PageRecoveryScalarFieldEnum)[keyof typeof PageRecoveryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1307,6 +1402,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1528,6 +1630,34 @@ export type EnumSourceUnitTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 export type ListEnumSourceUnitTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SourceUnitType[]'>
     
 
+
+/**
+ * Reference to a field of type 'RecoveryStatus'
+ */
+export type EnumRecoveryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecoveryStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RecoveryStatus[]'
+ */
+export type ListEnumRecoveryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RecoveryStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1688,6 +1818,7 @@ export type GlobalOmitConfig = {
   documentPage?: Prisma.DocumentPageOmit
   extractionBatch?: Prisma.ExtractionBatchOmit
   sourceUnit?: Prisma.SourceUnitOmit
+  pageRecovery?: Prisma.PageRecoveryOmit
 }
 
 /* Types for Logging */

@@ -332,6 +332,7 @@ export type DocumentPageWhereInput = {
   extractionBatchId?: Prisma.UuidNullableFilter<"DocumentPage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryListRelationFilter
   extractionBatch?: Prisma.XOR<Prisma.ExtractionBatchNullableScalarRelationFilter, Prisma.ExtractionBatchWhereInput> | null
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
 }
@@ -355,6 +356,7 @@ export type DocumentPageOrderByWithRelationInput = {
   extractionBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  recoveryAttempts?: Prisma.PageRecoveryOrderByRelationAggregateInput
   extractionBatch?: Prisma.ExtractionBatchOrderByWithRelationInput
   document?: Prisma.DocumentOrderByWithRelationInput
 }
@@ -382,6 +384,7 @@ export type DocumentPageWhereUniqueInput = Prisma.AtLeast<{
   extractionBatchId?: Prisma.UuidNullableFilter<"DocumentPage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryListRelationFilter
   extractionBatch?: Prisma.XOR<Prisma.ExtractionBatchNullableScalarRelationFilter, Prisma.ExtractionBatchWhereInput> | null
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
 }, "id" | "documentId_pageNumber">
@@ -453,6 +456,7 @@ export type DocumentPageCreateInput = {
   qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  recoveryAttempts?: Prisma.PageRecoveryCreateNestedManyWithoutPageInput
   extractionBatch?: Prisma.ExtractionBatchCreateNestedOneWithoutPagesInput
   document: Prisma.DocumentCreateNestedOneWithoutPagesInput
 }
@@ -476,6 +480,7 @@ export type DocumentPageUncheckedCreateInput = {
   extractionBatchId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUncheckedCreateNestedManyWithoutPageInput
 }
 
 export type DocumentPageUpdateInput = {
@@ -495,6 +500,7 @@ export type DocumentPageUpdateInput = {
   qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUpdateManyWithoutPageNestedInput
   extractionBatch?: Prisma.ExtractionBatchUpdateOneWithoutPagesNestedInput
   document?: Prisma.DocumentUpdateOneRequiredWithoutPagesNestedInput
 }
@@ -518,6 +524,7 @@ export type DocumentPageUncheckedUpdateInput = {
   extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type DocumentPageCreateManyInput = {
@@ -673,6 +680,11 @@ export type DocumentPageSumOrderByAggregateInput = {
   nativeTextLength?: Prisma.SortOrder
 }
 
+export type DocumentPageScalarRelationFilter = {
+  is?: Prisma.DocumentPageWhereInput
+  isNot?: Prisma.DocumentPageWhereInput
+}
+
 export type DocumentPageCreateNestedManyWithoutDocumentInput = {
   create?: Prisma.XOR<Prisma.DocumentPageCreateWithoutDocumentInput, Prisma.DocumentPageUncheckedCreateWithoutDocumentInput> | Prisma.DocumentPageCreateWithoutDocumentInput[] | Prisma.DocumentPageUncheckedCreateWithoutDocumentInput[]
   connectOrCreate?: Prisma.DocumentPageCreateOrConnectWithoutDocumentInput | Prisma.DocumentPageCreateOrConnectWithoutDocumentInput[]
@@ -781,6 +793,20 @@ export type DocumentPageUncheckedUpdateManyWithoutExtractionBatchNestedInput = {
   deleteMany?: Prisma.DocumentPageScalarWhereInput | Prisma.DocumentPageScalarWhereInput[]
 }
 
+export type DocumentPageCreateNestedOneWithoutRecoveryAttemptsInput = {
+  create?: Prisma.XOR<Prisma.DocumentPageCreateWithoutRecoveryAttemptsInput, Prisma.DocumentPageUncheckedCreateWithoutRecoveryAttemptsInput>
+  connectOrCreate?: Prisma.DocumentPageCreateOrConnectWithoutRecoveryAttemptsInput
+  connect?: Prisma.DocumentPageWhereUniqueInput
+}
+
+export type DocumentPageUpdateOneRequiredWithoutRecoveryAttemptsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentPageCreateWithoutRecoveryAttemptsInput, Prisma.DocumentPageUncheckedCreateWithoutRecoveryAttemptsInput>
+  connectOrCreate?: Prisma.DocumentPageCreateOrConnectWithoutRecoveryAttemptsInput
+  upsert?: Prisma.DocumentPageUpsertWithoutRecoveryAttemptsInput
+  connect?: Prisma.DocumentPageWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentPageUpdateToOneWithWhereWithoutRecoveryAttemptsInput, Prisma.DocumentPageUpdateWithoutRecoveryAttemptsInput>, Prisma.DocumentPageUncheckedUpdateWithoutRecoveryAttemptsInput>
+}
+
 export type DocumentPageCreateWithoutDocumentInput = {
   id?: string
   pageNumber: number
@@ -798,6 +824,7 @@ export type DocumentPageCreateWithoutDocumentInput = {
   qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  recoveryAttempts?: Prisma.PageRecoveryCreateNestedManyWithoutPageInput
   extractionBatch?: Prisma.ExtractionBatchCreateNestedOneWithoutPagesInput
 }
 
@@ -819,6 +846,7 @@ export type DocumentPageUncheckedCreateWithoutDocumentInput = {
   extractionBatchId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUncheckedCreateNestedManyWithoutPageInput
 }
 
 export type DocumentPageCreateOrConnectWithoutDocumentInput = {
@@ -888,6 +916,7 @@ export type DocumentPageCreateWithoutExtractionBatchInput = {
   qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  recoveryAttempts?: Prisma.PageRecoveryCreateNestedManyWithoutPageInput
   document: Prisma.DocumentCreateNestedOneWithoutPagesInput
 }
 
@@ -909,6 +938,7 @@ export type DocumentPageUncheckedCreateWithoutExtractionBatchInput = {
   qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUncheckedCreateNestedManyWithoutPageInput
 }
 
 export type DocumentPageCreateOrConnectWithoutExtractionBatchInput = {
@@ -935,6 +965,106 @@ export type DocumentPageUpdateWithWhereUniqueWithoutExtractionBatchInput = {
 export type DocumentPageUpdateManyWithWhereWithoutExtractionBatchInput = {
   where: Prisma.DocumentPageScalarWhereInput
   data: Prisma.XOR<Prisma.DocumentPageUpdateManyMutationInput, Prisma.DocumentPageUncheckedUpdateManyWithoutExtractionBatchInput>
+}
+
+export type DocumentPageCreateWithoutRecoveryAttemptsInput = {
+  id?: string
+  pageNumber: number
+  width?: number | null
+  height?: number | null
+  rotation?: number | null
+  nativeTextLength?: number | null
+  requiresOCR?: boolean | null
+  inspectionStatus: $Enums.PageInspectionStatus
+  inspectionError?: string | null
+  extractionStatus?: $Enums.PageExtractionStatus
+  extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  extractionBatch?: Prisma.ExtractionBatchCreateNestedOneWithoutPagesInput
+  document: Prisma.DocumentCreateNestedOneWithoutPagesInput
+}
+
+export type DocumentPageUncheckedCreateWithoutRecoveryAttemptsInput = {
+  id?: string
+  documentId: string
+  pageNumber: number
+  width?: number | null
+  height?: number | null
+  rotation?: number | null
+  nativeTextLength?: number | null
+  requiresOCR?: boolean | null
+  inspectionStatus: $Enums.PageInspectionStatus
+  inspectionError?: string | null
+  extractionStatus?: $Enums.PageExtractionStatus
+  extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
+  extractionBatchId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DocumentPageCreateOrConnectWithoutRecoveryAttemptsInput = {
+  where: Prisma.DocumentPageWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentPageCreateWithoutRecoveryAttemptsInput, Prisma.DocumentPageUncheckedCreateWithoutRecoveryAttemptsInput>
+}
+
+export type DocumentPageUpsertWithoutRecoveryAttemptsInput = {
+  update: Prisma.XOR<Prisma.DocumentPageUpdateWithoutRecoveryAttemptsInput, Prisma.DocumentPageUncheckedUpdateWithoutRecoveryAttemptsInput>
+  create: Prisma.XOR<Prisma.DocumentPageCreateWithoutRecoveryAttemptsInput, Prisma.DocumentPageUncheckedCreateWithoutRecoveryAttemptsInput>
+  where?: Prisma.DocumentPageWhereInput
+}
+
+export type DocumentPageUpdateToOneWithWhereWithoutRecoveryAttemptsInput = {
+  where?: Prisma.DocumentPageWhereInput
+  data: Prisma.XOR<Prisma.DocumentPageUpdateWithoutRecoveryAttemptsInput, Prisma.DocumentPageUncheckedUpdateWithoutRecoveryAttemptsInput>
+}
+
+export type DocumentPageUpdateWithoutRecoveryAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  rotation?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nativeTextLength?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requiresOCR?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  inspectionStatus?: Prisma.EnumPageInspectionStatusFieldUpdateOperationsInput | $Enums.PageInspectionStatus
+  inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
+  extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extractionBatch?: Prisma.ExtractionBatchUpdateOneWithoutPagesNestedInput
+  document?: Prisma.DocumentUpdateOneRequiredWithoutPagesNestedInput
+}
+
+export type DocumentPageUncheckedUpdateWithoutRecoveryAttemptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  rotation?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nativeTextLength?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  requiresOCR?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  inspectionStatus?: Prisma.EnumPageInspectionStatusFieldUpdateOperationsInput | $Enums.PageInspectionStatus
+  inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
+  extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DocumentPageCreateManyDocumentInput = {
@@ -974,6 +1104,7 @@ export type DocumentPageUpdateWithoutDocumentInput = {
   qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUpdateManyWithoutPageNestedInput
   extractionBatch?: Prisma.ExtractionBatchUpdateOneWithoutPagesNestedInput
 }
 
@@ -995,6 +1126,7 @@ export type DocumentPageUncheckedUpdateWithoutDocumentInput = {
   extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type DocumentPageUncheckedUpdateManyWithoutDocumentInput = {
@@ -1054,6 +1186,7 @@ export type DocumentPageUpdateWithoutExtractionBatchInput = {
   qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUpdateManyWithoutPageNestedInput
   document?: Prisma.DocumentUpdateOneRequiredWithoutPagesNestedInput
 }
 
@@ -1075,6 +1208,7 @@ export type DocumentPageUncheckedUpdateWithoutExtractionBatchInput = {
   qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  recoveryAttempts?: Prisma.PageRecoveryUncheckedUpdateManyWithoutPageNestedInput
 }
 
 export type DocumentPageUncheckedUpdateManyWithoutExtractionBatchInput = {
@@ -1098,6 +1232,35 @@ export type DocumentPageUncheckedUpdateManyWithoutExtractionBatchInput = {
 }
 
 
+/**
+ * Count Type DocumentPageCountOutputType
+ */
+
+export type DocumentPageCountOutputType = {
+  recoveryAttempts: number
+}
+
+export type DocumentPageCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  recoveryAttempts?: boolean | DocumentPageCountOutputTypeCountRecoveryAttemptsArgs
+}
+
+/**
+ * DocumentPageCountOutputType without action
+ */
+export type DocumentPageCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentPageCountOutputType
+   */
+  select?: Prisma.DocumentPageCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DocumentPageCountOutputType without action
+ */
+export type DocumentPageCountOutputTypeCountRecoveryAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PageRecoveryWhereInput
+}
+
 
 export type DocumentPageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1118,8 +1281,10 @@ export type DocumentPageSelect<ExtArgs extends runtime.Types.Extensions.Internal
   extractionBatchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  recoveryAttempts?: boolean | Prisma.DocumentPage$recoveryAttemptsArgs<ExtArgs>
   extractionBatch?: boolean | Prisma.DocumentPage$extractionBatchArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.DocumentPageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["documentPage"]>
 
 export type DocumentPageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1191,8 +1356,10 @@ export type DocumentPageSelectScalar = {
 
 export type DocumentPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "pageNumber" | "width" | "height" | "rotation" | "nativeTextLength" | "requiresOCR" | "inspectionStatus" | "inspectionError" | "extractionStatus" | "extractionError" | "qualityStatus" | "qualityReport" | "qualityCheckedAt" | "extractionBatchId" | "createdAt" | "updatedAt", ExtArgs["result"]["documentPage"]>
 export type DocumentPageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  recoveryAttempts?: boolean | Prisma.DocumentPage$recoveryAttemptsArgs<ExtArgs>
   extractionBatch?: boolean | Prisma.DocumentPage$extractionBatchArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.DocumentPageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentPageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   extractionBatch?: boolean | Prisma.DocumentPage$extractionBatchArgs<ExtArgs>
@@ -1206,6 +1373,7 @@ export type DocumentPageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type $DocumentPagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DocumentPage"
   objects: {
+    recoveryAttempts: Prisma.$PageRecoveryPayload<ExtArgs>[]
     extractionBatch: Prisma.$ExtractionBatchPayload<ExtArgs> | null
     document: Prisma.$DocumentPayload<ExtArgs>
   }
@@ -1622,6 +1790,7 @@ readonly fields: DocumentPageFieldRefs;
  */
 export interface Prisma__DocumentPageClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  recoveryAttempts<T extends Prisma.DocumentPage$recoveryAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentPage$recoveryAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PageRecoveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   extractionBatch<T extends Prisma.DocumentPage$extractionBatchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentPage$extractionBatchArgs<ExtArgs>>): Prisma.Prisma__ExtractionBatchClient<runtime.Types.Result.GetResult<Prisma.$ExtractionBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2069,6 +2238,30 @@ export type DocumentPageDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many DocumentPages to delete.
    */
   limit?: number
+}
+
+/**
+ * DocumentPage.recoveryAttempts
+ */
+export type DocumentPage$recoveryAttemptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PageRecovery
+   */
+  select?: Prisma.PageRecoverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PageRecovery
+   */
+  omit?: Prisma.PageRecoveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PageRecoveryInclude<ExtArgs> | null
+  where?: Prisma.PageRecoveryWhereInput
+  orderBy?: Prisma.PageRecoveryOrderByWithRelationInput | Prisma.PageRecoveryOrderByWithRelationInput[]
+  cursor?: Prisma.PageRecoveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PageRecoveryScalarFieldEnum | Prisma.PageRecoveryScalarFieldEnum[]
 }
 
 /**

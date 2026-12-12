@@ -84,3 +84,8 @@ export type ExtractionBatch = Prisma.ExtractionBatchModel
  * 
  */
 export type SourceUnit = Prisma.SourceUnitModel
+/**
+ * Model PageRecovery
+ * 
+ */
+export type PageRecovery = Prisma.PageRecoveryModel

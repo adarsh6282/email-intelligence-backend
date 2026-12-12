@@ -175,6 +175,8 @@ model DocumentPage {
   qualityReport    Json?
   qualityCheckedAt DateTime?
 
+  recoveryAttempts PageRecovery[]
+
   extractionBatchId String? @db.Uuid
 
   extractionBatch ExtractionBatch? @relation(fields: [extractionBatchId], references: [id])
@@ -272,4 +274,37 @@ enum PageQualityStatus {
   NOT_CHECKED
   CHECKS_PASSED
   NEEDS_REVIEW
+}
+
+enum RecoveryStatus {
+  PENDING
+  PROCESSING
+  COMPLETE
+  FAILED
+}
+
+model PageRecovery {
+  id         String         @id @default(uuid()) @db.Uuid
+  pageId     String         @db.Uuid
+  variantKey String         @db.Char(64)
+  rotation   Int
+  status     RecoveryStatus @default(PENDING)
+
+  imageSha256 String @db.Char(64)
+  imageBytes  Bytes
+  metadata    Json
+
+  rawJson   String? @db.Text
+  rawSha256 String? @db.Char(64)
+
+  attempts Int     @default(0)
+  error    String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  page DocumentPage @relation(fields: [pageId], references: [id])
+
+  @@unique([pageId, variantKey])
+  @@index([pageId, status])
 }

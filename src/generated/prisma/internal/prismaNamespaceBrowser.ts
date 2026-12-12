@@ -59,7 +59,8 @@ export const ModelName = {
   Document: 'Document',
   DocumentPage: 'DocumentPage',
   ExtractionBatch: 'ExtractionBatch',
-  SourceUnit: 'SourceUnit'
+  SourceUnit: 'SourceUnit',
+  PageRecovery: 'PageRecovery'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -241,6 +242,26 @@ export const SourceUnitScalarFieldEnum = {
 export type SourceUnitScalarFieldEnum = (typeof SourceUnitScalarFieldEnum)[keyof typeof SourceUnitScalarFieldEnum]
 
 
+export const PageRecoveryScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  variantKey: 'variantKey',
+  rotation: 'rotation',
+  status: 'status',
+  imageSha256: 'imageSha256',
+  imageBytes: 'imageBytes',
+  metadata: 'metadata',
+  rawJson: 'rawJson',
+  rawSha256: 'rawSha256',
+  attempts: 'attempts',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PageRecoveryScalarFieldEnum = (typeof PageRecoveryScalarFieldEnum)[keyof typeof PageRecoveryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -255,6 +276,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

@@ -97,3 +97,13 @@ export const PageQualityStatus = {
 } as const
 
 export type PageQualityStatus = (typeof PageQualityStatus)[keyof typeof PageQualityStatus]
+
+
+export const RecoveryStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETE: 'COMPLETE',
+  FAILED: 'FAILED'
+} as const
+
+export type RecoveryStatus = (typeof RecoveryStatus)[keyof typeof RecoveryStatus]
