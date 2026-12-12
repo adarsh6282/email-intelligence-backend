@@ -410,7 +410,8 @@ export const ModelName = {
   PageVisualExtraction: 'PageVisualExtraction',
   FinancialCell: 'FinancialCell',
   TableContinuation: 'TableContinuation',
-  EmailThreadSegment: 'EmailThreadSegment'
+  EmailThreadSegment: 'EmailThreadSegment',
+  ValidationRun: 'ValidationRun'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell" | "tableContinuation" | "emailThreadSegment"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell" | "tableContinuation" | "emailThreadSegment" | "validationRun"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1466,6 +1467,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ValidationRun: {
+      payload: Prisma.$ValidationRunPayload<ExtArgs>
+      fields: Prisma.ValidationRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ValidationRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ValidationRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>
+        }
+        findFirst: {
+          args: Prisma.ValidationRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ValidationRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>
+        }
+        findMany: {
+          args: Prisma.ValidationRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>[]
+        }
+        create: {
+          args: Prisma.ValidationRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>
+        }
+        createMany: {
+          args: Prisma.ValidationRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ValidationRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>[]
+        }
+        delete: {
+          args: Prisma.ValidationRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>
+        }
+        update: {
+          args: Prisma.ValidationRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.ValidationRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ValidationRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ValidationRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.ValidationRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ValidationRunPayload>
+        }
+        aggregate: {
+          args: Prisma.ValidationRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateValidationRun>
+        }
+        groupBy: {
+          args: Prisma.ValidationRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ValidationRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ValidationRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ValidationRunCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1775,6 +1850,23 @@ export const EmailThreadSegmentScalarFieldEnum = {
 } as const
 
 export type EmailThreadSegmentScalarFieldEnum = (typeof EmailThreadSegmentScalarFieldEnum)[keyof typeof EmailThreadSegmentScalarFieldEnum]
+
+
+export const ValidationRunScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  revision: 'revision',
+  status: 'status',
+  totalPages: 'totalPages',
+  checkedPages: 'checkedPages',
+  blockingCount: 'blockingCount',
+  reviewCount: 'reviewCount',
+  reportJson: 'reportJson',
+  reportSha256: 'reportSha256',
+  createdAt: 'createdAt'
+} as const
+
+export type ValidationRunScalarFieldEnum = (typeof ValidationRunScalarFieldEnum)[keyof typeof ValidationRunScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2089,6 +2181,20 @@ export type EnumEmailSegmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<
 export type ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmailSegmentType[]'>
     
 
+
+/**
+ * Reference to a field of type 'ValidationStatus'
+ */
+export type EnumValidationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ValidationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ValidationStatus[]'
+ */
+export type ListEnumValidationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ValidationStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2254,6 +2360,7 @@ export type GlobalOmitConfig = {
   financialCell?: Prisma.FinancialCellOmit
   tableContinuation?: Prisma.TableContinuationOmit
   emailThreadSegment?: Prisma.EmailThreadSegmentOmit
+  validationRun?: Prisma.ValidationRunOmit
 }
 
 /* Types for Logging */

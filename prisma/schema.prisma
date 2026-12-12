@@ -149,6 +149,7 @@ model Document {
   inspectionStatus DocumentInspectionStatus @default(PENDING)
   createdAt        DateTime                 @default(now())
   updatedAt        DateTime                 @updatedAt
+  validationRuns   ValidationRun[]
 
   extractionBatchSize Int?
   extractionBatches   ExtractionBatch[]
@@ -456,4 +457,31 @@ model EmailThreadSegment {
 
   @@unique([emailId, ordinal, revision])
   @@index([emailId, sentAt])
+}
+
+enum ValidationStatus {
+  BLOCKED
+  REVIEW_REQUIRED
+  CHECKS_PASSED
+}
+
+model ValidationRun {
+  id         String           @id @default(uuid()) @db.Uuid
+  documentId String           @db.Uuid
+  revision   String
+  status     ValidationStatus
+
+  totalPages    Int
+  checkedPages  Int
+  blockingCount Int
+  reviewCount   Int
+
+  reportJson   String @db.Text
+  reportSha256 String @db.Char(64)
+
+  createdAt DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id])
+
+  @@index([documentId, createdAt])
 }

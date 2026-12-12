@@ -109,3 +109,8 @@ export type TableContinuation = Prisma.TableContinuationModel
  * 
  */
 export type EmailThreadSegment = Prisma.EmailThreadSegmentModel
+/**
+ * Model ValidationRun
+ * 
+ */
+export type ValidationRun = Prisma.ValidationRunModel

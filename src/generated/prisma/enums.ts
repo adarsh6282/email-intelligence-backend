@@ -135,3 +135,12 @@ export const EmailSegmentType = {
 } as const
 
 export type EmailSegmentType = (typeof EmailSegmentType)[keyof typeof EmailSegmentType]
+
+
+export const ValidationStatus = {
+  BLOCKED: 'BLOCKED',
+  REVIEW_REQUIRED: 'REVIEW_REQUIRED',
+  CHECKS_PASSED: 'CHECKS_PASSED'
+} as const
+
+export type ValidationStatus = (typeof ValidationStatus)[keyof typeof ValidationStatus]

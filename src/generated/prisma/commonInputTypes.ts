@@ -619,6 +619,23 @@ export type EnumEmailSegmentTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
 }
 
+export type EnumValidationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ValidationStatus | Prisma.EnumValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel> | $Enums.ValidationStatus
+}
+
+export type EnumValidationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ValidationStatus | Prisma.EnumValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumValidationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ValidationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1166,6 +1183,23 @@ export type NestedEnumEmailSegmentTypeWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumValidationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ValidationStatus | Prisma.EnumValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel> | $Enums.ValidationStatus
+}
+
+export type NestedEnumValidationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ValidationStatus | Prisma.EnumValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ValidationStatus[] | Prisma.ListEnumValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumValidationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ValidationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
 }
 
 

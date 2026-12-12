@@ -64,7 +64,8 @@ export const ModelName = {
   PageVisualExtraction: 'PageVisualExtraction',
   FinancialCell: 'FinancialCell',
   TableContinuation: 'TableContinuation',
-  EmailThreadSegment: 'EmailThreadSegment'
+  EmailThreadSegment: 'EmailThreadSegment',
+  ValidationRun: 'ValidationRun'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -353,6 +354,23 @@ export const EmailThreadSegmentScalarFieldEnum = {
 } as const
 
 export type EmailThreadSegmentScalarFieldEnum = (typeof EmailThreadSegmentScalarFieldEnum)[keyof typeof EmailThreadSegmentScalarFieldEnum]
+
+
+export const ValidationRunScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  revision: 'revision',
+  status: 'status',
+  totalPages: 'totalPages',
+  checkedPages: 'checkedPages',
+  blockingCount: 'blockingCount',
+  reviewCount: 'reviewCount',
+  reportJson: 'reportJson',
+  reportSha256: 'reportSha256',
+  createdAt: 'createdAt'
+} as const
+
+export type ValidationRunScalarFieldEnum = (typeof ValidationRunScalarFieldEnum)[keyof typeof ValidationRunScalarFieldEnum]
 
 
 export const SortOrder = {
