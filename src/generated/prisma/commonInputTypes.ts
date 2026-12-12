@@ -636,6 +636,23 @@ export type EnumValidationStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
 }
 
+export type EnumChunkTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChunkType | Prisma.EnumChunkTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumChunkTypeFilter<$PrismaModel> | $Enums.ChunkType
+}
+
+export type EnumChunkTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChunkType | Prisma.EnumChunkTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumChunkTypeWithAggregatesFilter<$PrismaModel> | $Enums.ChunkType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumChunkTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumChunkTypeFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1200,6 +1217,23 @@ export type NestedEnumValidationStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumValidationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumChunkTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChunkType | Prisma.EnumChunkTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumChunkTypeFilter<$PrismaModel> | $Enums.ChunkType
+}
+
+export type NestedEnumChunkTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChunkType | Prisma.EnumChunkTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ChunkType[] | Prisma.ListEnumChunkTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumChunkTypeWithAggregatesFilter<$PrismaModel> | $Enums.ChunkType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumChunkTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumChunkTypeFilter<$PrismaModel>
 }
 
 

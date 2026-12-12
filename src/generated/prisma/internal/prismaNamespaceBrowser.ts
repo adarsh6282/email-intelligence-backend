@@ -65,7 +65,8 @@ export const ModelName = {
   FinancialCell: 'FinancialCell',
   TableContinuation: 'TableContinuation',
   EmailThreadSegment: 'EmailThreadSegment',
-  ValidationRun: 'ValidationRun'
+  ValidationRun: 'ValidationRun',
+  Chunk: 'Chunk'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -371,6 +372,28 @@ export const ValidationRunScalarFieldEnum = {
 } as const
 
 export type ValidationRunScalarFieldEnum = (typeof ValidationRunScalarFieldEnum)[keyof typeof ValidationRunScalarFieldEnum]
+
+
+export const ChunkScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  chunkKey: 'chunkKey',
+  revision: 'revision',
+  type: 'type',
+  content: 'content',
+  contentSha256: 'contentSha256',
+  tokenCount: 'tokenCount',
+  ordinal: 'ordinal',
+  pageNumbers: 'pageNumbers',
+  sourceUnitIds: 'sourceUnitIds',
+  threadSegmentId: 'threadSegmentId',
+  visualExtractionId: 'visualExtractionId',
+  evidenceJson: 'evidenceJson',
+  needsReview: 'needsReview',
+  createdAt: 'createdAt'
+} as const
+
+export type ChunkScalarFieldEnum = (typeof ChunkScalarFieldEnum)[keyof typeof ChunkScalarFieldEnum]
 
 
 export const SortOrder = {

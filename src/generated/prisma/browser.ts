@@ -92,3 +92,8 @@ export type EmailThreadSegment = Prisma.EmailThreadSegmentModel
  * 
  */
 export type ValidationRun = Prisma.ValidationRunModel
+/**
+ * Model Chunk
+ * 
+ */
+export type Chunk = Prisma.ChunkModel

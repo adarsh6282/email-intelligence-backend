@@ -144,3 +144,14 @@ export const ValidationStatus = {
 } as const
 
 export type ValidationStatus = (typeof ValidationStatus)[keyof typeof ValidationStatus]
+
+
+export const ChunkType = {
+  NARRATIVE: 'NARRATIVE',
+  TABLE: 'TABLE',
+  CHART: 'CHART',
+  PICTURE: 'PICTURE',
+  EMAIL: 'EMAIL'
+} as const
+
+export type ChunkType = (typeof ChunkType)[keyof typeof ChunkType]
