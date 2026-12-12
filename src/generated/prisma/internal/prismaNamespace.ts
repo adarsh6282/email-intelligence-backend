@@ -408,7 +408,8 @@ export const ModelName = {
   SourceUnit: 'SourceUnit',
   PageRecovery: 'PageRecovery',
   PageVisualExtraction: 'PageVisualExtraction',
-  FinancialCell: 'FinancialCell'
+  FinancialCell: 'FinancialCell',
+  TableContinuation: 'TableContinuation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell" | "tableContinuation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1316,6 +1317,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TableContinuation: {
+      payload: Prisma.$TableContinuationPayload<ExtArgs>
+      fields: Prisma.TableContinuationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TableContinuationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TableContinuationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>
+        }
+        findFirst: {
+          args: Prisma.TableContinuationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TableContinuationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>
+        }
+        findMany: {
+          args: Prisma.TableContinuationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>[]
+        }
+        create: {
+          args: Prisma.TableContinuationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>
+        }
+        createMany: {
+          args: Prisma.TableContinuationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TableContinuationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>[]
+        }
+        delete: {
+          args: Prisma.TableContinuationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>
+        }
+        update: {
+          args: Prisma.TableContinuationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>
+        }
+        deleteMany: {
+          args: Prisma.TableContinuationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TableContinuationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TableContinuationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>[]
+        }
+        upsert: {
+          args: Prisma.TableContinuationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TableContinuationPayload>
+        }
+        aggregate: {
+          args: Prisma.TableContinuationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTableContinuation>
+        }
+        groupBy: {
+          args: Prisma.TableContinuationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TableContinuationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TableContinuationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TableContinuationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1582,6 +1657,25 @@ export const FinancialCellScalarFieldEnum = {
 } as const
 
 export type FinancialCellScalarFieldEnum = (typeof FinancialCellScalarFieldEnum)[keyof typeof FinancialCellScalarFieldEnum]
+
+
+export const TableContinuationScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  previousTableId: 'previousTableId',
+  nextTableId: 'nextTableId',
+  previousPage: 'previousPage',
+  nextPage: 'nextPage',
+  previousBatchHash: 'previousBatchHash',
+  nextBatchHash: 'nextBatchHash',
+  revision: 'revision',
+  status: 'status',
+  evidenceJson: 'evidenceJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TableContinuationScalarFieldEnum = (typeof TableContinuationScalarFieldEnum)[keyof typeof TableContinuationScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1868,6 +1962,20 @@ export type EnumFinancialCellStatusFieldRefInput<$PrismaModel> = FieldRefInputTy
 export type ListEnumFinancialCellStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FinancialCellStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'TableContinuationStatus'
+ */
+export type EnumTableContinuationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableContinuationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TableContinuationStatus[]'
+ */
+export type ListEnumTableContinuationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableContinuationStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2031,6 +2139,7 @@ export type GlobalOmitConfig = {
   pageRecovery?: Prisma.PageRecoveryOmit
   pageVisualExtraction?: Prisma.PageVisualExtractionOmit
   financialCell?: Prisma.FinancialCellOmit
+  tableContinuation?: Prisma.TableContinuationOmit
 }
 
 /* Types for Logging */

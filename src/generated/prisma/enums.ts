@@ -117,3 +117,12 @@ export const FinancialCellStatus = {
 } as const
 
 export type FinancialCellStatus = (typeof FinancialCellStatus)[keyof typeof FinancialCellStatus]
+
+
+export const TableContinuationStatus = {
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  CONFIRMED: 'CONFIRMED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type TableContinuationStatus = (typeof TableContinuationStatus)[keyof typeof TableContinuationStatus]

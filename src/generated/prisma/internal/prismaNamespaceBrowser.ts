@@ -62,7 +62,8 @@ export const ModelName = {
   SourceUnit: 'SourceUnit',
   PageRecovery: 'PageRecovery',
   PageVisualExtraction: 'PageVisualExtraction',
-  FinancialCell: 'FinancialCell'
+  FinancialCell: 'FinancialCell',
+  TableContinuation: 'TableContinuation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -308,6 +309,25 @@ export const FinancialCellScalarFieldEnum = {
 } as const
 
 export type FinancialCellScalarFieldEnum = (typeof FinancialCellScalarFieldEnum)[keyof typeof FinancialCellScalarFieldEnum]
+
+
+export const TableContinuationScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  previousTableId: 'previousTableId',
+  nextTableId: 'nextTableId',
+  previousPage: 'previousPage',
+  nextPage: 'nextPage',
+  previousBatchHash: 'previousBatchHash',
+  nextBatchHash: 'nextBatchHash',
+  revision: 'revision',
+  status: 'status',
+  evidenceJson: 'evidenceJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TableContinuationScalarFieldEnum = (typeof TableContinuationScalarFieldEnum)[keyof typeof TableContinuationScalarFieldEnum]
 
 
 export const SortOrder = {

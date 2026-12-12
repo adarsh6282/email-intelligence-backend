@@ -253,6 +253,7 @@ export type DocumentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   extractionBatchSize?: Prisma.IntNullableFilter<"Document"> | number | null
   extractionBatches?: Prisma.ExtractionBatchListRelationFilter
+  tableContinuations?: Prisma.TableContinuationListRelationFilter
   attachment?: Prisma.XOR<Prisma.AttachmentScalarRelationFilter, Prisma.AttachmentWhereInput>
   pages?: Prisma.DocumentPageListRelationFilter
 }
@@ -268,6 +269,7 @@ export type DocumentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   extractionBatchSize?: Prisma.SortOrderInput | Prisma.SortOrder
   extractionBatches?: Prisma.ExtractionBatchOrderByRelationAggregateInput
+  tableContinuations?: Prisma.TableContinuationOrderByRelationAggregateInput
   attachment?: Prisma.AttachmentOrderByWithRelationInput
   pages?: Prisma.DocumentPageOrderByRelationAggregateInput
 }
@@ -286,6 +288,7 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   extractionBatchSize?: Prisma.IntNullableFilter<"Document"> | number | null
   extractionBatches?: Prisma.ExtractionBatchListRelationFilter
+  tableContinuations?: Prisma.TableContinuationListRelationFilter
   attachment?: Prisma.XOR<Prisma.AttachmentScalarRelationFilter, Prisma.AttachmentWhereInput>
   pages?: Prisma.DocumentPageListRelationFilter
 }, "id" | "attachmentId">
@@ -332,6 +335,7 @@ export type DocumentCreateInput = {
   updatedAt?: Date | string
   extractionBatchSize?: number | null
   extractionBatches?: Prisma.ExtractionBatchCreateNestedManyWithoutDocumentInput
+  tableContinuations?: Prisma.TableContinuationCreateNestedManyWithoutDocumentInput
   attachment: Prisma.AttachmentCreateNestedOneWithoutDocumentInput
   pages?: Prisma.DocumentPageCreateNestedManyWithoutDocumentInput
 }
@@ -347,6 +351,7 @@ export type DocumentUncheckedCreateInput = {
   updatedAt?: Date | string
   extractionBatchSize?: number | null
   extractionBatches?: Prisma.ExtractionBatchUncheckedCreateNestedManyWithoutDocumentInput
+  tableContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutDocumentInput
   pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutDocumentInput
 }
 
@@ -360,6 +365,7 @@ export type DocumentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   extractionBatches?: Prisma.ExtractionBatchUpdateManyWithoutDocumentNestedInput
+  tableContinuations?: Prisma.TableContinuationUpdateManyWithoutDocumentNestedInput
   attachment?: Prisma.AttachmentUpdateOneRequiredWithoutDocumentNestedInput
   pages?: Prisma.DocumentPageUpdateManyWithoutDocumentNestedInput
 }
@@ -375,6 +381,7 @@ export type DocumentUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   extractionBatches?: Prisma.ExtractionBatchUncheckedUpdateManyWithoutDocumentNestedInput
+  tableContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutDocumentNestedInput
   pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
@@ -541,6 +548,20 @@ export type DocumentUpdateOneRequiredWithoutExtractionBatchesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutExtractionBatchesInput, Prisma.DocumentUpdateWithoutExtractionBatchesInput>, Prisma.DocumentUncheckedUpdateWithoutExtractionBatchesInput>
 }
 
+export type DocumentCreateNestedOneWithoutTableContinuationsInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutTableContinuationsInput, Prisma.DocumentUncheckedCreateWithoutTableContinuationsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutTableContinuationsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutTableContinuationsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutTableContinuationsInput, Prisma.DocumentUncheckedCreateWithoutTableContinuationsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutTableContinuationsInput
+  upsert?: Prisma.DocumentUpsertWithoutTableContinuationsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutTableContinuationsInput, Prisma.DocumentUpdateWithoutTableContinuationsInput>, Prisma.DocumentUncheckedUpdateWithoutTableContinuationsInput>
+}
+
 export type DocumentCreateWithoutAttachmentInput = {
   id?: string
   sourceSha256: string
@@ -551,6 +572,7 @@ export type DocumentCreateWithoutAttachmentInput = {
   updatedAt?: Date | string
   extractionBatchSize?: number | null
   extractionBatches?: Prisma.ExtractionBatchCreateNestedManyWithoutDocumentInput
+  tableContinuations?: Prisma.TableContinuationCreateNestedManyWithoutDocumentInput
   pages?: Prisma.DocumentPageCreateNestedManyWithoutDocumentInput
 }
 
@@ -564,6 +586,7 @@ export type DocumentUncheckedCreateWithoutAttachmentInput = {
   updatedAt?: Date | string
   extractionBatchSize?: number | null
   extractionBatches?: Prisma.ExtractionBatchUncheckedCreateNestedManyWithoutDocumentInput
+  tableContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutDocumentInput
   pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutDocumentInput
 }
 
@@ -593,6 +616,7 @@ export type DocumentUpdateWithoutAttachmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   extractionBatches?: Prisma.ExtractionBatchUpdateManyWithoutDocumentNestedInput
+  tableContinuations?: Prisma.TableContinuationUpdateManyWithoutDocumentNestedInput
   pages?: Prisma.DocumentPageUpdateManyWithoutDocumentNestedInput
 }
 
@@ -606,6 +630,7 @@ export type DocumentUncheckedUpdateWithoutAttachmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   extractionBatches?: Prisma.ExtractionBatchUncheckedUpdateManyWithoutDocumentNestedInput
+  tableContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutDocumentNestedInput
   pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
@@ -619,6 +644,7 @@ export type DocumentCreateWithoutPagesInput = {
   updatedAt?: Date | string
   extractionBatchSize?: number | null
   extractionBatches?: Prisma.ExtractionBatchCreateNestedManyWithoutDocumentInput
+  tableContinuations?: Prisma.TableContinuationCreateNestedManyWithoutDocumentInput
   attachment: Prisma.AttachmentCreateNestedOneWithoutDocumentInput
 }
 
@@ -633,6 +659,7 @@ export type DocumentUncheckedCreateWithoutPagesInput = {
   updatedAt?: Date | string
   extractionBatchSize?: number | null
   extractionBatches?: Prisma.ExtractionBatchUncheckedCreateNestedManyWithoutDocumentInput
+  tableContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutPagesInput = {
@@ -661,6 +688,7 @@ export type DocumentUpdateWithoutPagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   extractionBatches?: Prisma.ExtractionBatchUpdateManyWithoutDocumentNestedInput
+  tableContinuations?: Prisma.TableContinuationUpdateManyWithoutDocumentNestedInput
   attachment?: Prisma.AttachmentUpdateOneRequiredWithoutDocumentNestedInput
 }
 
@@ -675,6 +703,7 @@ export type DocumentUncheckedUpdateWithoutPagesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   extractionBatches?: Prisma.ExtractionBatchUncheckedUpdateManyWithoutDocumentNestedInput
+  tableContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutExtractionBatchesInput = {
@@ -686,6 +715,7 @@ export type DocumentCreateWithoutExtractionBatchesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   extractionBatchSize?: number | null
+  tableContinuations?: Prisma.TableContinuationCreateNestedManyWithoutDocumentInput
   attachment: Prisma.AttachmentCreateNestedOneWithoutDocumentInput
   pages?: Prisma.DocumentPageCreateNestedManyWithoutDocumentInput
 }
@@ -700,6 +730,7 @@ export type DocumentUncheckedCreateWithoutExtractionBatchesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   extractionBatchSize?: number | null
+  tableContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutDocumentInput
   pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutDocumentInput
 }
 
@@ -728,6 +759,7 @@ export type DocumentUpdateWithoutExtractionBatchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableContinuations?: Prisma.TableContinuationUpdateManyWithoutDocumentNestedInput
   attachment?: Prisma.AttachmentUpdateOneRequiredWithoutDocumentNestedInput
   pages?: Prisma.DocumentPageUpdateManyWithoutDocumentNestedInput
 }
@@ -742,6 +774,79 @@ export type DocumentUncheckedUpdateWithoutExtractionBatchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutDocumentNestedInput
+  pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutTableContinuationsInput = {
+  id?: string
+  sourceSha256: string
+  filename?: string | null
+  totalPages: number
+  inspectionStatus?: $Enums.DocumentInspectionStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  extractionBatchSize?: number | null
+  extractionBatches?: Prisma.ExtractionBatchCreateNestedManyWithoutDocumentInput
+  attachment: Prisma.AttachmentCreateNestedOneWithoutDocumentInput
+  pages?: Prisma.DocumentPageCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutTableContinuationsInput = {
+  id?: string
+  attachmentId: string
+  sourceSha256: string
+  filename?: string | null
+  totalPages: number
+  inspectionStatus?: $Enums.DocumentInspectionStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  extractionBatchSize?: number | null
+  extractionBatches?: Prisma.ExtractionBatchUncheckedCreateNestedManyWithoutDocumentInput
+  pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutTableContinuationsInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutTableContinuationsInput, Prisma.DocumentUncheckedCreateWithoutTableContinuationsInput>
+}
+
+export type DocumentUpsertWithoutTableContinuationsInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutTableContinuationsInput, Prisma.DocumentUncheckedUpdateWithoutTableContinuationsInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutTableContinuationsInput, Prisma.DocumentUncheckedCreateWithoutTableContinuationsInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutTableContinuationsInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutTableContinuationsInput, Prisma.DocumentUncheckedUpdateWithoutTableContinuationsInput>
+}
+
+export type DocumentUpdateWithoutTableContinuationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceSha256?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalPages?: Prisma.IntFieldUpdateOperationsInput | number
+  inspectionStatus?: Prisma.EnumDocumentInspectionStatusFieldUpdateOperationsInput | $Enums.DocumentInspectionStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  extractionBatches?: Prisma.ExtractionBatchUpdateManyWithoutDocumentNestedInput
+  attachment?: Prisma.AttachmentUpdateOneRequiredWithoutDocumentNestedInput
+  pages?: Prisma.DocumentPageUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutTableContinuationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  attachmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceSha256?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalPages?: Prisma.IntFieldUpdateOperationsInput | number
+  inspectionStatus?: Prisma.EnumDocumentInspectionStatusFieldUpdateOperationsInput | $Enums.DocumentInspectionStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extractionBatchSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  extractionBatches?: Prisma.ExtractionBatchUncheckedUpdateManyWithoutDocumentNestedInput
   pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
@@ -752,11 +857,13 @@ export type DocumentUncheckedUpdateWithoutExtractionBatchesInput = {
 
 export type DocumentCountOutputType = {
   extractionBatches: number
+  tableContinuations: number
   pages: number
 }
 
 export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   extractionBatches?: boolean | DocumentCountOutputTypeCountExtractionBatchesArgs
+  tableContinuations?: boolean | DocumentCountOutputTypeCountTableContinuationsArgs
   pages?: boolean | DocumentCountOutputTypeCountPagesArgs
 }
 
@@ -780,6 +887,13 @@ export type DocumentCountOutputTypeCountExtractionBatchesArgs<ExtArgs extends ru
 /**
  * DocumentCountOutputType without action
  */
+export type DocumentCountOutputTypeCountTableContinuationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TableContinuationWhereInput
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
 export type DocumentCountOutputTypeCountPagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DocumentPageWhereInput
 }
@@ -796,6 +910,7 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   extractionBatchSize?: boolean
   extractionBatches?: boolean | Prisma.Document$extractionBatchesArgs<ExtArgs>
+  tableContinuations?: boolean | Prisma.Document$tableContinuationsArgs<ExtArgs>
   attachment?: boolean | Prisma.AttachmentDefaultArgs<ExtArgs>
   pages?: boolean | Prisma.Document$pagesArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
@@ -842,6 +957,7 @@ export type DocumentSelectScalar = {
 export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "attachmentId" | "sourceSha256" | "filename" | "totalPages" | "inspectionStatus" | "createdAt" | "updatedAt" | "extractionBatchSize", ExtArgs["result"]["document"]>
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   extractionBatches?: boolean | Prisma.Document$extractionBatchesArgs<ExtArgs>
+  tableContinuations?: boolean | Prisma.Document$tableContinuationsArgs<ExtArgs>
   attachment?: boolean | Prisma.AttachmentDefaultArgs<ExtArgs>
   pages?: boolean | Prisma.Document$pagesArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
@@ -857,6 +973,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Document"
   objects: {
     extractionBatches: Prisma.$ExtractionBatchPayload<ExtArgs>[]
+    tableContinuations: Prisma.$TableContinuationPayload<ExtArgs>[]
     attachment: Prisma.$AttachmentPayload<ExtArgs>
     pages: Prisma.$DocumentPagePayload<ExtArgs>[]
   }
@@ -1265,6 +1382,7 @@ readonly fields: DocumentFieldRefs;
 export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   extractionBatches<T extends Prisma.Document$extractionBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$extractionBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtractionBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tableContinuations<T extends Prisma.Document$tableContinuationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$tableContinuationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TableContinuationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachment<T extends Prisma.AttachmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttachmentDefaultArgs<ExtArgs>>): Prisma.Prisma__AttachmentClient<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   pages<T extends Prisma.Document$pagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$pagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1727,6 +1845,30 @@ export type Document$extractionBatchesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.ExtractionBatchScalarFieldEnum | Prisma.ExtractionBatchScalarFieldEnum[]
+}
+
+/**
+ * Document.tableContinuations
+ */
+export type Document$tableContinuationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TableContinuation
+   */
+  select?: Prisma.TableContinuationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TableContinuation
+   */
+  omit?: Prisma.TableContinuationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TableContinuationInclude<ExtArgs> | null
+  where?: Prisma.TableContinuationWhereInput
+  orderBy?: Prisma.TableContinuationOrderByWithRelationInput | Prisma.TableContinuationOrderByWithRelationInput[]
+  cursor?: Prisma.TableContinuationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TableContinuationScalarFieldEnum | Prisma.TableContinuationScalarFieldEnum[]
 }
 
 /**

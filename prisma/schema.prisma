@@ -151,6 +151,7 @@ model Document {
 
   extractionBatchSize Int?
   extractionBatches   ExtractionBatch[]
+  tableContinuations  TableContinuation[]
 
   attachment Attachment     @relation(fields: [attachmentId], references: [id])
   pages      DocumentPage[]
@@ -247,6 +248,9 @@ model SourceUnit {
   rawText        String?         @db.Text
   cleanText      String?         @db.Text
   financialCells FinancialCell[]
+
+  outgoingContinuations TableContinuation[] @relation("PreviousTable")
+  incomingContinuations TableContinuation[] @relation("NextTable")
 
   rowStart    Int?
   rowEnd      Int?
@@ -379,4 +383,38 @@ model FinancialCell {
   @@unique([sourceUnitId, revision])
   @@index([status])
   @@index([currency])
+}
+
+enum TableContinuationStatus {
+  PENDING_REVIEW
+  CONFIRMED
+  REJECTED
+}
+
+model TableContinuation {
+  id              String @id @default(uuid()) @db.Uuid
+  documentId      String @db.Uuid
+  previousTableId String @db.Uuid
+  nextTableId     String @db.Uuid
+
+  previousPage Int
+  nextPage     Int
+
+  previousBatchHash String @db.Char(64)
+  nextBatchHash     String @db.Char(64)
+
+  revision String
+  status   TableContinuationStatus @default(PENDING_REVIEW)
+
+  evidenceJson String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  document      Document   @relation(fields: [documentId], references: [id])
+  previousTable SourceUnit @relation("PreviousTable", fields: [previousTableId], references: [id])
+  nextTable     SourceUnit @relation("NextTable", fields: [nextTableId], references: [id])
+
+  @@unique([previousTableId, nextTableId, revision])
+  @@index([documentId, status])
 }

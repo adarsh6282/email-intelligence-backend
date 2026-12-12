@@ -585,6 +585,23 @@ export type EnumFinancialCellStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumFinancialCellStatusFilter<$PrismaModel>
 }
 
+export type EnumTableContinuationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TableContinuationStatus | Prisma.EnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel> | $Enums.TableContinuationStatus
+}
+
+export type EnumTableContinuationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TableContinuationStatus | Prisma.EnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTableContinuationStatusWithAggregatesFilter<$PrismaModel> | $Enums.TableContinuationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1098,6 +1115,23 @@ export type NestedEnumFinancialCellStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumFinancialCellStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumFinancialCellStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTableContinuationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TableContinuationStatus | Prisma.EnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel> | $Enums.TableContinuationStatus
+}
+
+export type NestedEnumTableContinuationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TableContinuationStatus | Prisma.EnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TableContinuationStatus[] | Prisma.ListEnumTableContinuationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTableContinuationStatusWithAggregatesFilter<$PrismaModel> | $Enums.TableContinuationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
 }
 
 

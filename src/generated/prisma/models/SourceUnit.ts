@@ -365,6 +365,8 @@ export type SourceUnitWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"SourceUnit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SourceUnit"> | Date | string
   financialCells?: Prisma.FinancialCellListRelationFilter
+  outgoingContinuations?: Prisma.TableContinuationListRelationFilter
+  incomingContinuations?: Prisma.TableContinuationListRelationFilter
   batch?: Prisma.XOR<Prisma.ExtractionBatchScalarRelationFilter, Prisma.ExtractionBatchWhereInput>
 }
 
@@ -392,6 +394,8 @@ export type SourceUnitOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   financialCells?: Prisma.FinancialCellOrderByRelationAggregateInput
+  outgoingContinuations?: Prisma.TableContinuationOrderByRelationAggregateInput
+  incomingContinuations?: Prisma.TableContinuationOrderByRelationAggregateInput
   batch?: Prisma.ExtractionBatchOrderByWithRelationInput
 }
 
@@ -423,6 +427,8 @@ export type SourceUnitWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"SourceUnit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SourceUnit"> | Date | string
   financialCells?: Prisma.FinancialCellListRelationFilter
+  outgoingContinuations?: Prisma.TableContinuationListRelationFilter
+  incomingContinuations?: Prisma.TableContinuationListRelationFilter
   batch?: Prisma.XOR<Prisma.ExtractionBatchScalarRelationFilter, Prisma.ExtractionBatchWhereInput>
 }, "id" | "batchId_sourceKey">
 
@@ -507,6 +513,8 @@ export type SourceUnitCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   financialCells?: Prisma.FinancialCellCreateNestedManyWithoutSourceUnitInput
+  outgoingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutPreviousTableInput
+  incomingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutNextTableInput
   batch: Prisma.ExtractionBatchCreateNestedOneWithoutSourceUnitsInput
 }
 
@@ -534,6 +542,8 @@ export type SourceUnitUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   financialCells?: Prisma.FinancialCellUncheckedCreateNestedManyWithoutSourceUnitInput
+  outgoingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutPreviousTableInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutNextTableInput
 }
 
 export type SourceUnitUpdateInput = {
@@ -559,6 +569,8 @@ export type SourceUnitUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   financialCells?: Prisma.FinancialCellUpdateManyWithoutSourceUnitNestedInput
+  outgoingContinuations?: Prisma.TableContinuationUpdateManyWithoutPreviousTableNestedInput
+  incomingContinuations?: Prisma.TableContinuationUpdateManyWithoutNextTableNestedInput
   batch?: Prisma.ExtractionBatchUpdateOneRequiredWithoutSourceUnitsNestedInput
 }
 
@@ -586,6 +598,8 @@ export type SourceUnitUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   financialCells?: Prisma.FinancialCellUncheckedUpdateManyWithoutSourceUnitNestedInput
+  outgoingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutPreviousTableNestedInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutNextTableNestedInput
 }
 
 export type SourceUnitCreateManyInput = {
@@ -869,6 +883,34 @@ export type SourceUnitUpdateOneRequiredWithoutFinancialCellsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SourceUnitUpdateToOneWithWhereWithoutFinancialCellsInput, Prisma.SourceUnitUpdateWithoutFinancialCellsInput>, Prisma.SourceUnitUncheckedUpdateWithoutFinancialCellsInput>
 }
 
+export type SourceUnitCreateNestedOneWithoutOutgoingContinuationsInput = {
+  create?: Prisma.XOR<Prisma.SourceUnitCreateWithoutOutgoingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutOutgoingContinuationsInput>
+  connectOrCreate?: Prisma.SourceUnitCreateOrConnectWithoutOutgoingContinuationsInput
+  connect?: Prisma.SourceUnitWhereUniqueInput
+}
+
+export type SourceUnitCreateNestedOneWithoutIncomingContinuationsInput = {
+  create?: Prisma.XOR<Prisma.SourceUnitCreateWithoutIncomingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutIncomingContinuationsInput>
+  connectOrCreate?: Prisma.SourceUnitCreateOrConnectWithoutIncomingContinuationsInput
+  connect?: Prisma.SourceUnitWhereUniqueInput
+}
+
+export type SourceUnitUpdateOneRequiredWithoutOutgoingContinuationsNestedInput = {
+  create?: Prisma.XOR<Prisma.SourceUnitCreateWithoutOutgoingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutOutgoingContinuationsInput>
+  connectOrCreate?: Prisma.SourceUnitCreateOrConnectWithoutOutgoingContinuationsInput
+  upsert?: Prisma.SourceUnitUpsertWithoutOutgoingContinuationsInput
+  connect?: Prisma.SourceUnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SourceUnitUpdateToOneWithWhereWithoutOutgoingContinuationsInput, Prisma.SourceUnitUpdateWithoutOutgoingContinuationsInput>, Prisma.SourceUnitUncheckedUpdateWithoutOutgoingContinuationsInput>
+}
+
+export type SourceUnitUpdateOneRequiredWithoutIncomingContinuationsNestedInput = {
+  create?: Prisma.XOR<Prisma.SourceUnitCreateWithoutIncomingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutIncomingContinuationsInput>
+  connectOrCreate?: Prisma.SourceUnitCreateOrConnectWithoutIncomingContinuationsInput
+  upsert?: Prisma.SourceUnitUpsertWithoutIncomingContinuationsInput
+  connect?: Prisma.SourceUnitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SourceUnitUpdateToOneWithWhereWithoutIncomingContinuationsInput, Prisma.SourceUnitUpdateWithoutIncomingContinuationsInput>, Prisma.SourceUnitUncheckedUpdateWithoutIncomingContinuationsInput>
+}
+
 export type SourceUnitCreateWithoutBatchInput = {
   id?: string
   sourceKey: string
@@ -892,6 +934,8 @@ export type SourceUnitCreateWithoutBatchInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   financialCells?: Prisma.FinancialCellCreateNestedManyWithoutSourceUnitInput
+  outgoingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutPreviousTableInput
+  incomingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutNextTableInput
 }
 
 export type SourceUnitUncheckedCreateWithoutBatchInput = {
@@ -917,6 +961,8 @@ export type SourceUnitUncheckedCreateWithoutBatchInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   financialCells?: Prisma.FinancialCellUncheckedCreateNestedManyWithoutSourceUnitInput
+  outgoingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutPreviousTableInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutNextTableInput
 }
 
 export type SourceUnitCreateOrConnectWithoutBatchInput = {
@@ -995,6 +1041,8 @@ export type SourceUnitCreateWithoutFinancialCellsInput = {
   reviewReasons?: Prisma.SourceUnitCreatereviewReasonsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  outgoingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutPreviousTableInput
+  incomingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutNextTableInput
   batch: Prisma.ExtractionBatchCreateNestedOneWithoutSourceUnitsInput
 }
 
@@ -1021,6 +1069,8 @@ export type SourceUnitUncheckedCreateWithoutFinancialCellsInput = {
   reviewReasons?: Prisma.SourceUnitCreatereviewReasonsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
+  outgoingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutPreviousTableInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutNextTableInput
 }
 
 export type SourceUnitCreateOrConnectWithoutFinancialCellsInput = {
@@ -1061,6 +1111,8 @@ export type SourceUnitUpdateWithoutFinancialCellsInput = {
   reviewReasons?: Prisma.SourceUnitUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outgoingContinuations?: Prisma.TableContinuationUpdateManyWithoutPreviousTableNestedInput
+  incomingContinuations?: Prisma.TableContinuationUpdateManyWithoutNextTableNestedInput
   batch?: Prisma.ExtractionBatchUpdateOneRequiredWithoutSourceUnitsNestedInput
 }
 
@@ -1087,6 +1139,256 @@ export type SourceUnitUncheckedUpdateWithoutFinancialCellsInput = {
   reviewReasons?: Prisma.SourceUnitUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  outgoingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutPreviousTableNestedInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutNextTableNestedInput
+}
+
+export type SourceUnitCreateWithoutOutgoingContinuationsInput = {
+  id?: string
+  sourceKey: string
+  parentSourceKey?: string | null
+  type: $Enums.SourceUnitType
+  label: string
+  pageNumbers?: Prisma.SourceUnitCreatepageNumbersInput | number[]
+  readingOrder?: number | null
+  rawText?: string | null
+  cleanText?: string | null
+  rowStart?: number | null
+  rowEnd?: number | null
+  columnStart?: number | null
+  columnEnd?: number | null
+  isColumnHeader?: boolean | null
+  isRowHeader?: boolean | null
+  provenanceJson: string
+  rawJson: string
+  needsReview?: boolean
+  reviewReasons?: Prisma.SourceUnitCreatereviewReasonsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  financialCells?: Prisma.FinancialCellCreateNestedManyWithoutSourceUnitInput
+  incomingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutNextTableInput
+  batch: Prisma.ExtractionBatchCreateNestedOneWithoutSourceUnitsInput
+}
+
+export type SourceUnitUncheckedCreateWithoutOutgoingContinuationsInput = {
+  id?: string
+  batchId: string
+  sourceKey: string
+  parentSourceKey?: string | null
+  type: $Enums.SourceUnitType
+  label: string
+  pageNumbers?: Prisma.SourceUnitCreatepageNumbersInput | number[]
+  readingOrder?: number | null
+  rawText?: string | null
+  cleanText?: string | null
+  rowStart?: number | null
+  rowEnd?: number | null
+  columnStart?: number | null
+  columnEnd?: number | null
+  isColumnHeader?: boolean | null
+  isRowHeader?: boolean | null
+  provenanceJson: string
+  rawJson: string
+  needsReview?: boolean
+  reviewReasons?: Prisma.SourceUnitCreatereviewReasonsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  financialCells?: Prisma.FinancialCellUncheckedCreateNestedManyWithoutSourceUnitInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutNextTableInput
+}
+
+export type SourceUnitCreateOrConnectWithoutOutgoingContinuationsInput = {
+  where: Prisma.SourceUnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.SourceUnitCreateWithoutOutgoingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutOutgoingContinuationsInput>
+}
+
+export type SourceUnitCreateWithoutIncomingContinuationsInput = {
+  id?: string
+  sourceKey: string
+  parentSourceKey?: string | null
+  type: $Enums.SourceUnitType
+  label: string
+  pageNumbers?: Prisma.SourceUnitCreatepageNumbersInput | number[]
+  readingOrder?: number | null
+  rawText?: string | null
+  cleanText?: string | null
+  rowStart?: number | null
+  rowEnd?: number | null
+  columnStart?: number | null
+  columnEnd?: number | null
+  isColumnHeader?: boolean | null
+  isRowHeader?: boolean | null
+  provenanceJson: string
+  rawJson: string
+  needsReview?: boolean
+  reviewReasons?: Prisma.SourceUnitCreatereviewReasonsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  financialCells?: Prisma.FinancialCellCreateNestedManyWithoutSourceUnitInput
+  outgoingContinuations?: Prisma.TableContinuationCreateNestedManyWithoutPreviousTableInput
+  batch: Prisma.ExtractionBatchCreateNestedOneWithoutSourceUnitsInput
+}
+
+export type SourceUnitUncheckedCreateWithoutIncomingContinuationsInput = {
+  id?: string
+  batchId: string
+  sourceKey: string
+  parentSourceKey?: string | null
+  type: $Enums.SourceUnitType
+  label: string
+  pageNumbers?: Prisma.SourceUnitCreatepageNumbersInput | number[]
+  readingOrder?: number | null
+  rawText?: string | null
+  cleanText?: string | null
+  rowStart?: number | null
+  rowEnd?: number | null
+  columnStart?: number | null
+  columnEnd?: number | null
+  isColumnHeader?: boolean | null
+  isRowHeader?: boolean | null
+  provenanceJson: string
+  rawJson: string
+  needsReview?: boolean
+  reviewReasons?: Prisma.SourceUnitCreatereviewReasonsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  financialCells?: Prisma.FinancialCellUncheckedCreateNestedManyWithoutSourceUnitInput
+  outgoingContinuations?: Prisma.TableContinuationUncheckedCreateNestedManyWithoutPreviousTableInput
+}
+
+export type SourceUnitCreateOrConnectWithoutIncomingContinuationsInput = {
+  where: Prisma.SourceUnitWhereUniqueInput
+  create: Prisma.XOR<Prisma.SourceUnitCreateWithoutIncomingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutIncomingContinuationsInput>
+}
+
+export type SourceUnitUpsertWithoutOutgoingContinuationsInput = {
+  update: Prisma.XOR<Prisma.SourceUnitUpdateWithoutOutgoingContinuationsInput, Prisma.SourceUnitUncheckedUpdateWithoutOutgoingContinuationsInput>
+  create: Prisma.XOR<Prisma.SourceUnitCreateWithoutOutgoingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutOutgoingContinuationsInput>
+  where?: Prisma.SourceUnitWhereInput
+}
+
+export type SourceUnitUpdateToOneWithWhereWithoutOutgoingContinuationsInput = {
+  where?: Prisma.SourceUnitWhereInput
+  data: Prisma.XOR<Prisma.SourceUnitUpdateWithoutOutgoingContinuationsInput, Prisma.SourceUnitUncheckedUpdateWithoutOutgoingContinuationsInput>
+}
+
+export type SourceUnitUpdateWithoutOutgoingContinuationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  parentSourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumSourceUnitTypeFieldUpdateOperationsInput | $Enums.SourceUnitType
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumbers?: Prisma.SourceUnitUpdatepageNumbersInput | number[]
+  readingOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rawText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cleanText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rowStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rowEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isColumnHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isRowHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  provenanceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  rawJson?: Prisma.StringFieldUpdateOperationsInput | string
+  needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewReasons?: Prisma.SourceUnitUpdatereviewReasonsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financialCells?: Prisma.FinancialCellUpdateManyWithoutSourceUnitNestedInput
+  incomingContinuations?: Prisma.TableContinuationUpdateManyWithoutNextTableNestedInput
+  batch?: Prisma.ExtractionBatchUpdateOneRequiredWithoutSourceUnitsNestedInput
+}
+
+export type SourceUnitUncheckedUpdateWithoutOutgoingContinuationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  parentSourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumSourceUnitTypeFieldUpdateOperationsInput | $Enums.SourceUnitType
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumbers?: Prisma.SourceUnitUpdatepageNumbersInput | number[]
+  readingOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rawText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cleanText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rowStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rowEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isColumnHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isRowHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  provenanceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  rawJson?: Prisma.StringFieldUpdateOperationsInput | string
+  needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewReasons?: Prisma.SourceUnitUpdatereviewReasonsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financialCells?: Prisma.FinancialCellUncheckedUpdateManyWithoutSourceUnitNestedInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutNextTableNestedInput
+}
+
+export type SourceUnitUpsertWithoutIncomingContinuationsInput = {
+  update: Prisma.XOR<Prisma.SourceUnitUpdateWithoutIncomingContinuationsInput, Prisma.SourceUnitUncheckedUpdateWithoutIncomingContinuationsInput>
+  create: Prisma.XOR<Prisma.SourceUnitCreateWithoutIncomingContinuationsInput, Prisma.SourceUnitUncheckedCreateWithoutIncomingContinuationsInput>
+  where?: Prisma.SourceUnitWhereInput
+}
+
+export type SourceUnitUpdateToOneWithWhereWithoutIncomingContinuationsInput = {
+  where?: Prisma.SourceUnitWhereInput
+  data: Prisma.XOR<Prisma.SourceUnitUpdateWithoutIncomingContinuationsInput, Prisma.SourceUnitUncheckedUpdateWithoutIncomingContinuationsInput>
+}
+
+export type SourceUnitUpdateWithoutIncomingContinuationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  parentSourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumSourceUnitTypeFieldUpdateOperationsInput | $Enums.SourceUnitType
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumbers?: Prisma.SourceUnitUpdatepageNumbersInput | number[]
+  readingOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rawText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cleanText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rowStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rowEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isColumnHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isRowHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  provenanceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  rawJson?: Prisma.StringFieldUpdateOperationsInput | string
+  needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewReasons?: Prisma.SourceUnitUpdatereviewReasonsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financialCells?: Prisma.FinancialCellUpdateManyWithoutSourceUnitNestedInput
+  outgoingContinuations?: Prisma.TableContinuationUpdateManyWithoutPreviousTableNestedInput
+  batch?: Prisma.ExtractionBatchUpdateOneRequiredWithoutSourceUnitsNestedInput
+}
+
+export type SourceUnitUncheckedUpdateWithoutIncomingContinuationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  batchId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  parentSourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumSourceUnitTypeFieldUpdateOperationsInput | $Enums.SourceUnitType
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  pageNumbers?: Prisma.SourceUnitUpdatepageNumbersInput | number[]
+  readingOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rawText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cleanText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rowStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  rowEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnStart?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  columnEnd?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isColumnHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  isRowHeader?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  provenanceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  rawJson?: Prisma.StringFieldUpdateOperationsInput | string
+  needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reviewReasons?: Prisma.SourceUnitUpdatereviewReasonsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  financialCells?: Prisma.FinancialCellUncheckedUpdateManyWithoutSourceUnitNestedInput
+  outgoingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutPreviousTableNestedInput
 }
 
 export type SourceUnitCreateManyBatchInput = {
@@ -1136,6 +1438,8 @@ export type SourceUnitUpdateWithoutBatchInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   financialCells?: Prisma.FinancialCellUpdateManyWithoutSourceUnitNestedInput
+  outgoingContinuations?: Prisma.TableContinuationUpdateManyWithoutPreviousTableNestedInput
+  incomingContinuations?: Prisma.TableContinuationUpdateManyWithoutNextTableNestedInput
 }
 
 export type SourceUnitUncheckedUpdateWithoutBatchInput = {
@@ -1161,6 +1465,8 @@ export type SourceUnitUncheckedUpdateWithoutBatchInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   financialCells?: Prisma.FinancialCellUncheckedUpdateManyWithoutSourceUnitNestedInput
+  outgoingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutPreviousTableNestedInput
+  incomingContinuations?: Prisma.TableContinuationUncheckedUpdateManyWithoutNextTableNestedInput
 }
 
 export type SourceUnitUncheckedUpdateManyWithoutBatchInput = {
@@ -1194,10 +1500,14 @@ export type SourceUnitUncheckedUpdateManyWithoutBatchInput = {
 
 export type SourceUnitCountOutputType = {
   financialCells: number
+  outgoingContinuations: number
+  incomingContinuations: number
 }
 
 export type SourceUnitCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   financialCells?: boolean | SourceUnitCountOutputTypeCountFinancialCellsArgs
+  outgoingContinuations?: boolean | SourceUnitCountOutputTypeCountOutgoingContinuationsArgs
+  incomingContinuations?: boolean | SourceUnitCountOutputTypeCountIncomingContinuationsArgs
 }
 
 /**
@@ -1215,6 +1525,20 @@ export type SourceUnitCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
  */
 export type SourceUnitCountOutputTypeCountFinancialCellsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.FinancialCellWhereInput
+}
+
+/**
+ * SourceUnitCountOutputType without action
+ */
+export type SourceUnitCountOutputTypeCountOutgoingContinuationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TableContinuationWhereInput
+}
+
+/**
+ * SourceUnitCountOutputType without action
+ */
+export type SourceUnitCountOutputTypeCountIncomingContinuationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TableContinuationWhereInput
 }
 
 
@@ -1242,6 +1566,8 @@ export type SourceUnitSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   updatedAt?: boolean
   financialCells?: boolean | Prisma.SourceUnit$financialCellsArgs<ExtArgs>
+  outgoingContinuations?: boolean | Prisma.SourceUnit$outgoingContinuationsArgs<ExtArgs>
+  incomingContinuations?: boolean | Prisma.SourceUnit$incomingContinuationsArgs<ExtArgs>
   batch?: boolean | Prisma.ExtractionBatchDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.SourceUnitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sourceUnit"]>
@@ -1326,6 +1652,8 @@ export type SourceUnitSelectScalar = {
 export type SourceUnitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "batchId" | "sourceKey" | "parentSourceKey" | "type" | "label" | "pageNumbers" | "readingOrder" | "rawText" | "cleanText" | "rowStart" | "rowEnd" | "columnStart" | "columnEnd" | "isColumnHeader" | "isRowHeader" | "provenanceJson" | "rawJson" | "needsReview" | "reviewReasons" | "createdAt" | "updatedAt", ExtArgs["result"]["sourceUnit"]>
 export type SourceUnitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   financialCells?: boolean | Prisma.SourceUnit$financialCellsArgs<ExtArgs>
+  outgoingContinuations?: boolean | Prisma.SourceUnit$outgoingContinuationsArgs<ExtArgs>
+  incomingContinuations?: boolean | Prisma.SourceUnit$incomingContinuationsArgs<ExtArgs>
   batch?: boolean | Prisma.ExtractionBatchDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.SourceUnitCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1340,6 +1668,8 @@ export type $SourceUnitPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "SourceUnit"
   objects: {
     financialCells: Prisma.$FinancialCellPayload<ExtArgs>[]
+    outgoingContinuations: Prisma.$TableContinuationPayload<ExtArgs>[]
+    incomingContinuations: Prisma.$TableContinuationPayload<ExtArgs>[]
     batch: Prisma.$ExtractionBatchPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1760,6 +2090,8 @@ readonly fields: SourceUnitFieldRefs;
 export interface Prisma__SourceUnitClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   financialCells<T extends Prisma.SourceUnit$financialCellsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SourceUnit$financialCellsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialCellPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  outgoingContinuations<T extends Prisma.SourceUnit$outgoingContinuationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SourceUnit$outgoingContinuationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TableContinuationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  incomingContinuations<T extends Prisma.SourceUnit$incomingContinuationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SourceUnit$incomingContinuationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TableContinuationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   batch<T extends Prisma.ExtractionBatchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExtractionBatchDefaultArgs<ExtArgs>>): Prisma.Prisma__ExtractionBatchClient<runtime.Types.Result.GetResult<Prisma.$ExtractionBatchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2234,6 +2566,54 @@ export type SourceUnit$financialCellsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.FinancialCellScalarFieldEnum | Prisma.FinancialCellScalarFieldEnum[]
+}
+
+/**
+ * SourceUnit.outgoingContinuations
+ */
+export type SourceUnit$outgoingContinuationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TableContinuation
+   */
+  select?: Prisma.TableContinuationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TableContinuation
+   */
+  omit?: Prisma.TableContinuationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TableContinuationInclude<ExtArgs> | null
+  where?: Prisma.TableContinuationWhereInput
+  orderBy?: Prisma.TableContinuationOrderByWithRelationInput | Prisma.TableContinuationOrderByWithRelationInput[]
+  cursor?: Prisma.TableContinuationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TableContinuationScalarFieldEnum | Prisma.TableContinuationScalarFieldEnum[]
+}
+
+/**
+ * SourceUnit.incomingContinuations
+ */
+export type SourceUnit$incomingContinuationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TableContinuation
+   */
+  select?: Prisma.TableContinuationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TableContinuation
+   */
+  omit?: Prisma.TableContinuationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TableContinuationInclude<ExtArgs> | null
+  where?: Prisma.TableContinuationWhereInput
+  orderBy?: Prisma.TableContinuationOrderByWithRelationInput | Prisma.TableContinuationOrderByWithRelationInput[]
+  cursor?: Prisma.TableContinuationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TableContinuationScalarFieldEnum | Prisma.TableContinuationScalarFieldEnum[]
 }
 
 /**

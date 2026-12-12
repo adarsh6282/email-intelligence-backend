@@ -99,3 +99,8 @@ export type PageVisualExtraction = Prisma.PageVisualExtractionModel
  * 
  */
 export type FinancialCell = Prisma.FinancialCellModel
+/**
+ * Model TableContinuation
+ * 
+ */
+export type TableContinuation = Prisma.TableContinuationModel
