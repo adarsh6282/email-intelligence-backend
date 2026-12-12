@@ -72,7 +72,7 @@ model Email {
   bcc         String?
   inReplyTo   String?
   references  String?
-  bodyHtml    String? @db.Text
+  bodyHtml    String?        @db.Text
   rawHeaders  Json?
 
   @@index([messageId])
@@ -87,8 +87,9 @@ model Attachment {
   mediaType String?
   createdAt DateTime @default(now())
 
-  email Email      @relation(fields: [emailId], references: [id])
-  file  StoredFile @relation(fields: [fileId], references: [id])
+  email    Email      @relation(fields: [emailId], references: [id])
+  file     StoredFile @relation(fields: [fileId], references: [id])
+  document Document?
 
   @@unique([emailId, mimePart])
 }
@@ -118,4 +119,98 @@ model ScanReceipt {
   file StoredFile @relation(fields: [fileId], references: [id])
 
   @@index([fileId])
+}
+
+enum DocumentInspectionStatus {
+  PENDING
+  COMPLETE
+  INCOMPLETE
+}
+
+enum PageInspectionStatus {
+  ENUMERATED
+  FAILED
+}
+
+enum PageExtractionStatus {
+  PENDING
+  EXTRACTING
+  EXTRACTED
+  FAILED
+}
+
+model Document {
+  id               String                   @id @default(uuid()) @db.Uuid
+  attachmentId     String                   @unique @db.Uuid
+  sourceSha256     String                   @db.Char(64)
+  filename         String?
+  totalPages       Int
+  inspectionStatus DocumentInspectionStatus @default(PENDING)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  extractionBatchSize Int?
+  extractionBatches   ExtractionBatch[]
+
+  attachment Attachment     @relation(fields: [attachmentId], references: [id])
+  pages      DocumentPage[]
+}
+
+model DocumentPage {
+  id               String               @id @default(uuid()) @db.Uuid
+  documentId       String               @db.Uuid
+  pageNumber       Int
+  width            Float?
+  height           Float?
+  rotation         Int?
+  nativeTextLength Int?
+  requiresOCR      Boolean?
+  inspectionStatus PageInspectionStatus
+  inspectionError  String?
+
+  extractionStatus PageExtractionStatus @default(PENDING)
+  extractionError  String?
+
+  extractionBatchId String? @db.Uuid
+
+  extractionBatch ExtractionBatch? @relation(fields: [extractionBatchId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id])
+
+  @@unique([documentId, pageNumber])
+  @@index([documentId, extractionStatus])
+}
+
+enum ExtractionBatchStatus {
+  PENDING
+  PROCESSING
+  COMPLETE
+  FAILED
+}
+
+model ExtractionBatch {
+  id         String                @id @default(uuid()) @db.Uuid
+  documentId String                @db.Uuid
+  startPage  Int
+  endPage    Int
+  status     ExtractionBatchStatus @default(PENDING)
+
+  rawJson   String? @db.Text
+  rawSha256 String? @db.Char(64)
+
+  processingSeconds Float?
+  attempts          Int     @default(0)
+  error             String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  document Document       @relation(fields: [documentId], references: [id])
+  pages    DocumentPage[]
+
+  @@unique([documentId, startPage, endPage])
+  @@index([documentId, status])
 }

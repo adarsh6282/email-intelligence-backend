@@ -64,3 +64,18 @@ export type ProcessingJob = Prisma.ProcessingJobModel
  * 
  */
 export type ScanReceipt = Prisma.ScanReceiptModel
+/**
+ * Model Document
+ * 
+ */
+export type Document = Prisma.DocumentModel
+/**
+ * Model DocumentPage
+ * 
+ */
+export type DocumentPage = Prisma.DocumentPageModel
+/**
+ * Model ExtractionBatch
+ * 
+ */
+export type ExtractionBatch = Prisma.ExtractionBatchModel

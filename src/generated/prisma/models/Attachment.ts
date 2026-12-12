@@ -200,6 +200,7 @@ export type AttachmentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Attachment"> | Date | string
   email?: Prisma.XOR<Prisma.EmailScalarRelationFilter, Prisma.EmailWhereInput>
   file?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  document?: Prisma.XOR<Prisma.DocumentNullableScalarRelationFilter, Prisma.DocumentWhereInput> | null
 }
 
 export type AttachmentOrderByWithRelationInput = {
@@ -212,6 +213,7 @@ export type AttachmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   email?: Prisma.EmailOrderByWithRelationInput
   file?: Prisma.StoredFileOrderByWithRelationInput
+  document?: Prisma.DocumentOrderByWithRelationInput
 }
 
 export type AttachmentWhereUniqueInput = Prisma.AtLeast<{
@@ -228,6 +230,7 @@ export type AttachmentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Attachment"> | Date | string
   email?: Prisma.XOR<Prisma.EmailScalarRelationFilter, Prisma.EmailWhereInput>
   file?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  document?: Prisma.XOR<Prisma.DocumentNullableScalarRelationFilter, Prisma.DocumentWhereInput> | null
 }, "id" | "emailId_mimePart">
 
 export type AttachmentOrderByWithAggregationInput = {
@@ -264,6 +267,7 @@ export type AttachmentCreateInput = {
   createdAt?: Date | string
   email: Prisma.EmailCreateNestedOneWithoutAttachmentsInput
   file: Prisma.StoredFileCreateNestedOneWithoutAttachmentsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUncheckedCreateInput = {
@@ -274,6 +278,7 @@ export type AttachmentUncheckedCreateInput = {
   filename?: string | null
   mediaType?: string | null
   createdAt?: Date | string
+  document?: Prisma.DocumentUncheckedCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUpdateInput = {
@@ -284,6 +289,7 @@ export type AttachmentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   email?: Prisma.EmailUpdateOneRequiredWithoutAttachmentsNestedInput
   file?: Prisma.StoredFileUpdateOneRequiredWithoutAttachmentsNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateInput = {
@@ -294,6 +300,7 @@ export type AttachmentUncheckedUpdateInput = {
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUncheckedUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentCreateManyInput = {
@@ -367,6 +374,11 @@ export type AttachmentMinOrderByAggregateInput = {
   filename?: Prisma.SortOrder
   mediaType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type AttachmentScalarRelationFilter = {
+  is?: Prisma.AttachmentWhereInput
+  isNot?: Prisma.AttachmentWhereInput
 }
 
 export type AttachmentCreateNestedManyWithoutFileInput = {
@@ -453,6 +465,20 @@ export type AttachmentUncheckedUpdateManyWithoutEmailNestedInput = {
   deleteMany?: Prisma.AttachmentScalarWhereInput | Prisma.AttachmentScalarWhereInput[]
 }
 
+export type AttachmentCreateNestedOneWithoutDocumentInput = {
+  create?: Prisma.XOR<Prisma.AttachmentCreateWithoutDocumentInput, Prisma.AttachmentUncheckedCreateWithoutDocumentInput>
+  connectOrCreate?: Prisma.AttachmentCreateOrConnectWithoutDocumentInput
+  connect?: Prisma.AttachmentWhereUniqueInput
+}
+
+export type AttachmentUpdateOneRequiredWithoutDocumentNestedInput = {
+  create?: Prisma.XOR<Prisma.AttachmentCreateWithoutDocumentInput, Prisma.AttachmentUncheckedCreateWithoutDocumentInput>
+  connectOrCreate?: Prisma.AttachmentCreateOrConnectWithoutDocumentInput
+  upsert?: Prisma.AttachmentUpsertWithoutDocumentInput
+  connect?: Prisma.AttachmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AttachmentUpdateToOneWithWhereWithoutDocumentInput, Prisma.AttachmentUpdateWithoutDocumentInput>, Prisma.AttachmentUncheckedUpdateWithoutDocumentInput>
+}
+
 export type AttachmentCreateWithoutFileInput = {
   id?: string
   mimePart: string
@@ -460,6 +486,7 @@ export type AttachmentCreateWithoutFileInput = {
   mediaType?: string | null
   createdAt?: Date | string
   email: Prisma.EmailCreateNestedOneWithoutAttachmentsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUncheckedCreateWithoutFileInput = {
@@ -469,6 +496,7 @@ export type AttachmentUncheckedCreateWithoutFileInput = {
   filename?: string | null
   mediaType?: string | null
   createdAt?: Date | string
+  document?: Prisma.DocumentUncheckedCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentCreateOrConnectWithoutFileInput = {
@@ -517,6 +545,7 @@ export type AttachmentCreateWithoutEmailInput = {
   mediaType?: string | null
   createdAt?: Date | string
   file: Prisma.StoredFileCreateNestedOneWithoutAttachmentsInput
+  document?: Prisma.DocumentCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentUncheckedCreateWithoutEmailInput = {
@@ -526,6 +555,7 @@ export type AttachmentUncheckedCreateWithoutEmailInput = {
   filename?: string | null
   mediaType?: string | null
   createdAt?: Date | string
+  document?: Prisma.DocumentUncheckedCreateNestedOneWithoutAttachmentInput
 }
 
 export type AttachmentCreateOrConnectWithoutEmailInput = {
@@ -554,6 +584,62 @@ export type AttachmentUpdateManyWithWhereWithoutEmailInput = {
   data: Prisma.XOR<Prisma.AttachmentUpdateManyMutationInput, Prisma.AttachmentUncheckedUpdateManyWithoutEmailInput>
 }
 
+export type AttachmentCreateWithoutDocumentInput = {
+  id?: string
+  mimePart: string
+  filename?: string | null
+  mediaType?: string | null
+  createdAt?: Date | string
+  email: Prisma.EmailCreateNestedOneWithoutAttachmentsInput
+  file: Prisma.StoredFileCreateNestedOneWithoutAttachmentsInput
+}
+
+export type AttachmentUncheckedCreateWithoutDocumentInput = {
+  id?: string
+  emailId: string
+  fileId: string
+  mimePart: string
+  filename?: string | null
+  mediaType?: string | null
+  createdAt?: Date | string
+}
+
+export type AttachmentCreateOrConnectWithoutDocumentInput = {
+  where: Prisma.AttachmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttachmentCreateWithoutDocumentInput, Prisma.AttachmentUncheckedCreateWithoutDocumentInput>
+}
+
+export type AttachmentUpsertWithoutDocumentInput = {
+  update: Prisma.XOR<Prisma.AttachmentUpdateWithoutDocumentInput, Prisma.AttachmentUncheckedUpdateWithoutDocumentInput>
+  create: Prisma.XOR<Prisma.AttachmentCreateWithoutDocumentInput, Prisma.AttachmentUncheckedCreateWithoutDocumentInput>
+  where?: Prisma.AttachmentWhereInput
+}
+
+export type AttachmentUpdateToOneWithWhereWithoutDocumentInput = {
+  where?: Prisma.AttachmentWhereInput
+  data: Prisma.XOR<Prisma.AttachmentUpdateWithoutDocumentInput, Prisma.AttachmentUncheckedUpdateWithoutDocumentInput>
+}
+
+export type AttachmentUpdateWithoutDocumentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  mimePart?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  email?: Prisma.EmailUpdateOneRequiredWithoutAttachmentsNestedInput
+  file?: Prisma.StoredFileUpdateOneRequiredWithoutAttachmentsNestedInput
+}
+
+export type AttachmentUncheckedUpdateWithoutDocumentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  emailId?: Prisma.StringFieldUpdateOperationsInput | string
+  fileId?: Prisma.StringFieldUpdateOperationsInput | string
+  mimePart?: Prisma.StringFieldUpdateOperationsInput | string
+  filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type AttachmentCreateManyFileInput = {
   id?: string
   emailId: string
@@ -570,6 +656,7 @@ export type AttachmentUpdateWithoutFileInput = {
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   email?: Prisma.EmailUpdateOneRequiredWithoutAttachmentsNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateWithoutFileInput = {
@@ -579,6 +666,7 @@ export type AttachmentUncheckedUpdateWithoutFileInput = {
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUncheckedUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateManyWithoutFileInput = {
@@ -606,6 +694,7 @@ export type AttachmentUpdateWithoutEmailInput = {
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   file?: Prisma.StoredFileUpdateOneRequiredWithoutAttachmentsNestedInput
+  document?: Prisma.DocumentUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateWithoutEmailInput = {
@@ -615,6 +704,7 @@ export type AttachmentUncheckedUpdateWithoutEmailInput = {
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUncheckedUpdateOneWithoutAttachmentNestedInput
 }
 
 export type AttachmentUncheckedUpdateManyWithoutEmailInput = {
@@ -638,6 +728,7 @@ export type AttachmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   email?: boolean | Prisma.EmailDefaultArgs<ExtArgs>
   file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.Attachment$documentArgs<ExtArgs>
 }, ExtArgs["result"]["attachment"]>
 
 export type AttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -678,6 +769,7 @@ export type AttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type AttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   email?: boolean | Prisma.EmailDefaultArgs<ExtArgs>
   file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  document?: boolean | Prisma.Attachment$documentArgs<ExtArgs>
 }
 export type AttachmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   email?: boolean | Prisma.EmailDefaultArgs<ExtArgs>
@@ -693,6 +785,7 @@ export type $AttachmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     email: Prisma.$EmailPayload<ExtArgs>
     file: Prisma.$StoredFilePayload<ExtArgs>
+    document: Prisma.$DocumentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1098,6 +1191,7 @@ export interface Prisma__AttachmentClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   email<T extends Prisma.EmailDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmailDefaultArgs<ExtArgs>>): Prisma.Prisma__EmailClient<runtime.Types.Result.GetResult<Prisma.$EmailPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   file<T extends Prisma.StoredFileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFileDefaultArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  document<T extends Prisma.Attachment$documentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attachment$documentArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1532,6 +1626,25 @@ export type AttachmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Attachments to delete.
    */
   limit?: number
+}
+
+/**
+ * Attachment.document
+ */
+export type Attachment$documentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
 }
 
 /**

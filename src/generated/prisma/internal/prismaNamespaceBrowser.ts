@@ -55,7 +55,10 @@ export const ModelName = {
   Email: 'Email',
   Attachment: 'Attachment',
   ProcessingJob: 'ProcessingJob',
-  ScanReceipt: 'ScanReceipt'
+  ScanReceipt: 'ScanReceipt',
+  Document: 'Document',
+  DocumentPage: 'DocumentPage',
+  ExtractionBatch: 'ExtractionBatch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -148,6 +151,60 @@ export const ScanReceiptScalarFieldEnum = {
 } as const
 
 export type ScanReceiptScalarFieldEnum = (typeof ScanReceiptScalarFieldEnum)[keyof typeof ScanReceiptScalarFieldEnum]
+
+
+export const DocumentScalarFieldEnum = {
+  id: 'id',
+  attachmentId: 'attachmentId',
+  sourceSha256: 'sourceSha256',
+  filename: 'filename',
+  totalPages: 'totalPages',
+  inspectionStatus: 'inspectionStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  extractionBatchSize: 'extractionBatchSize'
+} as const
+
+export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const DocumentPageScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  pageNumber: 'pageNumber',
+  width: 'width',
+  height: 'height',
+  rotation: 'rotation',
+  nativeTextLength: 'nativeTextLength',
+  requiresOCR: 'requiresOCR',
+  inspectionStatus: 'inspectionStatus',
+  inspectionError: 'inspectionError',
+  extractionStatus: 'extractionStatus',
+  extractionError: 'extractionError',
+  extractionBatchId: 'extractionBatchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentPageScalarFieldEnum = (typeof DocumentPageScalarFieldEnum)[keyof typeof DocumentPageScalarFieldEnum]
+
+
+export const ExtractionBatchScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  startPage: 'startPage',
+  endPage: 'endPage',
+  status: 'status',
+  rawJson: 'rawJson',
+  rawSha256: 'rawSha256',
+  processingSeconds: 'processingSeconds',
+  attempts: 'attempts',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExtractionBatchScalarFieldEnum = (typeof ExtractionBatchScalarFieldEnum)[keyof typeof ExtractionBatchScalarFieldEnum]
 
 
 export const SortOrder = {

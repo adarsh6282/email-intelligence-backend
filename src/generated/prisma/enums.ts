@@ -41,3 +41,40 @@ export const ScanOutcome = {
 } as const
 
 export type ScanOutcome = (typeof ScanOutcome)[keyof typeof ScanOutcome]
+
+
+export const DocumentInspectionStatus = {
+  PENDING: 'PENDING',
+  COMPLETE: 'COMPLETE',
+  INCOMPLETE: 'INCOMPLETE'
+} as const
+
+export type DocumentInspectionStatus = (typeof DocumentInspectionStatus)[keyof typeof DocumentInspectionStatus]
+
+
+export const PageInspectionStatus = {
+  ENUMERATED: 'ENUMERATED',
+  FAILED: 'FAILED'
+} as const
+
+export type PageInspectionStatus = (typeof PageInspectionStatus)[keyof typeof PageInspectionStatus]
+
+
+export const PageExtractionStatus = {
+  PENDING: 'PENDING',
+  EXTRACTING: 'EXTRACTING',
+  EXTRACTED: 'EXTRACTED',
+  FAILED: 'FAILED'
+} as const
+
+export type PageExtractionStatus = (typeof PageExtractionStatus)[keyof typeof PageExtractionStatus]
+
+
+export const ExtractionBatchStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETE: 'COMPLETE',
+  FAILED: 'FAILED'
+} as const
+
+export type ExtractionBatchStatus = (typeof ExtractionBatchStatus)[keyof typeof ExtractionBatchStatus]

@@ -401,7 +401,10 @@ export const ModelName = {
   Email: 'Email',
   Attachment: 'Attachment',
   ProcessingJob: 'ProcessingJob',
-  ScanReceipt: 'ScanReceipt'
+  ScanReceipt: 'ScanReceipt',
+  Document: 'Document',
+  DocumentPage: 'DocumentPage',
+  ExtractionBatch: 'ExtractionBatch'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -417,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -791,6 +794,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Document: {
+      payload: Prisma.$DocumentPayload<ExtArgs>
+      fields: Prisma.DocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>
+        }
+        findMany: {
+          args: Prisma.DocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>[]
+        }
+        create: {
+          args: Prisma.DocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>
+        }
+        createMany: {
+          args: Prisma.DocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>
+        }
+        update: {
+          args: Prisma.DocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocument>
+        }
+        groupBy: {
+          args: Prisma.DocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    DocumentPage: {
+      payload: Prisma.$DocumentPagePayload<ExtArgs>
+      fields: Prisma.DocumentPageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DocumentPageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DocumentPageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>
+        }
+        findFirst: {
+          args: Prisma.DocumentPageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DocumentPageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>
+        }
+        findMany: {
+          args: Prisma.DocumentPageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>[]
+        }
+        create: {
+          args: Prisma.DocumentPageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>
+        }
+        createMany: {
+          args: Prisma.DocumentPageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DocumentPageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>[]
+        }
+        delete: {
+          args: Prisma.DocumentPageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>
+        }
+        update: {
+          args: Prisma.DocumentPageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>
+        }
+        deleteMany: {
+          args: Prisma.DocumentPageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DocumentPageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentPageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>[]
+        }
+        upsert: {
+          args: Prisma.DocumentPageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentPagePayload>
+        }
+        aggregate: {
+          args: Prisma.DocumentPageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDocumentPage>
+        }
+        groupBy: {
+          args: Prisma.DocumentPageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentPageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DocumentPageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DocumentPageCountAggregateOutputType> | number
+        }
+      }
+    }
+    ExtractionBatch: {
+      payload: Prisma.$ExtractionBatchPayload<ExtArgs>
+      fields: Prisma.ExtractionBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExtractionBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExtractionBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.ExtractionBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExtractionBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>
+        }
+        findMany: {
+          args: Prisma.ExtractionBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>[]
+        }
+        create: {
+          args: Prisma.ExtractionBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>
+        }
+        createMany: {
+          args: Prisma.ExtractionBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExtractionBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.ExtractionBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>
+        }
+        update: {
+          args: Prisma.ExtractionBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExtractionBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExtractionBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExtractionBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExtractionBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExtractionBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.ExtractionBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExtractionBatch>
+        }
+        groupBy: {
+          args: Prisma.ExtractionBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtractionBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExtractionBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExtractionBatchCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -904,6 +1129,60 @@ export const ScanReceiptScalarFieldEnum = {
 } as const
 
 export type ScanReceiptScalarFieldEnum = (typeof ScanReceiptScalarFieldEnum)[keyof typeof ScanReceiptScalarFieldEnum]
+
+
+export const DocumentScalarFieldEnum = {
+  id: 'id',
+  attachmentId: 'attachmentId',
+  sourceSha256: 'sourceSha256',
+  filename: 'filename',
+  totalPages: 'totalPages',
+  inspectionStatus: 'inspectionStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  extractionBatchSize: 'extractionBatchSize'
+} as const
+
+export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const DocumentPageScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  pageNumber: 'pageNumber',
+  width: 'width',
+  height: 'height',
+  rotation: 'rotation',
+  nativeTextLength: 'nativeTextLength',
+  requiresOCR: 'requiresOCR',
+  inspectionStatus: 'inspectionStatus',
+  inspectionError: 'inspectionError',
+  extractionStatus: 'extractionStatus',
+  extractionError: 'extractionError',
+  extractionBatchId: 'extractionBatchId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentPageScalarFieldEnum = (typeof DocumentPageScalarFieldEnum)[keyof typeof DocumentPageScalarFieldEnum]
+
+
+export const ExtractionBatchScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  startPage: 'startPage',
+  endPage: 'endPage',
+  status: 'status',
+  rawJson: 'rawJson',
+  rawSha256: 'rawSha256',
+  processingSeconds: 'processingSeconds',
+  attempts: 'attempts',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExtractionBatchScalarFieldEnum = (typeof ExtractionBatchScalarFieldEnum)[keyof typeof ExtractionBatchScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1038,6 +1317,20 @@ export type ListEnumScanOutcomeFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'DocumentInspectionStatus'
+ */
+export type EnumDocumentInspectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DocumentInspectionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DocumentInspectionStatus[]'
+ */
+export type ListEnumDocumentInspectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DocumentInspectionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1048,6 +1341,55 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'PageInspectionStatus'
+ */
+export type EnumPageInspectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PageInspectionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PageInspectionStatus[]'
+ */
+export type ListEnumPageInspectionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PageInspectionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'PageExtractionStatus'
+ */
+export type EnumPageExtractionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PageExtractionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PageExtractionStatus[]'
+ */
+export type ListEnumPageExtractionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PageExtractionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ExtractionBatchStatus'
+ */
+export type EnumExtractionBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtractionBatchStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ExtractionBatchStatus[]'
+ */
+export type ListEnumExtractionBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtractionBatchStatus[]'>
     
 
 /**
@@ -1206,6 +1548,9 @@ export type GlobalOmitConfig = {
   attachment?: Prisma.AttachmentOmit
   processingJob?: Prisma.ProcessingJobOmit
   scanReceipt?: Prisma.ScanReceiptOmit
+  document?: Prisma.DocumentOmit
+  documentPage?: Prisma.DocumentPageOmit
+  extractionBatch?: Prisma.ExtractionBatchOmit
 }
 
 /* Types for Logging */
