@@ -602,6 +602,23 @@ export type EnumTableContinuationStatusWithAggregatesFilter<$PrismaModel = never
   _max?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
 }
 
+export type EnumEmailSegmentTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailSegmentType | Prisma.EnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel> | $Enums.EmailSegmentType
+}
+
+export type EnumEmailSegmentTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailSegmentType | Prisma.EnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailSegmentTypeWithAggregatesFilter<$PrismaModel> | $Enums.EmailSegmentType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1132,6 +1149,23 @@ export type NestedEnumTableContinuationStatusWithAggregatesFilter<$PrismaModel =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTableContinuationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumEmailSegmentTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailSegmentType | Prisma.EnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel> | $Enums.EmailSegmentType
+}
+
+export type NestedEnumEmailSegmentTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EmailSegmentType | Prisma.EnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EmailSegmentType[] | Prisma.ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEmailSegmentTypeWithAggregatesFilter<$PrismaModel> | $Enums.EmailSegmentType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEmailSegmentTypeFilter<$PrismaModel>
 }
 
 

@@ -409,7 +409,8 @@ export const ModelName = {
   PageRecovery: 'PageRecovery',
   PageVisualExtraction: 'PageVisualExtraction',
   FinancialCell: 'FinancialCell',
-  TableContinuation: 'TableContinuation'
+  TableContinuation: 'TableContinuation',
+  EmailThreadSegment: 'EmailThreadSegment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -425,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell" | "tableContinuation"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell" | "tableContinuation" | "emailThreadSegment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1391,6 +1392,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EmailThreadSegment: {
+      payload: Prisma.$EmailThreadSegmentPayload<ExtArgs>
+      fields: Prisma.EmailThreadSegmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmailThreadSegmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmailThreadSegmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>
+        }
+        findFirst: {
+          args: Prisma.EmailThreadSegmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmailThreadSegmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>
+        }
+        findMany: {
+          args: Prisma.EmailThreadSegmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>[]
+        }
+        create: {
+          args: Prisma.EmailThreadSegmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>
+        }
+        createMany: {
+          args: Prisma.EmailThreadSegmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmailThreadSegmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>[]
+        }
+        delete: {
+          args: Prisma.EmailThreadSegmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>
+        }
+        update: {
+          args: Prisma.EmailThreadSegmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmailThreadSegmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmailThreadSegmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmailThreadSegmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmailThreadSegmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailThreadSegmentPayload>
+        }
+        aggregate: {
+          args: Prisma.EmailThreadSegmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmailThreadSegment>
+        }
+        groupBy: {
+          args: Prisma.EmailThreadSegmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailThreadSegmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmailThreadSegmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailThreadSegmentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1676,6 +1751,30 @@ export const TableContinuationScalarFieldEnum = {
 } as const
 
 export type TableContinuationScalarFieldEnum = (typeof TableContinuationScalarFieldEnum)[keyof typeof TableContinuationScalarFieldEnum]
+
+
+export const EmailThreadSegmentScalarFieldEnum = {
+  id: 'id',
+  emailId: 'emailId',
+  ordinal: 'ordinal',
+  revision: 'revision',
+  type: 'type',
+  sender: 'sender',
+  recipients: 'recipients',
+  subject: 'subject',
+  dateRaw: 'dateRaw',
+  sentAt: 'sentAt',
+  attributionRaw: 'attributionRaw',
+  rawText: 'rawText',
+  sourceStart: 'sourceStart',
+  sourceEnd: 'sourceEnd',
+  sourceSha256: 'sourceSha256',
+  needsReview: 'needsReview',
+  reviewReasons: 'reviewReasons',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailThreadSegmentScalarFieldEnum = (typeof EmailThreadSegmentScalarFieldEnum)[keyof typeof EmailThreadSegmentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1976,6 +2075,20 @@ export type EnumTableContinuationStatusFieldRefInput<$PrismaModel> = FieldRefInp
 export type ListEnumTableContinuationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableContinuationStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'EmailSegmentType'
+ */
+export type EnumEmailSegmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmailSegmentType'>
+    
+
+
+/**
+ * Reference to a field of type 'EmailSegmentType[]'
+ */
+export type ListEnumEmailSegmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmailSegmentType[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2140,6 +2253,7 @@ export type GlobalOmitConfig = {
   pageVisualExtraction?: Prisma.PageVisualExtractionOmit
   financialCell?: Prisma.FinancialCellOmit
   tableContinuation?: Prisma.TableContinuationOmit
+  emailThreadSegment?: Prisma.EmailThreadSegmentOmit
 }
 
 /* Types for Logging */

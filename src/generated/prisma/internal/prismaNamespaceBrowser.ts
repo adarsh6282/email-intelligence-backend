@@ -63,7 +63,8 @@ export const ModelName = {
   PageRecovery: 'PageRecovery',
   PageVisualExtraction: 'PageVisualExtraction',
   FinancialCell: 'FinancialCell',
-  TableContinuation: 'TableContinuation'
+  TableContinuation: 'TableContinuation',
+  EmailThreadSegment: 'EmailThreadSegment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -328,6 +329,30 @@ export const TableContinuationScalarFieldEnum = {
 } as const
 
 export type TableContinuationScalarFieldEnum = (typeof TableContinuationScalarFieldEnum)[keyof typeof TableContinuationScalarFieldEnum]
+
+
+export const EmailThreadSegmentScalarFieldEnum = {
+  id: 'id',
+  emailId: 'emailId',
+  ordinal: 'ordinal',
+  revision: 'revision',
+  type: 'type',
+  sender: 'sender',
+  recipients: 'recipients',
+  subject: 'subject',
+  dateRaw: 'dateRaw',
+  sentAt: 'sentAt',
+  attributionRaw: 'attributionRaw',
+  rawText: 'rawText',
+  sourceStart: 'sourceStart',
+  sourceEnd: 'sourceEnd',
+  sourceSha256: 'sourceSha256',
+  needsReview: 'needsReview',
+  reviewReasons: 'reviewReasons',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailThreadSegmentScalarFieldEnum = (typeof EmailThreadSegmentScalarFieldEnum)[keyof typeof EmailThreadSegmentScalarFieldEnum]
 
 
 export const SortOrder = {

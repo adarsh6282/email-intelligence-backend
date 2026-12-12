@@ -126,3 +126,12 @@ export const TableContinuationStatus = {
 } as const
 
 export type TableContinuationStatus = (typeof TableContinuationStatus)[keyof typeof TableContinuationStatus]
+
+
+export const EmailSegmentType = {
+  CURRENT_MESSAGE: 'CURRENT_MESSAGE',
+  QUOTED_MESSAGE: 'QUOTED_MESSAGE',
+  UNATTRIBUTED: 'UNATTRIBUTED'
+} as const
+
+export type EmailSegmentType = (typeof EmailSegmentType)[keyof typeof EmailSegmentType]

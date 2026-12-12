@@ -54,15 +54,16 @@ model StoredFile {
 }
 
 model Email {
-  id               String    @id @default(uuid()) @db.Uuid
-  fileId           String    @unique @db.Uuid
+  id               String               @id @default(uuid()) @db.Uuid
+  fileId           String               @unique @db.Uuid
   originalFilename String?
   messageId        String?
   subject          String?
   sender           String?
-  bodyText         String?   @db.Text
+  bodyText         String?              @db.Text
   sentAt           DateTime?
-  createdAt        DateTime  @default(now())
+  createdAt        DateTime             @default(now())
+  threadSegments   EmailThreadSegment[]
 
   file        StoredFile     @relation(fields: [fileId], references: [id])
   attachments Attachment[]
@@ -417,4 +418,42 @@ model TableContinuation {
 
   @@unique([previousTableId, nextTableId, revision])
   @@index([documentId, status])
+}
+
+enum EmailSegmentType {
+  CURRENT_MESSAGE
+  QUOTED_MESSAGE
+  UNATTRIBUTED
+}
+
+model EmailThreadSegment {
+  id      String @id @default(uuid()) @db.Uuid
+  emailId String @db.Uuid
+
+  ordinal  Int
+  revision String
+  type     EmailSegmentType
+
+  sender     String?
+  recipients String?
+  subject    String?
+
+  dateRaw        String?
+  sentAt         DateTime?
+  attributionRaw String?
+
+  rawText      String @db.Text
+  sourceStart  Int
+  sourceEnd    Int
+  sourceSha256 String @db.Char(64)
+
+  needsReview   Boolean  @default(false)
+  reviewReasons String[]
+
+  createdAt DateTime @default(now())
+
+  email Email @relation(fields: [emailId], references: [id])
+
+  @@unique([emailId, ordinal, revision])
+  @@index([emailId, sentAt])
 }

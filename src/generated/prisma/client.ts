@@ -104,3 +104,8 @@ export type FinancialCell = Prisma.FinancialCellModel
  * 
  */
 export type TableContinuation = Prisma.TableContinuationModel
+/**
+ * Model EmailThreadSegment
+ * 
+ */
+export type EmailThreadSegment = Prisma.EmailThreadSegmentModel
