@@ -61,7 +61,8 @@ export const ModelName = {
   ExtractionBatch: 'ExtractionBatch',
   SourceUnit: 'SourceUnit',
   PageRecovery: 'PageRecovery',
-  PageVisualExtraction: 'PageVisualExtraction'
+  PageVisualExtraction: 'PageVisualExtraction',
+  FinancialCell: 'FinancialCell'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -284,6 +285,29 @@ export const PageVisualExtractionScalarFieldEnum = {
 } as const
 
 export type PageVisualExtractionScalarFieldEnum = (typeof PageVisualExtractionScalarFieldEnum)[keyof typeof PageVisualExtractionScalarFieldEnum]
+
+
+export const FinancialCellScalarFieldEnum = {
+  id: 'id',
+  sourceUnitId: 'sourceUnitId',
+  revision: 'revision',
+  extractionHash: 'extractionHash',
+  rawValue: 'rawValue',
+  numericValue: 'numericValue',
+  scaledValue: 'scaledValue',
+  currency: 'currency',
+  scale: 'scale',
+  isPercentage: 'isPercentage',
+  rowHeaders: 'rowHeaders',
+  columnHeaders: 'columnHeaders',
+  headerUnitIds: 'headerUnitIds',
+  pageNumbers: 'pageNumbers',
+  status: 'status',
+  reviewReasons: 'reviewReasons',
+  createdAt: 'createdAt'
+} as const
+
+export type FinancialCellScalarFieldEnum = (typeof FinancialCellScalarFieldEnum)[keyof typeof FinancialCellScalarFieldEnum]
 
 
 export const SortOrder = {

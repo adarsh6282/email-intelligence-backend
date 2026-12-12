@@ -244,8 +244,9 @@ model SourceUnit {
   pageNumbers  Int[]
   readingOrder Int?
 
-  rawText   String? @db.Text
-  cleanText String? @db.Text
+  rawText        String?         @db.Text
+  cleanText      String?         @db.Text
+  financialCells FinancialCell[]
 
   rowStart    Int?
   rowEnd      Int?
@@ -340,4 +341,42 @@ model PageVisualExtraction {
 
   @@unique([pageId, inputKey])
   @@index([pageId, status])
+}
+
+enum FinancialCellStatus {
+  CANDIDATE
+  NEEDS_REVIEW
+  MISSING
+  NON_NUMERIC
+}
+
+model FinancialCell {
+  id             String @id @default(uuid()) @db.Uuid
+  sourceUnitId   String @db.Uuid
+  revision       String
+  extractionHash String @db.Char(64)
+
+  rawValue     String  @db.Text
+  numericValue String?
+  scaledValue  String?
+  currency     String?
+  scale        String?
+  isPercentage Boolean @default(false)
+
+  rowHeaders    String[]
+  columnHeaders String[]
+  headerUnitIds String[] @db.Uuid
+
+  pageNumbers Int[]
+
+  status        FinancialCellStatus
+  reviewReasons String[]
+
+  createdAt DateTime @default(now())
+
+  sourceUnit SourceUnit @relation(fields: [sourceUnitId], references: [id])
+
+  @@unique([sourceUnitId, revision])
+  @@index([status])
+  @@index([currency])
 }

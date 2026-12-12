@@ -72,3 +72,8 @@ export type PageRecovery = Prisma.PageRecoveryModel
  * 
  */
 export type PageVisualExtraction = Prisma.PageVisualExtractionModel
+/**
+ * Model FinancialCell
+ * 
+ */
+export type FinancialCell = Prisma.FinancialCellModel

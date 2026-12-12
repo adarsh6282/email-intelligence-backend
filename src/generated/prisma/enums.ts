@@ -107,3 +107,13 @@ export const RecoveryStatus = {
 } as const
 
 export type RecoveryStatus = (typeof RecoveryStatus)[keyof typeof RecoveryStatus]
+
+
+export const FinancialCellStatus = {
+  CANDIDATE: 'CANDIDATE',
+  NEEDS_REVIEW: 'NEEDS_REVIEW',
+  MISSING: 'MISSING',
+  NON_NUMERIC: 'NON_NUMERIC'
+} as const
+
+export type FinancialCellStatus = (typeof FinancialCellStatus)[keyof typeof FinancialCellStatus]

@@ -407,7 +407,8 @@ export const ModelName = {
   ExtractionBatch: 'ExtractionBatch',
   SourceUnit: 'SourceUnit',
   PageRecovery: 'PageRecovery',
-  PageVisualExtraction: 'PageVisualExtraction'
+  PageVisualExtraction: 'PageVisualExtraction',
+  FinancialCell: 'FinancialCell'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction" | "financialCell"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1242,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FinancialCell: {
+      payload: Prisma.$FinancialCellPayload<ExtArgs>
+      fields: Prisma.FinancialCellFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FinancialCellFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FinancialCellFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>
+        }
+        findFirst: {
+          args: Prisma.FinancialCellFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FinancialCellFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>
+        }
+        findMany: {
+          args: Prisma.FinancialCellFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>[]
+        }
+        create: {
+          args: Prisma.FinancialCellCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>
+        }
+        createMany: {
+          args: Prisma.FinancialCellCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FinancialCellCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>[]
+        }
+        delete: {
+          args: Prisma.FinancialCellDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>
+        }
+        update: {
+          args: Prisma.FinancialCellUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>
+        }
+        deleteMany: {
+          args: Prisma.FinancialCellDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FinancialCellUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FinancialCellUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>[]
+        }
+        upsert: {
+          args: Prisma.FinancialCellUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FinancialCellPayload>
+        }
+        aggregate: {
+          args: Prisma.FinancialCellAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFinancialCell>
+        }
+        groupBy: {
+          args: Prisma.FinancialCellGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FinancialCellGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FinancialCellCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FinancialCellCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1484,6 +1559,29 @@ export const PageVisualExtractionScalarFieldEnum = {
 } as const
 
 export type PageVisualExtractionScalarFieldEnum = (typeof PageVisualExtractionScalarFieldEnum)[keyof typeof PageVisualExtractionScalarFieldEnum]
+
+
+export const FinancialCellScalarFieldEnum = {
+  id: 'id',
+  sourceUnitId: 'sourceUnitId',
+  revision: 'revision',
+  extractionHash: 'extractionHash',
+  rawValue: 'rawValue',
+  numericValue: 'numericValue',
+  scaledValue: 'scaledValue',
+  currency: 'currency',
+  scale: 'scale',
+  isPercentage: 'isPercentage',
+  rowHeaders: 'rowHeaders',
+  columnHeaders: 'columnHeaders',
+  headerUnitIds: 'headerUnitIds',
+  pageNumbers: 'pageNumbers',
+  status: 'status',
+  reviewReasons: 'reviewReasons',
+  createdAt: 'createdAt'
+} as const
+
+export type FinancialCellScalarFieldEnum = (typeof FinancialCellScalarFieldEnum)[keyof typeof FinancialCellScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1756,6 +1854,20 @@ export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
 export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
+
+/**
+ * Reference to a field of type 'FinancialCellStatus'
+ */
+export type EnumFinancialCellStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FinancialCellStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FinancialCellStatus[]'
+ */
+export type ListEnumFinancialCellStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FinancialCellStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1918,6 +2030,7 @@ export type GlobalOmitConfig = {
   sourceUnit?: Prisma.SourceUnitOmit
   pageRecovery?: Prisma.PageRecoveryOmit
   pageVisualExtraction?: Prisma.PageVisualExtractionOmit
+  financialCell?: Prisma.FinancialCellOmit
 }
 
 /* Types for Logging */
