@@ -57,3 +57,8 @@ export type DocumentPage = Prisma.DocumentPageModel
  * 
  */
 export type ExtractionBatch = Prisma.ExtractionBatchModel
+/**
+ * Model SourceUnit
+ * 
+ */
+export type SourceUnit = Prisma.SourceUnitModel

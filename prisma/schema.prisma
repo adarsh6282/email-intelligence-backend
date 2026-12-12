@@ -171,6 +171,10 @@ model DocumentPage {
   extractionStatus PageExtractionStatus @default(PENDING)
   extractionError  String?
 
+  qualityStatus    PageQualityStatus @default(NOT_CHECKED)
+  qualityReport    Json?
+  qualityCheckedAt DateTime?
+
   extractionBatchId String? @db.Uuid
 
   extractionBatch ExtractionBatch? @relation(fields: [extractionBatchId], references: [id])
@@ -211,6 +215,61 @@ model ExtractionBatch {
   document Document       @relation(fields: [documentId], references: [id])
   pages    DocumentPage[]
 
+  normalizedAt         DateTime?
+  normalizationVersion String?
+  sourceUnits          SourceUnit[]
+
   @@unique([documentId, startPage, endPage])
   @@index([documentId, status])
+}
+
+enum SourceUnitType {
+  TEXT
+  TABLE
+  TABLE_CELL
+  PICTURE
+}
+
+model SourceUnit {
+  id              String         @id @default(uuid()) @db.Uuid
+  batchId         String         @db.Uuid
+  sourceKey       String
+  parentSourceKey String?
+  type            SourceUnitType
+  label           String
+
+  pageNumbers  Int[]
+  readingOrder Int?
+
+  rawText   String? @db.Text
+  cleanText String? @db.Text
+
+  rowStart    Int?
+  rowEnd      Int?
+  columnStart Int?
+  columnEnd   Int?
+
+  isColumnHeader Boolean?
+  isRowHeader    Boolean?
+
+  provenanceJson String @db.Text
+  rawJson        String @db.Text
+
+  needsReview   Boolean  @default(false)
+  reviewReasons String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  batch ExtractionBatch @relation(fields: [batchId], references: [id])
+
+  @@unique([batchId, sourceKey])
+  @@index([batchId, type])
+  @@index([needsReview])
+}
+
+enum PageQualityStatus {
+  NOT_CHECKED
+  CHECKS_PASSED
+  NEEDS_REVIEW
 }

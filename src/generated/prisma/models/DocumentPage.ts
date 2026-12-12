@@ -55,6 +55,8 @@ export type DocumentPageMinAggregateOutputType = {
   inspectionError: string | null
   extractionStatus: $Enums.PageExtractionStatus | null
   extractionError: string | null
+  qualityStatus: $Enums.PageQualityStatus | null
+  qualityCheckedAt: Date | null
   extractionBatchId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -73,6 +75,8 @@ export type DocumentPageMaxAggregateOutputType = {
   inspectionError: string | null
   extractionStatus: $Enums.PageExtractionStatus | null
   extractionError: string | null
+  qualityStatus: $Enums.PageQualityStatus | null
+  qualityCheckedAt: Date | null
   extractionBatchId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -91,6 +95,9 @@ export type DocumentPageCountAggregateOutputType = {
   inspectionError: number
   extractionStatus: number
   extractionError: number
+  qualityStatus: number
+  qualityReport: number
+  qualityCheckedAt: number
   extractionBatchId: number
   createdAt: number
   updatedAt: number
@@ -127,6 +134,8 @@ export type DocumentPageMinAggregateInputType = {
   inspectionError?: true
   extractionStatus?: true
   extractionError?: true
+  qualityStatus?: true
+  qualityCheckedAt?: true
   extractionBatchId?: true
   createdAt?: true
   updatedAt?: true
@@ -145,6 +154,8 @@ export type DocumentPageMaxAggregateInputType = {
   inspectionError?: true
   extractionStatus?: true
   extractionError?: true
+  qualityStatus?: true
+  qualityCheckedAt?: true
   extractionBatchId?: true
   createdAt?: true
   updatedAt?: true
@@ -163,6 +174,9 @@ export type DocumentPageCountAggregateInputType = {
   inspectionError?: true
   extractionStatus?: true
   extractionError?: true
+  qualityStatus?: true
+  qualityReport?: true
+  qualityCheckedAt?: true
   extractionBatchId?: true
   createdAt?: true
   updatedAt?: true
@@ -268,6 +282,9 @@ export type DocumentPageGroupByOutputType = {
   inspectionError: string | null
   extractionStatus: $Enums.PageExtractionStatus
   extractionError: string | null
+  qualityStatus: $Enums.PageQualityStatus
+  qualityReport: runtime.JsonValue | null
+  qualityCheckedAt: Date | null
   extractionBatchId: string | null
   createdAt: Date
   updatedAt: Date
@@ -309,6 +326,9 @@ export type DocumentPageWhereInput = {
   inspectionError?: Prisma.StringNullableFilter<"DocumentPage"> | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFilter<"DocumentPage"> | $Enums.PageExtractionStatus
   extractionError?: Prisma.StringNullableFilter<"DocumentPage"> | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFilter<"DocumentPage"> | $Enums.PageQualityStatus
+  qualityReport?: Prisma.JsonNullableFilter<"DocumentPage">
+  qualityCheckedAt?: Prisma.DateTimeNullableFilter<"DocumentPage"> | Date | string | null
   extractionBatchId?: Prisma.UuidNullableFilter<"DocumentPage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
@@ -329,6 +349,9 @@ export type DocumentPageOrderByWithRelationInput = {
   inspectionError?: Prisma.SortOrderInput | Prisma.SortOrder
   extractionStatus?: Prisma.SortOrder
   extractionError?: Prisma.SortOrderInput | Prisma.SortOrder
+  qualityStatus?: Prisma.SortOrder
+  qualityReport?: Prisma.SortOrderInput | Prisma.SortOrder
+  qualityCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   extractionBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -353,6 +376,9 @@ export type DocumentPageWhereUniqueInput = Prisma.AtLeast<{
   inspectionError?: Prisma.StringNullableFilter<"DocumentPage"> | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFilter<"DocumentPage"> | $Enums.PageExtractionStatus
   extractionError?: Prisma.StringNullableFilter<"DocumentPage"> | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFilter<"DocumentPage"> | $Enums.PageQualityStatus
+  qualityReport?: Prisma.JsonNullableFilter<"DocumentPage">
+  qualityCheckedAt?: Prisma.DateTimeNullableFilter<"DocumentPage"> | Date | string | null
   extractionBatchId?: Prisma.UuidNullableFilter<"DocumentPage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
@@ -373,6 +399,9 @@ export type DocumentPageOrderByWithAggregationInput = {
   inspectionError?: Prisma.SortOrderInput | Prisma.SortOrder
   extractionStatus?: Prisma.SortOrder
   extractionError?: Prisma.SortOrderInput | Prisma.SortOrder
+  qualityStatus?: Prisma.SortOrder
+  qualityReport?: Prisma.SortOrderInput | Prisma.SortOrder
+  qualityCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   extractionBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -399,6 +428,9 @@ export type DocumentPageScalarWhereWithAggregatesInput = {
   inspectionError?: Prisma.StringNullableWithAggregatesFilter<"DocumentPage"> | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusWithAggregatesFilter<"DocumentPage"> | $Enums.PageExtractionStatus
   extractionError?: Prisma.StringNullableWithAggregatesFilter<"DocumentPage"> | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusWithAggregatesFilter<"DocumentPage"> | $Enums.PageQualityStatus
+  qualityReport?: Prisma.JsonNullableWithAggregatesFilter<"DocumentPage">
+  qualityCheckedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DocumentPage"> | Date | string | null
   extractionBatchId?: Prisma.UuidNullableWithAggregatesFilter<"DocumentPage"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DocumentPage"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DocumentPage"> | Date | string
@@ -416,6 +448,9 @@ export type DocumentPageCreateInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   extractionBatch?: Prisma.ExtractionBatchCreateNestedOneWithoutPagesInput
@@ -435,6 +470,9 @@ export type DocumentPageUncheckedCreateInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   extractionBatchId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -452,6 +490,9 @@ export type DocumentPageUpdateInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatch?: Prisma.ExtractionBatchUpdateOneWithoutPagesNestedInput
@@ -471,6 +512,9 @@ export type DocumentPageUncheckedUpdateInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -489,6 +533,9 @@ export type DocumentPageCreateManyInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   extractionBatchId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -506,6 +553,9 @@ export type DocumentPageUpdateManyMutationInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -523,6 +573,9 @@ export type DocumentPageUncheckedUpdateManyInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -556,6 +609,9 @@ export type DocumentPageCountOrderByAggregateInput = {
   inspectionError?: Prisma.SortOrder
   extractionStatus?: Prisma.SortOrder
   extractionError?: Prisma.SortOrder
+  qualityStatus?: Prisma.SortOrder
+  qualityReport?: Prisma.SortOrder
+  qualityCheckedAt?: Prisma.SortOrder
   extractionBatchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -582,6 +638,8 @@ export type DocumentPageMaxOrderByAggregateInput = {
   inspectionError?: Prisma.SortOrder
   extractionStatus?: Prisma.SortOrder
   extractionError?: Prisma.SortOrder
+  qualityStatus?: Prisma.SortOrder
+  qualityCheckedAt?: Prisma.SortOrder
   extractionBatchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -600,6 +658,8 @@ export type DocumentPageMinOrderByAggregateInput = {
   inspectionError?: Prisma.SortOrder
   extractionStatus?: Prisma.SortOrder
   extractionError?: Prisma.SortOrder
+  qualityStatus?: Prisma.SortOrder
+  qualityCheckedAt?: Prisma.SortOrder
   extractionBatchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -675,6 +735,10 @@ export type EnumPageExtractionStatusFieldUpdateOperationsInput = {
   set?: $Enums.PageExtractionStatus
 }
 
+export type EnumPageQualityStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PageQualityStatus
+}
+
 export type DocumentPageCreateNestedManyWithoutExtractionBatchInput = {
   create?: Prisma.XOR<Prisma.DocumentPageCreateWithoutExtractionBatchInput, Prisma.DocumentPageUncheckedCreateWithoutExtractionBatchInput> | Prisma.DocumentPageCreateWithoutExtractionBatchInput[] | Prisma.DocumentPageUncheckedCreateWithoutExtractionBatchInput[]
   connectOrCreate?: Prisma.DocumentPageCreateOrConnectWithoutExtractionBatchInput | Prisma.DocumentPageCreateOrConnectWithoutExtractionBatchInput[]
@@ -729,6 +793,9 @@ export type DocumentPageCreateWithoutDocumentInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   extractionBatch?: Prisma.ExtractionBatchCreateNestedOneWithoutPagesInput
@@ -746,6 +813,9 @@ export type DocumentPageUncheckedCreateWithoutDocumentInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   extractionBatchId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -793,6 +863,9 @@ export type DocumentPageScalarWhereInput = {
   inspectionError?: Prisma.StringNullableFilter<"DocumentPage"> | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFilter<"DocumentPage"> | $Enums.PageExtractionStatus
   extractionError?: Prisma.StringNullableFilter<"DocumentPage"> | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFilter<"DocumentPage"> | $Enums.PageQualityStatus
+  qualityReport?: Prisma.JsonNullableFilter<"DocumentPage">
+  qualityCheckedAt?: Prisma.DateTimeNullableFilter<"DocumentPage"> | Date | string | null
   extractionBatchId?: Prisma.UuidNullableFilter<"DocumentPage"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DocumentPage"> | Date | string
@@ -810,6 +883,9 @@ export type DocumentPageCreateWithoutExtractionBatchInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   document: Prisma.DocumentCreateNestedOneWithoutPagesInput
@@ -828,6 +904,9 @@ export type DocumentPageUncheckedCreateWithoutExtractionBatchInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -870,6 +949,9 @@ export type DocumentPageCreateManyDocumentInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   extractionBatchId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -887,6 +969,9 @@ export type DocumentPageUpdateWithoutDocumentInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   extractionBatch?: Prisma.ExtractionBatchUpdateOneWithoutPagesNestedInput
@@ -904,6 +989,9 @@ export type DocumentPageUncheckedUpdateWithoutDocumentInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -921,6 +1009,9 @@ export type DocumentPageUncheckedUpdateManyWithoutDocumentInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   extractionBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -939,6 +1030,9 @@ export type DocumentPageCreateManyExtractionBatchInput = {
   inspectionError?: string | null
   extractionStatus?: $Enums.PageExtractionStatus
   extractionError?: string | null
+  qualityStatus?: $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -955,6 +1049,9 @@ export type DocumentPageUpdateWithoutExtractionBatchInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.DocumentUpdateOneRequiredWithoutPagesNestedInput
@@ -973,6 +1070,9 @@ export type DocumentPageUncheckedUpdateWithoutExtractionBatchInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -990,6 +1090,9 @@ export type DocumentPageUncheckedUpdateManyWithoutExtractionBatchInput = {
   inspectionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   extractionStatus?: Prisma.EnumPageExtractionStatusFieldUpdateOperationsInput | $Enums.PageExtractionStatus
   extractionError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  qualityStatus?: Prisma.EnumPageQualityStatusFieldUpdateOperationsInput | $Enums.PageQualityStatus
+  qualityReport?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  qualityCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1009,6 +1112,9 @@ export type DocumentPageSelect<ExtArgs extends runtime.Types.Extensions.Internal
   inspectionError?: boolean
   extractionStatus?: boolean
   extractionError?: boolean
+  qualityStatus?: boolean
+  qualityReport?: boolean
+  qualityCheckedAt?: boolean
   extractionBatchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1029,6 +1135,9 @@ export type DocumentPageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   inspectionError?: boolean
   extractionStatus?: boolean
   extractionError?: boolean
+  qualityStatus?: boolean
+  qualityReport?: boolean
+  qualityCheckedAt?: boolean
   extractionBatchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1049,6 +1158,9 @@ export type DocumentPageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   inspectionError?: boolean
   extractionStatus?: boolean
   extractionError?: boolean
+  qualityStatus?: boolean
+  qualityReport?: boolean
+  qualityCheckedAt?: boolean
   extractionBatchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1069,12 +1181,15 @@ export type DocumentPageSelectScalar = {
   inspectionError?: boolean
   extractionStatus?: boolean
   extractionError?: boolean
+  qualityStatus?: boolean
+  qualityReport?: boolean
+  qualityCheckedAt?: boolean
   extractionBatchId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DocumentPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "pageNumber" | "width" | "height" | "rotation" | "nativeTextLength" | "requiresOCR" | "inspectionStatus" | "inspectionError" | "extractionStatus" | "extractionError" | "extractionBatchId" | "createdAt" | "updatedAt", ExtArgs["result"]["documentPage"]>
+export type DocumentPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "pageNumber" | "width" | "height" | "rotation" | "nativeTextLength" | "requiresOCR" | "inspectionStatus" | "inspectionError" | "extractionStatus" | "extractionError" | "qualityStatus" | "qualityReport" | "qualityCheckedAt" | "extractionBatchId" | "createdAt" | "updatedAt", ExtArgs["result"]["documentPage"]>
 export type DocumentPageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   extractionBatch?: boolean | Prisma.DocumentPage$extractionBatchArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
@@ -1107,6 +1222,9 @@ export type $DocumentPagePayload<ExtArgs extends runtime.Types.Extensions.Intern
     inspectionError: string | null
     extractionStatus: $Enums.PageExtractionStatus
     extractionError: string | null
+    qualityStatus: $Enums.PageQualityStatus
+    qualityReport: runtime.JsonValue | null
+    qualityCheckedAt: Date | null
     extractionBatchId: string | null
     createdAt: Date
     updatedAt: Date
@@ -1547,6 +1665,9 @@ export interface DocumentPageFieldRefs {
   readonly inspectionError: Prisma.FieldRef<"DocumentPage", 'String'>
   readonly extractionStatus: Prisma.FieldRef<"DocumentPage", 'PageExtractionStatus'>
   readonly extractionError: Prisma.FieldRef<"DocumentPage", 'String'>
+  readonly qualityStatus: Prisma.FieldRef<"DocumentPage", 'PageQualityStatus'>
+  readonly qualityReport: Prisma.FieldRef<"DocumentPage", 'Json'>
+  readonly qualityCheckedAt: Prisma.FieldRef<"DocumentPage", 'DateTime'>
   readonly extractionBatchId: Prisma.FieldRef<"DocumentPage", 'String'>
   readonly createdAt: Prisma.FieldRef<"DocumentPage", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DocumentPage", 'DateTime'>

@@ -58,7 +58,8 @@ export const ModelName = {
   ScanReceipt: 'ScanReceipt',
   Document: 'Document',
   DocumentPage: 'DocumentPage',
-  ExtractionBatch: 'ExtractionBatch'
+  ExtractionBatch: 'ExtractionBatch',
+  SourceUnit: 'SourceUnit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -181,6 +182,9 @@ export const DocumentPageScalarFieldEnum = {
   inspectionError: 'inspectionError',
   extractionStatus: 'extractionStatus',
   extractionError: 'extractionError',
+  qualityStatus: 'qualityStatus',
+  qualityReport: 'qualityReport',
+  qualityCheckedAt: 'qualityCheckedAt',
   extractionBatchId: 'extractionBatchId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -201,10 +205,40 @@ export const ExtractionBatchScalarFieldEnum = {
   attempts: 'attempts',
   error: 'error',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  normalizedAt: 'normalizedAt',
+  normalizationVersion: 'normalizationVersion'
 } as const
 
 export type ExtractionBatchScalarFieldEnum = (typeof ExtractionBatchScalarFieldEnum)[keyof typeof ExtractionBatchScalarFieldEnum]
+
+
+export const SourceUnitScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  sourceKey: 'sourceKey',
+  parentSourceKey: 'parentSourceKey',
+  type: 'type',
+  label: 'label',
+  pageNumbers: 'pageNumbers',
+  readingOrder: 'readingOrder',
+  rawText: 'rawText',
+  cleanText: 'cleanText',
+  rowStart: 'rowStart',
+  rowEnd: 'rowEnd',
+  columnStart: 'columnStart',
+  columnEnd: 'columnEnd',
+  isColumnHeader: 'isColumnHeader',
+  isRowHeader: 'isRowHeader',
+  provenanceJson: 'provenanceJson',
+  rawJson: 'rawJson',
+  needsReview: 'needsReview',
+  reviewReasons: 'reviewReasons',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SourceUnitScalarFieldEnum = (typeof SourceUnitScalarFieldEnum)[keyof typeof SourceUnitScalarFieldEnum]
 
 
 export const SortOrder = {

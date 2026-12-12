@@ -404,7 +404,8 @@ export const ModelName = {
   ScanReceipt: 'ScanReceipt',
   Document: 'Document',
   DocumentPage: 'DocumentPage',
-  ExtractionBatch: 'ExtractionBatch'
+  ExtractionBatch: 'ExtractionBatch',
+  SourceUnit: 'SourceUnit'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1017,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SourceUnit: {
+      payload: Prisma.$SourceUnitPayload<ExtArgs>
+      fields: Prisma.SourceUnitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SourceUnitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SourceUnitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>
+        }
+        findFirst: {
+          args: Prisma.SourceUnitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SourceUnitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>
+        }
+        findMany: {
+          args: Prisma.SourceUnitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>[]
+        }
+        create: {
+          args: Prisma.SourceUnitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>
+        }
+        createMany: {
+          args: Prisma.SourceUnitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SourceUnitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>[]
+        }
+        delete: {
+          args: Prisma.SourceUnitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>
+        }
+        update: {
+          args: Prisma.SourceUnitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>
+        }
+        deleteMany: {
+          args: Prisma.SourceUnitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SourceUnitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SourceUnitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>[]
+        }
+        upsert: {
+          args: Prisma.SourceUnitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SourceUnitPayload>
+        }
+        aggregate: {
+          args: Prisma.SourceUnitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSourceUnit>
+        }
+        groupBy: {
+          args: Prisma.SourceUnitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SourceUnitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SourceUnitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SourceUnitCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1159,6 +1234,9 @@ export const DocumentPageScalarFieldEnum = {
   inspectionError: 'inspectionError',
   extractionStatus: 'extractionStatus',
   extractionError: 'extractionError',
+  qualityStatus: 'qualityStatus',
+  qualityReport: 'qualityReport',
+  qualityCheckedAt: 'qualityCheckedAt',
   extractionBatchId: 'extractionBatchId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1179,10 +1257,40 @@ export const ExtractionBatchScalarFieldEnum = {
   attempts: 'attempts',
   error: 'error',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  normalizedAt: 'normalizedAt',
+  normalizationVersion: 'normalizationVersion'
 } as const
 
 export type ExtractionBatchScalarFieldEnum = (typeof ExtractionBatchScalarFieldEnum)[keyof typeof ExtractionBatchScalarFieldEnum]
+
+
+export const SourceUnitScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  sourceKey: 'sourceKey',
+  parentSourceKey: 'parentSourceKey',
+  type: 'type',
+  label: 'label',
+  pageNumbers: 'pageNumbers',
+  readingOrder: 'readingOrder',
+  rawText: 'rawText',
+  cleanText: 'cleanText',
+  rowStart: 'rowStart',
+  rowEnd: 'rowEnd',
+  columnStart: 'columnStart',
+  columnEnd: 'columnEnd',
+  isColumnHeader: 'isColumnHeader',
+  isRowHeader: 'isRowHeader',
+  provenanceJson: 'provenanceJson',
+  rawJson: 'rawJson',
+  needsReview: 'needsReview',
+  reviewReasons: 'reviewReasons',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SourceUnitScalarFieldEnum = (typeof SourceUnitScalarFieldEnum)[keyof typeof SourceUnitScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1380,6 +1488,20 @@ export type ListEnumPageExtractionStatusFieldRefInput<$PrismaModel> = FieldRefIn
 
 
 /**
+ * Reference to a field of type 'PageQualityStatus'
+ */
+export type EnumPageQualityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PageQualityStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PageQualityStatus[]'
+ */
+export type ListEnumPageQualityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PageQualityStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'ExtractionBatchStatus'
  */
 export type EnumExtractionBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtractionBatchStatus'>
@@ -1390,6 +1512,20 @@ export type EnumExtractionBatchStatusFieldRefInput<$PrismaModel> = FieldRefInput
  * Reference to a field of type 'ExtractionBatchStatus[]'
  */
 export type ListEnumExtractionBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtractionBatchStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SourceUnitType'
+ */
+export type EnumSourceUnitTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SourceUnitType'>
+    
+
+
+/**
+ * Reference to a field of type 'SourceUnitType[]'
+ */
+export type ListEnumSourceUnitTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SourceUnitType[]'>
     
 
 /**
@@ -1551,6 +1687,7 @@ export type GlobalOmitConfig = {
   document?: Prisma.DocumentOmit
   documentPage?: Prisma.DocumentPageOmit
   extractionBatch?: Prisma.ExtractionBatchOmit
+  sourceUnit?: Prisma.SourceUnitOmit
 }
 
 /* Types for Logging */

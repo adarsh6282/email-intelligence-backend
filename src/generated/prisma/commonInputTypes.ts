@@ -375,6 +375,13 @@ export type EnumPageExtractionStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumPageExtractionStatusFilter<$PrismaModel> | $Enums.PageExtractionStatus
 }
 
+export type EnumPageQualityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PageQualityStatus | Prisma.EnumPageQualityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPageQualityStatusFilter<$PrismaModel> | $Enums.PageQualityStatus
+}
+
 export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -419,6 +426,16 @@ export type EnumPageExtractionStatusWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumPageExtractionStatusFilter<$PrismaModel>
 }
 
+export type EnumPageQualityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PageQualityStatus | Prisma.EnumPageQualityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPageQualityStatusWithAggregatesFilter<$PrismaModel> | $Enums.PageQualityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPageQualityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPageQualityStatusFilter<$PrismaModel>
+}
+
 export type EnumExtractionBatchStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.ExtractionBatchStatus | Prisma.EnumExtractionBatchStatusFieldRefInput<$PrismaModel>
   in?: $Enums.ExtractionBatchStatus[] | Prisma.ListEnumExtractionBatchStatusFieldRefInput<$PrismaModel>
@@ -434,6 +451,36 @@ export type EnumExtractionBatchStatusWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumExtractionBatchStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumExtractionBatchStatusFilter<$PrismaModel>
+}
+
+export type EnumSourceUnitTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SourceUnitType | Prisma.EnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSourceUnitTypeFilter<$PrismaModel> | $Enums.SourceUnitType
+}
+
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type EnumSourceUnitTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SourceUnitType | Prisma.EnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSourceUnitTypeWithAggregatesFilter<$PrismaModel> | $Enums.SourceUnitType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSourceUnitTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSourceUnitTypeFilter<$PrismaModel>
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -768,6 +815,13 @@ export type NestedEnumPageExtractionStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumPageExtractionStatusFilter<$PrismaModel> | $Enums.PageExtractionStatus
 }
 
+export type NestedEnumPageQualityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PageQualityStatus | Prisma.EnumPageQualityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPageQualityStatusFilter<$PrismaModel> | $Enums.PageQualityStatus
+}
+
 export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.FloatFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel> | null
@@ -812,6 +866,16 @@ export type NestedEnumPageExtractionStatusWithAggregatesFilter<$PrismaModel = ne
   _max?: Prisma.NestedEnumPageExtractionStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumPageQualityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PageQualityStatus | Prisma.EnumPageQualityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PageQualityStatus[] | Prisma.ListEnumPageQualityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPageQualityStatusWithAggregatesFilter<$PrismaModel> | $Enums.PageQualityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPageQualityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPageQualityStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumExtractionBatchStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.ExtractionBatchStatus | Prisma.EnumExtractionBatchStatusFieldRefInput<$PrismaModel>
   in?: $Enums.ExtractionBatchStatus[] | Prisma.ListEnumExtractionBatchStatusFieldRefInput<$PrismaModel>
@@ -827,6 +891,36 @@ export type NestedEnumExtractionBatchStatusWithAggregatesFilter<$PrismaModel = n
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumExtractionBatchStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumExtractionBatchStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSourceUnitTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SourceUnitType | Prisma.EnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSourceUnitTypeFilter<$PrismaModel> | $Enums.SourceUnitType
+}
+
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type NestedEnumSourceUnitTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SourceUnitType | Prisma.EnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SourceUnitType[] | Prisma.ListEnumSourceUnitTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSourceUnitTypeWithAggregatesFilter<$PrismaModel> | $Enums.SourceUnitType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSourceUnitTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSourceUnitTypeFilter<$PrismaModel>
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 

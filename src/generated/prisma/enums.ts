@@ -78,3 +78,22 @@ export const ExtractionBatchStatus = {
 } as const
 
 export type ExtractionBatchStatus = (typeof ExtractionBatchStatus)[keyof typeof ExtractionBatchStatus]
+
+
+export const SourceUnitType = {
+  TEXT: 'TEXT',
+  TABLE: 'TABLE',
+  TABLE_CELL: 'TABLE_CELL',
+  PICTURE: 'PICTURE'
+} as const
+
+export type SourceUnitType = (typeof SourceUnitType)[keyof typeof SourceUnitType]
+
+
+export const PageQualityStatus = {
+  NOT_CHECKED: 'NOT_CHECKED',
+  CHECKS_PASSED: 'CHECKS_PASSED',
+  NEEDS_REVIEW: 'NEEDS_REVIEW'
+} as const
+
+export type PageQualityStatus = (typeof PageQualityStatus)[keyof typeof PageQualityStatus]
