@@ -5,10 +5,10 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "nodemon --watch src --ext ts --exec ts-node src/server.ts",
+    "worker": "ts-node src/workers/document.worker.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -33,6 +33,7 @@
     "openai": "7.72.0",
     "pdfjs-dist": "6.5.438",
     "pg": "8.23.1",
+    "pg-boss": "^12.41.0",
     "postal-mime": "4.2.1",
     "sharp": "0.35.6",
     "zod": "^4.6.7"

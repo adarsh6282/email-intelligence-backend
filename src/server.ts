@@ -4,7 +4,7 @@ import cors from "cors";
 
 import { connectDB } from "./config/database";
 import { initializeStorage } from "./config/storage";
-
+import { initializeQueue } from "./config/queue";
 import emailRoutes from "./routes/email.routes";
 import { errorHandler } from "./middlewares/error.middlware";
 
@@ -46,6 +46,8 @@ const startServer = async () => {
     await connectDB();
 
     initializeStorage();
+
+    await initializeQueue();
 
     app.listen(PORT, "127.0.0.1", () => {
       console.log(`Server running on port ${PORT}`);

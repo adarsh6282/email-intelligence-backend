@@ -1,5 +1,10 @@
 import { prisma } from "../config/database";
 import { Prisma } from "../generated/prisma/client";
+import { fromPrisma } from "pg-boss";
+import {
+  boss,
+  DOCUMENT_QUEUE,
+} from "../config/queue";
 
 interface CreateEmailData {
   sha256: string;
@@ -59,6 +64,42 @@ export class EmailRepository {
               status: "QUARANTINED",
             },
           });
+
+          if (
+            job.status === "QUARANTINED" &&
+            !job.queueJobId
+          ) {
+            // Claim the job for queueing
+            const claimed = await tx.processingJob.updateMany({
+              where: {
+                id: job.id,
+                status: "QUARANTINED",
+                queueJobId: null,
+              },
+              data: {
+                status: "QUEUED",
+                queueJobId: job.id,
+              },
+            });
+
+            if (claimed.count === 1) {
+              const queueJobId = await boss.send(
+                DOCUMENT_QUEUE,
+                {
+                  emailId: email.id,
+                },
+                {
+                  id: job.id,
+                  singletonKey: email.id,
+                  db: fromPrisma(tx),
+                }
+              );
+
+              if (!queueJobId || queueJobId !== job.id) {
+                throw new Error("Failed to schedule processing job");
+              }
+            }
+          }
 
           return {
             emailId: email.id,

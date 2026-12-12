@@ -13,29 +13,43 @@ export class AttachmentScanService {
     private readonly attachmentRepository: AttachmentRepository
   ) {}
 
-  async scanAttachments(emailId: string) {
+  async scanAttachments(
+    emailId: string,
+    alreadyClaimed = false
+  ) {
     // 1. Retrieve email and original file
     const email = await prisma.email.findUniqueOrThrow({
       where: { id: emailId },
       include: { file: true },
     });
 
-    // 2. Claim the processing job
-    const claimed = await prisma.processingJob.updateMany({
-      where: {
-        emailId,
-        status: {
-          in: ["QUARANTINED", "SCAN_FAILED"],
+    // 2. Claim the processing job if not already claimed
+    if (!alreadyClaimed) {
+      const claimed = await prisma.processingJob.updateMany({
+        where: {
+          emailId,
+          status: {
+            in: ["QUARANTINED", "SCAN_FAILED"],
+          },
         },
-      },
-      data: {
-        status: "SCANNING",
-        error: null,
-      },
-    });
+        data: {
+          status: "SCANNING",
+          error: null,
+        },
+      });
 
-    if (claimed.count !== 1) {
-      throw new Error("Job is not available for scanning");
+      if (claimed.count !== 1) {
+        throw new Error("Job is not available for scanning");
+      }
+    } else {
+      // Background worker has already claimed the job
+      const job = await prisma.processingJob.findUniqueOrThrow({
+        where: { emailId },
+      });
+
+      if (job.status !== "SCANNING") {
+        throw new Error("Job has not been claimed");
+      }
     }
 
     try {
@@ -50,14 +64,17 @@ export class AttachmentScanService {
         originalReceipt.outcome !== "CLEAN" ||
         originalReceipt.scannedHash !== email.file.sha256
       ) {
-        throw new Error("Original email has not passed scanning");
+        throw new Error(
+          "Original email has not passed scanning"
+        );
       }
 
       if (!/^[a-f0-9]{64}$/.test(email.file.sha256)) {
         throw new Error("Invalid email hash");
       }
 
-      const originalKey = `emails/${email.file.sha256}.eml`;
+      const originalKey =
+        `emails/${email.file.sha256}.eml`;
 
       if (email.file.localKey !== originalKey) {
         throw new Error("Invalid email storage key");
@@ -72,7 +89,9 @@ export class AttachmentScanService {
         (await calculateSHA256(originalPath)) !==
         email.file.sha256
       ) {
-        throw new Error("Original email integrity mismatch");
+        throw new Error(
+          "Original email integrity mismatch"
+        );
       }
 
       // 4. Retrieve extracted attachments
@@ -97,7 +116,9 @@ export class AttachmentScanService {
           `attachments/${file.sha256}.bin`;
 
         if (file.localKey !== expectedKey) {
-          throw new Error("Invalid attachment storage key");
+          throw new Error(
+            "Invalid attachment storage key"
+          );
         }
 
         const filePath = path.join(
