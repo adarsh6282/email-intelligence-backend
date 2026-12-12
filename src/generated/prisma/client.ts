@@ -89,3 +89,8 @@ export type SourceUnit = Prisma.SourceUnitModel
  * 
  */
 export type PageRecovery = Prisma.PageRecoveryModel
+/**
+ * Model PageVisualExtraction
+ * 
+ */
+export type PageVisualExtraction = Prisma.PageVisualExtractionModel

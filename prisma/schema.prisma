@@ -171,9 +171,10 @@ model DocumentPage {
   extractionStatus PageExtractionStatus @default(PENDING)
   extractionError  String?
 
-  qualityStatus    PageQualityStatus @default(NOT_CHECKED)
-  qualityReport    Json?
-  qualityCheckedAt DateTime?
+  qualityStatus     PageQualityStatus      @default(NOT_CHECKED)
+  qualityReport     Json?
+  qualityCheckedAt  DateTime?
+  visualExtractions PageVisualExtraction[]
 
   recoveryAttempts PageRecovery[]
 
@@ -306,5 +307,37 @@ model PageRecovery {
   page DocumentPage @relation(fields: [pageId], references: [id])
 
   @@unique([pageId, variantKey])
+  @@index([pageId, status])
+}
+
+model PageVisualExtraction {
+  id       String @id @default(uuid()) @db.Uuid
+  pageId   String @db.Uuid
+  inputKey String @db.Char(64)
+
+  sourceSha256  String @db.Char(64)
+  primarySha256 String @db.Char(64)
+
+  modelPreset String
+  revision    String
+
+  status RecoveryStatus @default(PENDING)
+
+  pictureCount Int @default(0)
+  chartCount   Int @default(0)
+
+  rawJson   String? @db.Text
+  rawSha256 String? @db.Char(64)
+
+  attempts    Int     @default(0)
+  needsReview Boolean @default(true)
+  error       String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  page DocumentPage @relation(fields: [pageId], references: [id])
+
+  @@unique([pageId, inputKey])
   @@index([pageId, status])
 }

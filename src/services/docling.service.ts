@@ -21,11 +21,14 @@ export class DoclingService {
   }
 
   async extractPdf(
-    bytes: Uint8Array,
-    filename: string,
-    startPage: number,
-    endPage: number
-  ): Promise<DoclingResponse> {
+  bytes: Uint8Array,
+  filename: string,
+  startPage: number,
+  endPage: number,
+  options: {
+    enableCharts?: boolean;
+  } = {}
+): Promise<DoclingResponse> {
     // 1. Validate input
 
     if (
@@ -129,16 +132,29 @@ export class DoclingService {
       "false"
     );
 
+    const enableCharts = options.enableCharts === true;
+
     form.append(
-      "do_chart_extraction",
-      "false"
+    "do_picture_classification",
+    String(enableCharts)
     );
 
+    form.append(
+    "do_chart_extraction",
+    String(enableCharts)
+    );
+
+    if (enableCharts) {
+    form.append(
+        "chart_extraction_preset",
+        doclingConfig.chartPreset
+    );
+    }
     // 8. Error handling
 
     form.append("abort_on_error", "true");
 
-    form.append("document_timeout", "540");
+    form.append("document_timeout",enableCharts ? "1800" : "540");
 
     // Return JSON instead of ZIP
 
@@ -164,7 +180,9 @@ export class DoclingService {
         redirect: "error",
 
         signal: AbortSignal.timeout(
-          doclingConfig.timeout
+        enableCharts
+            ? doclingConfig.visualTimeout
+            : doclingConfig.timeout
         ),
       }
     );

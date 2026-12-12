@@ -406,7 +406,8 @@ export const ModelName = {
   DocumentPage: 'DocumentPage',
   ExtractionBatch: 'ExtractionBatch',
   SourceUnit: 'SourceUnit',
-  PageRecovery: 'PageRecovery'
+  PageRecovery: 'PageRecovery',
+  PageVisualExtraction: 'PageVisualExtraction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery"
+    modelProps: "storedFile" | "email" | "attachment" | "processingJob" | "scanReceipt" | "document" | "documentPage" | "extractionBatch" | "sourceUnit" | "pageRecovery" | "pageVisualExtraction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1166,6 +1167,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PageVisualExtraction: {
+      payload: Prisma.$PageVisualExtractionPayload<ExtArgs>
+      fields: Prisma.PageVisualExtractionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PageVisualExtractionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PageVisualExtractionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>
+        }
+        findFirst: {
+          args: Prisma.PageVisualExtractionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PageVisualExtractionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>
+        }
+        findMany: {
+          args: Prisma.PageVisualExtractionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>[]
+        }
+        create: {
+          args: Prisma.PageVisualExtractionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>
+        }
+        createMany: {
+          args: Prisma.PageVisualExtractionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PageVisualExtractionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>[]
+        }
+        delete: {
+          args: Prisma.PageVisualExtractionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>
+        }
+        update: {
+          args: Prisma.PageVisualExtractionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PageVisualExtractionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PageVisualExtractionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PageVisualExtractionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PageVisualExtractionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PageVisualExtractionPayload>
+        }
+        aggregate: {
+          args: Prisma.PageVisualExtractionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePageVisualExtraction>
+        }
+        groupBy: {
+          args: Prisma.PageVisualExtractionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PageVisualExtractionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PageVisualExtractionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PageVisualExtractionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1386,6 +1461,29 @@ export const PageRecoveryScalarFieldEnum = {
 } as const
 
 export type PageRecoveryScalarFieldEnum = (typeof PageRecoveryScalarFieldEnum)[keyof typeof PageRecoveryScalarFieldEnum]
+
+
+export const PageVisualExtractionScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  inputKey: 'inputKey',
+  sourceSha256: 'sourceSha256',
+  primarySha256: 'primarySha256',
+  modelPreset: 'modelPreset',
+  revision: 'revision',
+  status: 'status',
+  pictureCount: 'pictureCount',
+  chartCount: 'chartCount',
+  rawJson: 'rawJson',
+  rawSha256: 'rawSha256',
+  attempts: 'attempts',
+  needsReview: 'needsReview',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PageVisualExtractionScalarFieldEnum = (typeof PageVisualExtractionScalarFieldEnum)[keyof typeof PageVisualExtractionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1819,6 +1917,7 @@ export type GlobalOmitConfig = {
   extractionBatch?: Prisma.ExtractionBatchOmit
   sourceUnit?: Prisma.SourceUnitOmit
   pageRecovery?: Prisma.PageRecoveryOmit
+  pageVisualExtraction?: Prisma.PageVisualExtractionOmit
 }
 
 /* Types for Logging */

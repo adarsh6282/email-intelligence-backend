@@ -5,6 +5,17 @@ export const doclingConfig = {
     process.env.DOCLING_URL ||
     "http://127.0.0.1:5001",
 
+    chartPreset:
+        process.env.DOCLING_CHART_PRESET ||
+        "granite_vision_v3_3",
+
+        visualTimeout: Number(
+        process.env.DOCLING_VISUAL_TIMEOUT_MS || 1860000
+        ),
+
+        visualRevision:
+        process.env.DOCLING_VISUAL_REVISION || "visual-v1",
+
   timeout: Number(
     process.env.DOCLING_TIMEOUT_MS || 660000
   ),

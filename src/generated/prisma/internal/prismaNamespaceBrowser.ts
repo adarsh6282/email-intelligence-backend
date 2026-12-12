@@ -60,7 +60,8 @@ export const ModelName = {
   DocumentPage: 'DocumentPage',
   ExtractionBatch: 'ExtractionBatch',
   SourceUnit: 'SourceUnit',
-  PageRecovery: 'PageRecovery'
+  PageRecovery: 'PageRecovery',
+  PageVisualExtraction: 'PageVisualExtraction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -260,6 +261,29 @@ export const PageRecoveryScalarFieldEnum = {
 } as const
 
 export type PageRecoveryScalarFieldEnum = (typeof PageRecoveryScalarFieldEnum)[keyof typeof PageRecoveryScalarFieldEnum]
+
+
+export const PageVisualExtractionScalarFieldEnum = {
+  id: 'id',
+  pageId: 'pageId',
+  inputKey: 'inputKey',
+  sourceSha256: 'sourceSha256',
+  primarySha256: 'primarySha256',
+  modelPreset: 'modelPreset',
+  revision: 'revision',
+  status: 'status',
+  pictureCount: 'pictureCount',
+  chartCount: 'chartCount',
+  rawJson: 'rawJson',
+  rawSha256: 'rawSha256',
+  attempts: 'attempts',
+  needsReview: 'needsReview',
+  error: 'error',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PageVisualExtractionScalarFieldEnum = (typeof PageVisualExtractionScalarFieldEnum)[keyof typeof PageVisualExtractionScalarFieldEnum]
 
 
 export const SortOrder = {
