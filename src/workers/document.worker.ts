@@ -8,50 +8,17 @@ import {
 import { prisma, connectDB } from "../config/database";
 import { initializeStorage } from "../config/storage";
 
-import { MalwareService } from "../services/malware.service";
-import { MimeService } from "../services/mime.service";
-import { AttachmentScanService } from "../services/attachment-scan.service";
-import { S3Service } from "../services/s3.service";
-import { EmailStorageService } from "../services/email-storage.service";
-import { DocumentProcessingService } from "../services/document-processing.service";
-
-import { ScanRepository } from "../repositories/scan.repository";
-import { AttachmentRepository } from "../repositories/attachment.repository";
+import { createDocumentPipeline } from "../dependencyHandlers/document-pipeline.dependency";
+import { preparationStates } from "../services/document-processing.service";
+import { PipelineBusy, withPipelineLease } from "../services/document-pipeline.service";
 
 interface DocumentJobData {
   emailId: string;
+  queueJobId?: string;
 }
 
-const malwareService = new MalwareService();
-
-const scanRepository = new ScanRepository();
-
-const attachmentRepository = new AttachmentRepository();
-
-const mimeService = new MimeService(
-  attachmentRepository
-);
-
-const attachmentScanService = new AttachmentScanService(
-  malwareService,
-  scanRepository,
-  attachmentRepository
-);
-
-const s3Service = new S3Service();
-
-const emailStorageService = new EmailStorageService(
-  s3Service
-);
-
-const documentProcessingService =
-  new DocumentProcessingService(
-    malwareService,
-    scanRepository,
-    mimeService,
-    attachmentScanService,
-    emailStorageService
-  );
+const pipeline = createDocumentPipeline();
+const shutdown = new AbortController();
 
 const startWorker = async () => {
   await connectDB();
@@ -65,19 +32,13 @@ const startWorker = async () => {
     DOCUMENT_QUEUE,
     {
       batchSize: 1,
+      includeMetadata: true,
     },
     async ([job]) => {
       if (!job) return;
 
-      console.log("Processing job:", job.id);
-
-      const result =
-        await documentProcessingService.processEmail(
-          job.data.emailId,
-          job.id
-        );
-
-      console.log("Processing result:", result);
+      const result = await pipeline.run(job.data.emailId, job.id, AbortSignal.any([job.signal, shutdown.signal]));
+      console.log("Processing result:", job.id, result.status);
     }
   );
 
@@ -85,29 +46,34 @@ const startWorker = async () => {
   await boss.work<DocumentJobData>(
     FAILED_QUEUE,
     async ([job]) => {
-      if (!job) return;
-
-      await prisma.processingJob.updateMany({
-        where: {
-          emailId: job.data.emailId,
-          status: {
-            in: [
-              "QUEUED",
-              "SCANNING",
-              "SCANNED_CLEAN",
-              "UPLOADING_TO_S3",
-            ],
-          },
-        },
-        data: {
-          status: "FAILED",
-          error: "Background job failed or expired",
-        },
-      });
+      if (!job?.data.queueJobId) return;
+      const identity = { emailId: job.data.emailId, queueJobId: job.data.queueJobId };
+      const preparing = preparationStates.filter(state => state !== "READY");
+      try {
+        await withPipelineLease(identity.emailId, job.signal, async () => {
+          await prisma.$transaction([
+            prisma.processingJob.updateMany({ where: { ...identity, status: { in: preparing }, error: null },
+              data: { status: "FAILED", error: "PIPELINE_CHECKPOINT_FAILED" } }),
+            prisma.processingJob.updateMany({ where: { ...identity, status: "UPLOADING_TO_S3" },
+              data: { status: "FAILED", error: "S3 transfer failed" } }),
+            prisma.processingJob.updateMany({ where: { ...identity, status: { in: ["QUEUED", "SCANNING"] } },
+              data: { status: "FAILED", error: "Document processing failed" } }),
+            prisma.processingJob.updateMany({ where: { ...identity, status: { in: preparing } }, data: { status: "FAILED" } }),
+          ]);
+        });
+      } catch (error) {
+        if (!(error instanceof PipelineBusy)) throw error;
+      }
     }
   );
 
   console.log("Document worker is running");
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      shutdown.abort();
+      void boss.stop({ graceful: true, timeout: 30_000 }).finally(() => prisma.$disconnect());
+    });
+  }
 };
 
 startWorker().catch((error) => {

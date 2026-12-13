@@ -32,6 +32,7 @@ export function readOllamaConfig(env: NodeJS.ProcessEnv = process.env) {
     timeoutMs: integer("OLLAMA_TIMEOUT_MS", 120_000, 1, 300_000),
     batchSize: integer("OLLAMA_EMBED_BATCH_SIZE", 16, 1, 32),
     numCtx: integer("OLLAMA_NUM_CTX", 8192, 1024, 32768),
+    answerTokens: integer("OLLAMA_ANSWER_TOKENS", 1024, 128, 4096),
   };
 }
 

@@ -27,6 +27,7 @@ export class DoclingService {
   endPage: number,
   options: {
     enableCharts?: boolean;
+    signal?: AbortSignal;
   } = {}
 ): Promise<DoclingResponse> {
     // 1. Validate input
@@ -179,11 +180,8 @@ export class DoclingService {
 
         redirect: "error",
 
-        signal: AbortSignal.timeout(
-        enableCharts
-            ? doclingConfig.visualTimeout
-            : doclingConfig.timeout
-        ),
+        signal: AbortSignal.any([AbortSignal.timeout(enableCharts ? doclingConfig.visualTimeout : doclingConfig.timeout),
+          ...(options.signal ? [options.signal] : [])]),
       }
     );
 

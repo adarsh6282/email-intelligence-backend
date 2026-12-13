@@ -15,7 +15,7 @@ export type EvidenceUnit = Pick<SourceUnit, "id" | "batchId" | "sourceKey" | "pa
 type Continuation = Pick<TableContinuation, "documentId" | "previousTableId" | "nextTableId" |
   "previousPage" | "nextPage" | "previousBatchHash" | "nextBatchHash" | "status">;
 
-export const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+export const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");
 
 export function canonical(value: unknown) {
   return JSON.stringify(value, (_key, item: unknown) => {
@@ -101,7 +101,7 @@ export function validateRecordEvidence(record: FinancialV6Record, source: Eviden
   }
 }
 
-export function validateFinancialRevision(records: FinancialV6Record[], evidence: EvidenceIndex, revision: string) {
+export function validateFinancialRevision(records: FinancialV6Record[], evidence: EvidenceIndex, revision: string, allowEmpty = false) {
   const ids = new Set<string>();
   for (const record of records) {
     if (ids.has(record.sourceUnitId)) throw new Error("Duplicate financial source " + record.sourceUnitId);
@@ -121,7 +121,7 @@ export function validateFinancialRevision(records: FinancialV6Record[], evidence
       }
     }
   }
-  if (!evidence.dataCells.length || ids.size !== evidence.dataCells.length ||
+  if ((!allowEmpty && !evidence.dataCells.length) || ids.size !== evidence.dataCells.length ||
       evidence.dataCells.some(source => !ids.has(source.id))) {
     throw new Error("Incomplete " + revision + " coverage: " + ids.size + " records for " + evidence.dataCells.length + " primary table data cells");
   }

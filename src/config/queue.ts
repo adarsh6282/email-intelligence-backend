@@ -26,10 +26,14 @@ export const initializeQueue = async (): Promise<void> => {
 
   await boss.createQueue(DOCUMENT_QUEUE, {
     policy: "exclusive",
-    retryLimit: 0,
+    retryLimit: 2,
+    retryDelay: 15,
+    retryBackoff: true,
+    heartbeatSeconds: 90,
     expireInSeconds: 21600,
     deadLetter: FAILED_QUEUE,
   });
+  await boss.updateQueue(DOCUMENT_QUEUE, { retryLimit: 2, retryDelay: 15, retryBackoff: true, heartbeatSeconds: 90 });
 
   console.log("pg-boss initialized successfully");
 };

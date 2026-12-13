@@ -19,8 +19,8 @@ export function verifyImmutableRevision(expected: FinancialV6Record[], actual: F
   }
 }
 
-export async function saveImmutableFinancialV6(tx: Prisma.TransactionClient, emailId: string, records: FinancialV6Record[]) {
-  if (!records.length || records.some(record => record.revision !== V6) ||
+export async function saveImmutableFinancialV6(tx: Prisma.TransactionClient, emailId: string, records: FinancialV6Record[], allowEmpty = false) {
+  if ((!allowEmpty && !records.length) || records.some(record => record.revision !== V6) ||
       new Set(records.map(record => record.sourceUnitId)).size !== records.length) {
     throw new Error("Financial V6 requires a nonempty, unique set of V6 records");
   }
@@ -42,10 +42,10 @@ export async function saveImmutableFinancialV6(tx: Prisma.TransactionClient, ema
 }
 
 export class FinancialV6Repository {
-  persist<T extends { records: FinancialV6Record[] }>(emailId: string, prepare: (tx: Prisma.TransactionClient) => Promise<T>) {
+  persist<T extends { records: FinancialV6Record[] }>(emailId: string, prepare: (tx: Prisma.TransactionClient) => Promise<T>, allowEmpty = false) {
     return prisma.$transaction(async tx => {
       const plan = await prepare(tx);
-      const result = await saveImmutableFinancialV6(tx, emailId, plan.records);
+      const result = await saveImmutableFinancialV6(tx, emailId, plan.records, allowEmpty);
       return { ...plan, ...result };
     }, { timeout: 120_000, isolationLevel: "Serializable" });
   }

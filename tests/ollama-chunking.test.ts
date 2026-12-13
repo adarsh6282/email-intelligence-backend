@@ -121,10 +121,13 @@ describe("Nomic embedding identity and shape", () => {
   it("keeps future vector lookup restricted to the local query model identity and chunk evidence", async () => {
     db.queryRaw.mockResolvedValue([]);
     const { client, handler } = fakeClient();
-    await new VectorSearchRepository(new EmbeddingService(client)).search("9bfd370b-dfcd-4c27-afe9-42572d5dbb31", "revenue");
-    const [sql, ...values] = db.queryRaw.mock.calls[0]!;
-    expect(sql.join("?")).toContain("e.\"taskType\" = 'RETRIEVAL_DOCUMENT'");
-    expect(sql.join("?")).toContain('e."contentSha256" = c."contentSha256"');
+    const scope = { documentId: "9bfd370b-dfcd-4c27-afe9-42572d5dbb31", emailId: "37af6317-77bb-43f2-a6ce-74a52fb4bad5" };
+    await new VectorSearchRepository(new EmbeddingService(client)).search(scope, "revenue");
+    const [{ sql, values }] = db.queryRaw.mock.calls[0]!;
+    expect(sql).toContain("e.\"taskType\" = 'RETRIEVAL_DOCUMENT'");
+    expect(sql).toContain('e."contentSha256" = c."contentSha256"');
+    expect(values).toContain(scope.emailId);
+    expect(values).toContain(scope.documentId);
     expect(values).toContain(ollamaConfig.embeddingModel + "@sha256:" + digest);
     expect(values).toContain(chunkingConfig.revision);
     expect(String(handler.mock.calls.find(([url]) => url.endsWith("/api/embed"))?.[1]?.body)).toContain("search_query: revenue");

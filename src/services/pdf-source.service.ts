@@ -21,7 +21,7 @@ export class PdfSourceService {
       },
     });
 
-    if (email.job?.status !== "STORED") {
+    if (!email.job || !["STORED", "EXTRACTING", "CLEANING", "VALIDATING", "CHUNKING", "EMBEDDING", "INDEXING", "READY"].includes(email.job.status)) {
       throw new Error("Email storage is not complete");
     }
 

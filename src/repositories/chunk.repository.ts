@@ -14,10 +14,14 @@ export function verifyChunkPayloads(expected: ChunkInput[], actual: ChunkInput[]
 }
 
 export class ChunkRepository {
-  async readCommitted(documentId: string) {
-    const rows = await prisma.chunk.findMany({
+  readCommittedRows(documentId: string) {
+    return prisma.chunk.findMany({
       where: { documentId, revision: chunkingConfig.revision }, orderBy: { ordinal: "asc" },
     });
+  }
+
+  async readCommitted(documentId: string) {
+    const rows = await this.readCommittedRows(documentId);
     return rows.map(payload);
   }
 

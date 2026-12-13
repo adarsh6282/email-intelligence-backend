@@ -184,6 +184,20 @@ export class ExtractionQualityService {
           reasons: [...reasons],
         };
 
+        if (page.qualityCheckedAt) {
+          const stored = page.qualityReport as typeof report | null;
+          if (!stored || stored.version !== report.version || stored.sourceSha256 !== report.sourceSha256 ||
+              stored.extractionHash !== report.extractionHash || stored.pageNumber !== report.pageNumber ||
+              page.qualityStatus !== qualityStatus ||
+              JSON.stringify([...stored.reasons].sort()) !== JSON.stringify([...report.reasons].sort())) {
+            throw new Error("Committed page quality checkpoint conflicts with primary extraction");
+          }
+          checkedPages++;
+          if (qualityStatus === "CHECKS_PASSED") passedPages++;
+          else reviewPages++;
+          continue;
+        }
+
         // 4. Save quality assessment
 
         await prisma.documentPage.update({

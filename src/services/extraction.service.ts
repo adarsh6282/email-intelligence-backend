@@ -20,7 +20,8 @@ export class ExtractionService {
 
   async extractDocument(
     emailId: string,
-    maxBatches?: number
+    maxBatches?: number,
+    signal?: AbortSignal
   ) {
     if (
       maxBatches !== undefined &&
@@ -64,6 +65,7 @@ export class ExtractionService {
     // 4. Process batches sequentially
 
     for (const batch of plan.batches) {
+      signal?.throwIfAborted();
       // Verify and skip completed batches
 
       if (batch.status === "COMPLETE") {
@@ -106,7 +108,7 @@ export class ExtractionService {
 
             batch.startPage,
 
-            batch.endPage
+            batch.endPage, { signal }
           );
 
         // 6. Persist extraction result

@@ -8,6 +8,7 @@ import { canonical, financialPayload, indexFinancialEvidence, revisionHash, sha2
   V5, V6, V6_ALGORITHM, validateFinancialRevision, type EvidenceUnit, type FinancialV6Record } from "../utils/financial-v6-evidence";
 import { FinancialV6CorrectionService } from "./financial-v6-correction.service";
 import { TableAnomalyService } from "./table-anomaly.service";
+import { deriveSourceBaseline, SOURCE_BASELINE, SOURCE_V6_ALGORITHM } from "./financial-source-baseline";
 
 const snapshotOptions = { timeout: 120_000, isolationLevel: "RepeatableRead" } as const;
 const scope = (emailId: string) => ({ attachment: { emailId } });
@@ -18,7 +19,7 @@ const configuration = {
   continuationPolicy: "confirmed adjacent pages and matching extraction hashes",
 };
 
-async function readSnapshot(db: Prisma.TransactionClient, emailId: string) {
+async function readSnapshot(db: Prisma.TransactionClient, emailId: string, fromSources = false) {
   const documents = await db.document.findMany({
     where: scope(emailId), orderBy: { id: "asc" },
     select: { id: true, totalPages: true, sourceSha256: true,
@@ -74,10 +75,12 @@ async function readSnapshot(db: Prisma.TransactionClient, emailId: string) {
     select: { documentId: true, previousTableId: true, nextTableId: true, previousPage: true, nextPage: true,
       previousBatchHash: true, nextBatchHash: true, status: true, revision: true, evidenceJson: true },
   });
-  const parents = await db.financialCell.findMany({ where: financialScope(emailId, V5), orderBy: { sourceUnitId: "asc" } });
   const evidence = indexFinancialEvidence(sourceUnits, continuations);
-  const parentRecords = parents.map(financialPayload);
-  validateFinancialRevision(parentRecords, evidence, V5);
+  const parentRevision = fromSources ? SOURCE_BASELINE : V5;
+  const storedParents = fromSources ? null :
+    await db.financialCell.findMany({ where: financialScope(emailId, V5), orderBy: { sourceUnitId: "asc" } });
+  const parentRecords = storedParents ? storedParents.map(financialPayload) : deriveSourceBaseline(sourceUnits);
+  validateFinancialRevision(parentRecords, evidence, parentRevision, fromSources);
 
   const recoveryAttempts = await db.pageRecovery.findMany({
     where: { page: { document: scope(emailId) }, metadata: { path: ["revision"], equals: "targeted-table-recovery-v1" } },
@@ -98,9 +101,10 @@ async function readSnapshot(db: Prisma.TransactionClient, emailId: string) {
   });
 
   return { sourceUnits, parentRecords, evidence, manifestInputs: {
-    emailId, parentRevision: V5, revision: V6, algorithm: V6_ALGORITHM, configuration, primary,
+    emailId, parentRevision, revision: V6, algorithm: fromSources ? SOURCE_V6_ALGORITHM : V6_ALGORITHM,
+    configuration: fromSources ? { ...configuration, diagnosticInputRevision: SOURCE_BASELINE } : configuration, primary,
     sourceEvidenceHash: sha256(canonical(sourceUnits)), continuationEvidenceHash: sha256(canonical(continuations)),
-    parentHash: revisionHash(parents), recoveryEvidence,
+    parentHash: revisionHash(storedParents ?? parentRecords), recoveryEvidence,
   } };
 }
 
@@ -115,7 +119,7 @@ function formatCounts(records: FinancialV6Record[]) {
   return counts;
 }
 
-function summarize(parent: FinancialV6Record[], current: FinancialV6Record[]) {
+function summarize(parent: FinancialV6Record[], current: FinancialV6Record[], fromSources = false) {
   const baseline = new Map(parent.map(record => [record.sourceUnitId, record.status]));
   const reasons = new Map<string, number>();
   let newlyResolved = 0;
@@ -135,15 +139,17 @@ function summarize(parent: FinancialV6Record[], current: FinancialV6Record[]) {
     }
   }
   return {
-    v5: formatCounts(parent), v6: formatCounts(current), newlyResolved, downgraded, newlyFlaggedAnomalies, anomalyReview,
+    ...(fromSources ? { sourceBaseline: formatCounts(parent) } : { v5: formatCounts(parent) }),
+    v6: formatCounts(current), newlyResolved, downgraded, newlyFlaggedAnomalies, anomalyReview,
     invalidEvidenceReferences: 0, duplicates: current.length - new Set(current.map(record => record.sourceUnitId)).size,
     reviewReasons: [...reasons.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([reason, count]) => ({ reason, count })),
   };
 }
 
-async function prepare(db: Prisma.TransactionClient, emailId: string) {
-  const snapshot = await readSnapshot(db, emailId);
-  const diagnostics = await new TableAnomalyService().inspect(emailId, db, V5);
+async function prepare(db: Prisma.TransactionClient, emailId: string, fromSources = false) {
+  const snapshot = await readSnapshot(db, emailId, fromSources);
+  const diagnostics = await new TableAnomalyService().inspect(emailId, db, snapshot.manifestInputs.parentRevision,
+    fromSources ? new Map(snapshot.parentRecords.map(record => [record.sourceUnitId, record])) : undefined);
   const bySource = new Map(diagnostics.cells.map(cell => [cell.sourceUnitId, cell]));
   const overlaps = new Set(diagnostics.cells.filter(cell => cell.findings.some(finding => finding.type === "MERGED_CELL_BOUNDARY"))
     .flatMap(cell => cell.overlappingCellIds));
@@ -190,8 +196,8 @@ async function prepare(db: Prisma.TransactionClient, emailId: string) {
     changes.quartileCorrections += applied.quartileCorrections;
     return record;
   });
-  validateFinancialRevision(records, snapshot.evidence, V6);
-  const summary = { ...summarize(snapshot.parentRecords, records), corrections: changes };
+  validateFinancialRevision(records, snapshot.evidence, V6, fromSources);
+  const summary = { ...summarize(snapshot.parentRecords, records, fromSources), corrections: changes };
   const manifest = { ...snapshot.manifestInputs, outputHash: revisionHash(records), records: records.length, summary };
   return { records, manifest, summary };
 }
@@ -228,6 +234,10 @@ async function publishManifest(file: string, manifest: FinancialV6Manifest) {
 }
 
 export class FinancialV6Service {
+  async hasManifest(emailId: string) {
+    return (await loadManifest(manifestPath(emailId))) !== null;
+  }
+
   async preview(emailId: string) {
     return prisma.$transaction(async db => {
       const plan = await prepare(db, emailId);
@@ -236,14 +246,16 @@ export class FinancialV6Service {
     }, snapshotOptions);
   }
 
-  async persist(emailId: string) {
+  async persist(emailId: string, options: { fromSources?: boolean } = {}) {
     const file = manifestPath(emailId);
     const existing = await loadManifest(file);
+    if (existing && options.fromSources) return this.verify(emailId);
+    const fromSources = options.fromSources === true || existing?.parentRevision === SOURCE_BASELINE;
     const result = await new FinancialV6Repository().persist(emailId, async db => {
-      const plan = await prepare(db, emailId);
+      const plan = await prepare(db, emailId, fromSources);
       if (existing && canonical(existing) !== canonical(plan.manifest)) throw new Error("Financial V6 manifest conflict");
       return plan;
-    });
+    }, fromSources);
     const { verification } = await this.checkCommitted(emailId, result.manifest, result.records);
     await publishManifest(file, result.manifest);
     return { ...verification, created: result.created, reused: result.reused, manifestPath: file };
@@ -267,7 +279,7 @@ export class FinancialV6Service {
       }
       const { committed, documentByUnit } = await this.checkCommitted(emailId, manifest);
       const records = committed.filter(record => documentByUnit.get(record.sourceUnitId) === documentId);
-      if (!records.length) throw new Error("The document has no verified Financial V6 records");
+      if (!records.length && manifest.parentRevision !== SOURCE_BASELINE) throw new Error("The document has no verified Financial V6 records");
       return {
         revision: V6, records, manifestHash: sha256(canonical(manifest)), documentFinancialHash: revisionHash(records),
       } as const;
@@ -278,13 +290,14 @@ export class FinancialV6Service {
 
   private checkCommitted(emailId: string, manifest: FinancialV6Manifest, expected?: FinancialV6Record[]) {
     return prisma.$transaction(async db => {
-      const snapshot = await readSnapshot(db, emailId);
+      const fromSources = manifest.parentRevision === SOURCE_BASELINE;
+      const snapshot = await readSnapshot(db, emailId, fromSources);
       const { records, outputHash, summary, ...inputs } = manifest;
       if (canonical(inputs) !== canonical(snapshot.manifestInputs)) throw new Error("Financial V6 parent or evidence manifest mismatch");
       const committed = (await db.financialCell.findMany({ where: financialScope(emailId, V6) })).map(financialPayload);
-      validateFinancialRevision(committed, snapshot.evidence, V6);
+      validateFinancialRevision(committed, snapshot.evidence, V6, fromSources);
       if (expected) verifyImmutableRevision(expected, committed);
-      const readBack = summarize(snapshot.parentRecords, committed);
+      const readBack = summarize(snapshot.parentRecords, committed, fromSources);
       if (committed.length !== records || revisionHash(committed) !== outputHash ||
           canonical({ ...readBack, corrections: summary.corrections }) !== canonical(summary)) {
         throw new Error("Committed Financial V6 records do not match the manifest");

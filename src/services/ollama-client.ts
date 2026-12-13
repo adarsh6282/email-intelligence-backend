@@ -99,14 +99,16 @@ export class OllamaClient {
     return result.embeddings;
   }
 
-  async chat(messages: { role: "system" | "user"; content: string }[], format: object, signal?: AbortSignal) {
-    const result = await this.request("/api/chat", z.object({ message: z.object({ content: z.string() }),
+  async chat(messages: { role: "system" | "user"; content: string }[], format: object, signal?: AbortSignal,
+    contextLength = this.config.numCtx) {
+    const result = await this.request("/api/chat", z.object({ model: z.string().optional(), message: z.object({ content: z.string() }),
       done: z.literal(true), done_reason: z.string().optional(), ...timing }), {
       model: this.config.answerModel, messages, format, stream: false, think: false,
-      options: { temperature: 0, num_ctx: this.config.numCtx, num_predict: 512 }, keep_alive: 0,
+      options: { temperature: 0, num_ctx: contextLength, num_predict: this.config.answerTokens }, keep_alive: 0,
     }, signal);
     this.record(result);
     if (result.done_reason === "length") throw new Error("Ollama answer exceeded its output budget");
+    if (result.model && result.model !== this.config.answerModel) throw new Error("Ollama answered with another model");
     return result.message.content;
   }
 }

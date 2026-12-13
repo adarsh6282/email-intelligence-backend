@@ -11,13 +11,15 @@ import { canonical, sha256 } from "../utils/financial-v6-evidence";
 import { financialChunkCell, financialRetrievalPolicy } from "../utils/financial-retrieval";
 import { embeddingPrefixes, tokenizerStrategy } from "./embedding.service";
 import { FinancialV6Service } from "./financial-v6.service";
+import type { NumericSourceUnit } from "../utils/numeric-evidence";
 
 export function missingVisualPages(report: ValidationReport) {
   return [...new Set(report.issues.filter(issue => issue.code === "VISUAL_EXTRACTION_MISSING")
     .flatMap(issue => issue.pageNumber === undefined ? [] : [issue.pageNumber]))].sort((a, b) => a - b);
 }
 
-export async function verifyChunkCoverage(emailId: string, report: ValidationReport, chunks: ChunkInput[]) {
+export async function verifyChunkCoverage(emailId: string, report: ValidationReport, chunks: ChunkInput[],
+  captureSources?: (sources: readonly NumericSourceUnit[]) => void) {
   if (!report.retrievalEligible || !chunks.length) throw new Error("No eligible complete Ollama chunk set");
   const documentId = report.documentId;
   const selection = await new FinancialV6Service().selectForDocument(emailId, documentId, report.sourceSha256);
@@ -148,6 +150,7 @@ export async function verifyChunkCoverage(emailId: string, report: ValidationRep
       visuals.some(visual => (chartPictures.get(visual.id)?.size ?? 0) !== visual.chartCount)) {
     throw new Error("Incomplete coverage of source units, financial records or visual evidence");
   }
+  captureSources?.(sources);
   return {
     documentId, sourceSha256: report.sourceSha256, financialRevision: selection.revision,
     financialManifestHash: selection.manifestHash, financialRevisionHash: selection.documentFinancialHash,

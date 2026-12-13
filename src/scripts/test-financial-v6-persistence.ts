@@ -18,7 +18,8 @@ async function main() {
     values["verify-only"] ? await service.verify(emailId) : await service.preview(emailId);
   const summary = result.summary;
   console.log("Parent financial revision", FINANCIAL_BASELINE_REVISION);
-  console.table({ "Financial V5": summary.v5, "Financial V6": summary.v6 });
+  console.table({ ...("sourceBaseline" in summary ? { "Primary source baseline": summary.sourceBaseline } : { "Financial V5": summary.v5 }),
+    "Financial V6": summary.v6 });
   console.table({
     newlyResolved: summary.newlyResolved,
     downgradedCandidates: summary.downgraded,

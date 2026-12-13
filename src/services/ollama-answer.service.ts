@@ -1,6 +1,8 @@
 import Decimal from "decimal.js";
 import { z } from "zod";
 import { OllamaClient } from "./ollama-client";
+import { assertDigest } from "./embedding-indexing.service";
+import { generatedAnswerSchema, type AnswerRevision } from "../types/answer.types";
 
 const answerSchema = z.strictObject({
   status: z.enum(["ANSWERED", "INSUFFICIENT_EVIDENCE"]),
@@ -68,6 +70,21 @@ export function calculateApprovedAmounts(operation: "add" | "subtract", operands
 
 export class OllamaAnswerService {
   constructor(readonly client = new OllamaClient()) {}
+
+  async identify(signal?: AbortSignal): Promise<NonNullable<AnswerRevision["model"]>> {
+    if (this.client.config.answerModel !== "qwen3:4b") throw new Error("Grounded answers require local qwen3:4b");
+    const identity = await this.client.model("qwen3:4b", "completion", signal);
+    return { name: identity.name, digest: identity.digest,
+      contextLength: Math.min(identity.contextLength ?? this.client.config.numCtx, this.client.config.numCtx),
+      outputTokens: this.client.config.answerTokens };
+  }
+
+  async generate(messages: { role: "system" | "user"; content: string }[],
+    identity: NonNullable<AnswerRevision["model"]>, signal?: AbortSignal) {
+    const raw = await this.client.chat(messages, z.toJSONSchema(generatedAnswerSchema), signal, identity.contextLength);
+    await assertDigest(this.client, identity.name, identity.digest, signal);
+    return raw;
+  }
 
   async answer(question: string, evidence: AnswerEvidence[], signal?: AbortSignal) {
     if (!question.trim() || new Set(evidence.map(source => source.chunkId)).size !== evidence.length) {

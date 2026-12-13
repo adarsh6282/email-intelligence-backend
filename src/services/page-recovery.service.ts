@@ -30,7 +30,8 @@ export class PageRecoveryService {
     emailId: string,
     pageNumber: number,
     rotation: ImageRotation = 0,
-    diagnostic = false
+    diagnostic = false,
+    signal?: AbortSignal
   ) {
 
     if (
@@ -257,7 +258,7 @@ export class PageRecoveryService {
           temporaryPdf,
           `recovery-page-${pageNumber}.pdf`,
           1,
-          1
+          1, { signal }
         );
 
       const rawJson = JSON.stringify(result);

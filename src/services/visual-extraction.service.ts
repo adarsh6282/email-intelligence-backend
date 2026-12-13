@@ -44,7 +44,8 @@ export class VisualExtractionService {
 
   async extractPage(
     emailId: string,
-    pageNumber: number
+    pageNumber: number,
+    signal?: AbortSignal
   ) {
 
     // 1. Validate physical page number
@@ -218,7 +219,7 @@ export class VisualExtractionService {
           pageNumber,
           pageNumber,
           {
-            enableCharts: true,
+            enableCharts: true, signal,
           }
         );
 

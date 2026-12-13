@@ -1,6 +1,7 @@
 import { prisma } from "../config/database";
 import { FINANCIAL_BASELINE_REVISION } from "../config/financial";
 import { detectTableAnomalies, type TableFinding, type TableFindingSeverity } from "../utils/table-anomaly";
+import type { FinancialV6Record } from "../utils/financial-v6-evidence";
 
 interface Coordinates {
   rowStart: number | null;
@@ -129,7 +130,8 @@ function summarize(cells: CellDiagnostic[]) {
 }
 
 export class TableAnomalyService {
-  async inspect(emailId: string, db: Pick<typeof prisma, "sourceUnit"> = prisma, financialRevision = FINANCIAL_BASELINE_REVISION) {
+  async inspect(emailId: string, db: Pick<typeof prisma, "sourceUnit"> = prisma, financialRevision: string = FINANCIAL_BASELINE_REVISION,
+    primaryBaseline?: ReadonlyMap<string, FinancialV6Record>) {
     const units = await db.sourceUnit.findMany({
       where: { type: "TABLE_CELL", batch: { document: { attachment: { emailId } } } },
       select: {
@@ -161,7 +163,7 @@ export class TableAnomalyService {
 
     const diagnostics: CellDiagnostic[] = [];
     for (const { cell, key } of cells) {
-      const financial = cell.financialCells[0];
+      const financial = primaryBaseline ? primaryBaseline.get(cell.id) : cell.financialCells[0];
       const grid = gridContext(cell, key ? tables.get(key)! : []);
       const rowHeaders = [...new Set([...(financial?.rowHeaders ?? []), ...grid.rowHeaders])];
       const columnHeaders = [...new Set([...(financial?.columnHeaders ?? []), ...grid.columnHeaders])];

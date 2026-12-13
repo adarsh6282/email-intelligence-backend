@@ -128,17 +128,10 @@ export class AttachmentScanService {
 
         console.log("Scanning:", attachment.filename);
 
-        const result = await this.malwareService.scan(
-          filePath,
-          file.sha256
-        );
-
-        // 6. Save scan receipt
-        const receipt =
-          await this.scanRepository.createReceipt(
-            file.id,
-            result
-          );
+        const existing = (await this.scanRepository.getReceipts(file.id))[0];
+        const receipt = existing?.outcome === "CLEAN" && existing.scannedHash === file.sha256 &&
+          await calculateSHA256(filePath) === file.sha256 ? existing :
+          await this.scanRepository.createReceipt(file.id, await this.malwareService.scan(filePath, file.sha256));
 
         scannedAttachments++;
 

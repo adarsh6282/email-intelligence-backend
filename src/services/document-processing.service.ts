@@ -8,6 +8,9 @@ import { MimeService } from "./mime.service";
 import { AttachmentScanService } from "./attachment-scan.service";
 import { EmailStorageService } from "./email-storage.service";
 import { ScanRepository } from "../repositories/scan.repository";
+import { calculateSHA256 } from "../utils/hash";
+
+export const preparationStates = ["STORED", "EXTRACTING", "CLEANING", "VALIDATING", "CHUNKING", "EMBEDDING", "INDEXING", "READY"] as const;
 
 export class DocumentProcessingService {
   constructor(
@@ -31,16 +34,23 @@ export class DocumentProcessingService {
       throw new Error("Queue job identity mismatch");
     }
 
-    // Do not repeat completed storage
-    if (email.job.status === "STORED") {
-      return { status: "STORED" };
+    if (preparationStates.some(status => status === email.job!.status) ||
+        email.job.status === "INFECTED" || email.job.status === "SCAN_FAILED") return { status: email.job.status };
+    if (email.job.status === "SCANNED_CLEAN" || email.job.status === "UPLOADING_TO_S3" ||
+        email.job.status === "FAILED" && email.job.error === "S3 transfer failed") {
+      if (process.env.ALLOW_S3_UPLOAD !== "true") return { status: email.job.status };
+      if (email.job.status === "UPLOADING_TO_S3") {
+        // Automated calls hold the per-email pipeline lease.
+        await prisma.processingJob.updateMany({ where: { emailId, queueJobId, status: "UPLOADING_TO_S3" }, data: { status: "SCANNED_CLEAN" } });
+      }
+      return this.emailStorageService.storeEmail(emailId);
     }
 
     const claimed = await prisma.processingJob.updateMany({
       where: {
         emailId,
         queueJobId,
-        status: "QUEUED",
+        OR: [{ status: { in: ["QUEUED", "SCANNING"] } }, { status: "FAILED", error: "Document processing failed" }],
       },
       data: {
         status: "SCANNING",
@@ -71,16 +81,10 @@ export class DocumentProcessingService {
         expectedKey
       );
 
-      const scanResult = await this.malwareService.scan(
-        emailPath,
-        email.file.sha256
-      );
-
-      const receipt =
-        await this.scanRepository.createReceipt(
-          email.fileId,
-          scanResult
-        );
+      const existing = (await this.scanRepository.getReceipts(email.fileId))[0];
+      const receipt = existing?.outcome === "CLEAN" && existing.scannedHash === email.file.sha256 &&
+        await calculateSHA256(emailPath) === email.file.sha256 ? existing :
+        await this.scanRepository.createReceipt(email.fileId, await this.malwareService.scan(emailPath, email.file.sha256));
 
       // Block unsafe files
       if (

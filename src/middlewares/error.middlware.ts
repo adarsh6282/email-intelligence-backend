@@ -12,6 +12,11 @@ export const errorHandler: ErrorRequestHandler = (
     next(error);
     return;
   }
+  if (error?.type === "entity.parse.failed" || error?.type === "entity.too.large") {
+    const tooLarge = error.type === "entity.too.large";
+    res.status(tooLarge ? 413 : 400).json({ message: tooLarge ? "Request body too large" : "Invalid JSON request body" });
+    return;
+  }
 
   // Multer errors
   if (error instanceof multer.MulterError) {

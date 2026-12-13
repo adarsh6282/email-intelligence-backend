@@ -6,6 +6,9 @@ import type {
 const VERSION = "normalization-v1";
 
 export class SourceUnitRepository {
+  async verifyCommitted(batchId: string, units: SourceUnitInput[]) {
+    this.verifyUnits(units, await prisma.sourceUnit.findMany({ where: { batchId } }));
+  }
   async saveUnits(
     batchId: string,
     rawSha256: string,

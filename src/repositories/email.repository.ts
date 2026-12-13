@@ -87,6 +87,7 @@ export class EmailRepository {
                 DOCUMENT_QUEUE,
                 {
                   emailId: email.id,
+                  queueJobId: job.id,
                 },
                 {
                   id: job.id,

@@ -62,8 +62,9 @@ export class ExtractionRepository {
         where: { id: document.id },
       });
 
-      if (current.extractionBatchSize !== batchSize) {
-        throw new Error("Batch size cannot change during extraction");
+      const committedBatchSize = current.extractionBatchSize;
+      if (!committedBatchSize || !Number.isSafeInteger(committedBatchSize) || committedBatchSize <= 0) {
+        throw new Error("Missing valid extraction batch plan");
       }
 
       const batches: {
@@ -75,13 +76,13 @@ export class ExtractionRepository {
       for (
         let start = 1;
         start <= document.totalPages;
-        start += batchSize
+        start += committedBatchSize
       ) {
         batches.push({
           documentId: document.id,
           startPage: start,
           endPage: Math.min(
-            start + batchSize - 1,
+            start + committedBatchSize - 1,
             document.totalPages
           ),
         });
@@ -140,6 +141,7 @@ export class ExtractionRepository {
           status: {
             in: ["PENDING", "FAILED"],
           },
+          attempts: { lt: 3 },
         },
         data: {
           status: "PROCESSING",

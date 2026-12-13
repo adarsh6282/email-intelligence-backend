@@ -93,7 +93,7 @@ export class ChunkingService {
 
   async createChunks(
     emailId: string,
-    options: { maxPages?: number; missingVisualPages?: number[] } = {},
+    options: { maxPages?: number; missingVisualPages?: number[]; signal?: AbortSignal } = {},
   ): Promise<ChunkInput[]> {
 
     // 1. Retrieve the document.
@@ -113,7 +113,7 @@ export class ChunkingService {
     const document = documents[0]!;
     const selection = await new FinancialV6Service().selectForDocument(emailId, document.id, document.sourceSha256);
     if (!selection.revision) throw new Error("Chunking requires verified Financial V6: " + selection.reason);
-    const identity = await this.embeddingService.identity();
+    const identity = await this.embeddingService.identity(options.signal);
 
     const chunks: ChunkInput[] = [];
 
@@ -363,7 +363,8 @@ export class ChunkingService {
       if (semanticInputs[semanticCursor] !== piece) throw new Error("Semantic batching order mismatch");
       if (!pendingVectors.length) {
         const batchSize = this.embeddingService.client.config.batchSize;
-        pendingVectors = await this.embeddingService.embedBatch(semanticInputs.slice(semanticCursor, semanticCursor + batchSize));
+        pendingVectors = await this.embeddingService.embedBatch(
+          semanticInputs.slice(semanticCursor, semanticCursor + batchSize), "SEMANTIC_SIMILARITY", options.signal);
       }
       semanticCursor++;
       return pendingVectors.shift()!;
@@ -408,6 +409,7 @@ export class ChunkingService {
     // 6. Meaning-based narrative processing.
 
     for (const unit of orderedUnits) {
+      options.signal?.throwIfAborted();
 
       const pageKey = pageKeyFor(unit);
 
