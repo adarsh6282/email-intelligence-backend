@@ -240,8 +240,8 @@ export type StoredFileWhereInput = {
   s3Key?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   s3Version?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
-  email?: Prisma.XOR<Prisma.EmailNullableScalarRelationFilter, Prisma.EmailWhereInput> | null
   attachments?: Prisma.AttachmentListRelationFilter
+  email?: Prisma.XOR<Prisma.EmailNullableScalarRelationFilter, Prisma.EmailWhereInput> | null
   scanReceipts?: Prisma.ScanReceiptListRelationFilter
 }
 
@@ -254,8 +254,8 @@ export type StoredFileOrderByWithRelationInput = {
   s3Key?: Prisma.SortOrderInput | Prisma.SortOrder
   s3Version?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  email?: Prisma.EmailOrderByWithRelationInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
+  email?: Prisma.EmailOrderByWithRelationInput
   scanReceipts?: Prisma.ScanReceiptOrderByRelationAggregateInput
 }
 
@@ -271,8 +271,8 @@ export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
   s3Key?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   s3Version?: Prisma.StringNullableFilter<"StoredFile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
-  email?: Prisma.XOR<Prisma.EmailNullableScalarRelationFilter, Prisma.EmailWhereInput> | null
   attachments?: Prisma.AttachmentListRelationFilter
+  email?: Prisma.XOR<Prisma.EmailNullableScalarRelationFilter, Prisma.EmailWhereInput> | null
   scanReceipts?: Prisma.ScanReceiptListRelationFilter
 }, "id" | "localKey">
 
@@ -315,8 +315,8 @@ export type StoredFileCreateInput = {
   s3Key?: string | null
   s3Version?: string | null
   createdAt?: Date | string
-  email?: Prisma.EmailCreateNestedOneWithoutFileInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutFileInput
+  email?: Prisma.EmailCreateNestedOneWithoutFileInput
   scanReceipts?: Prisma.ScanReceiptCreateNestedManyWithoutFileInput
 }
 
@@ -329,8 +329,8 @@ export type StoredFileUncheckedCreateInput = {
   s3Key?: string | null
   s3Version?: string | null
   createdAt?: Date | string
-  email?: Prisma.EmailUncheckedCreateNestedOneWithoutFileInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutFileInput
+  email?: Prisma.EmailUncheckedCreateNestedOneWithoutFileInput
   scanReceipts?: Prisma.ScanReceiptUncheckedCreateNestedManyWithoutFileInput
 }
 
@@ -343,8 +343,8 @@ export type StoredFileUpdateInput = {
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   s3Version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  email?: Prisma.EmailUpdateOneWithoutFileNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutFileNestedInput
+  email?: Prisma.EmailUpdateOneWithoutFileNestedInput
   scanReceipts?: Prisma.ScanReceiptUpdateManyWithoutFileNestedInput
 }
 
@@ -357,8 +357,8 @@ export type StoredFileUncheckedUpdateInput = {
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   s3Version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  email?: Prisma.EmailUncheckedUpdateOneWithoutFileNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutFileNestedInput
+  email?: Prisma.EmailUncheckedUpdateOneWithoutFileNestedInput
   scanReceipts?: Prisma.ScanReceiptUncheckedUpdateManyWithoutFileNestedInput
 }
 
@@ -648,8 +648,8 @@ export type StoredFileCreateWithoutScanReceiptsInput = {
   s3Key?: string | null
   s3Version?: string | null
   createdAt?: Date | string
-  email?: Prisma.EmailCreateNestedOneWithoutFileInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutFileInput
+  email?: Prisma.EmailCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutScanReceiptsInput = {
@@ -661,8 +661,8 @@ export type StoredFileUncheckedCreateWithoutScanReceiptsInput = {
   s3Key?: string | null
   s3Version?: string | null
   createdAt?: Date | string
-  email?: Prisma.EmailUncheckedCreateNestedOneWithoutFileInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutFileInput
+  email?: Prisma.EmailUncheckedCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutScanReceiptsInput = {
@@ -690,8 +690,8 @@ export type StoredFileUpdateWithoutScanReceiptsInput = {
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   s3Version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  email?: Prisma.EmailUpdateOneWithoutFileNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutFileNestedInput
+  email?: Prisma.EmailUpdateOneWithoutFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutScanReceiptsInput = {
@@ -703,8 +703,8 @@ export type StoredFileUncheckedUpdateWithoutScanReceiptsInput = {
   s3Key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   s3Version?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  email?: Prisma.EmailUncheckedUpdateOneWithoutFileNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutFileNestedInput
+  email?: Prisma.EmailUncheckedUpdateOneWithoutFileNestedInput
 }
 
 
@@ -756,8 +756,8 @@ export type StoredFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   s3Key?: boolean
   s3Version?: boolean
   createdAt?: boolean
-  email?: boolean | Prisma.StoredFile$emailArgs<ExtArgs>
   attachments?: boolean | Prisma.StoredFile$attachmentsArgs<ExtArgs>
+  email?: boolean | Prisma.StoredFile$emailArgs<ExtArgs>
   scanReceipts?: boolean | Prisma.StoredFile$scanReceiptsArgs<ExtArgs>
   _count?: boolean | Prisma.StoredFileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["storedFile"]>
@@ -797,8 +797,8 @@ export type StoredFileSelectScalar = {
 
 export type StoredFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sha256" | "byteLength" | "localKey" | "s3Bucket" | "s3Key" | "s3Version" | "createdAt", ExtArgs["result"]["storedFile"]>
 export type StoredFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  email?: boolean | Prisma.StoredFile$emailArgs<ExtArgs>
   attachments?: boolean | Prisma.StoredFile$attachmentsArgs<ExtArgs>
+  email?: boolean | Prisma.StoredFile$emailArgs<ExtArgs>
   scanReceipts?: boolean | Prisma.StoredFile$scanReceiptsArgs<ExtArgs>
   _count?: boolean | Prisma.StoredFileCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -808,8 +808,8 @@ export type StoredFileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "StoredFile"
   objects: {
-    email: Prisma.$EmailPayload<ExtArgs> | null
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
+    email: Prisma.$EmailPayload<ExtArgs> | null
     scanReceipts: Prisma.$ScanReceiptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1215,8 +1215,8 @@ readonly fields: StoredFileFieldRefs;
  */
 export interface Prisma__StoredFileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  email<T extends Prisma.StoredFile$emailArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$emailArgs<ExtArgs>>): Prisma.Prisma__EmailClient<runtime.Types.Result.GetResult<Prisma.$EmailPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attachments<T extends Prisma.StoredFile$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  email<T extends Prisma.StoredFile$emailArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$emailArgs<ExtArgs>>): Prisma.Prisma__EmailClient<runtime.Types.Result.GetResult<Prisma.$EmailPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   scanReceipts<T extends Prisma.StoredFile$scanReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$scanReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScanReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1648,25 +1648,6 @@ export type StoredFileDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
- * StoredFile.email
- */
-export type StoredFile$emailArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Email
-   */
-  select?: Prisma.EmailSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Email
-   */
-  omit?: Prisma.EmailOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.EmailInclude<ExtArgs> | null
-  where?: Prisma.EmailWhereInput
-}
-
-/**
  * StoredFile.attachments
  */
 export type StoredFile$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1688,6 +1669,25 @@ export type StoredFile$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[]
+}
+
+/**
+ * StoredFile.email
+ */
+export type StoredFile$emailArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Email
+   */
+  select?: Prisma.EmailSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Email
+   */
+  omit?: Prisma.EmailOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailInclude<ExtArgs> | null
+  where?: Prisma.EmailWhereInput
 }
 
 /**

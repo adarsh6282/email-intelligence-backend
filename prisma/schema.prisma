@@ -8,6 +8,382 @@ datasource db {
   provider = "postgresql"
 }
 
+model StoredFile {
+  id           String        @id @default(uuid()) @db.Uuid
+  sha256       String        @db.Char(64)
+  byteLength   Int
+  localKey     String        @unique
+  s3Bucket     String?
+  s3Key        String?
+  s3Version    String?
+  createdAt    DateTime      @default(now())
+  attachments  Attachment[]
+  email        Email?
+  scanReceipts ScanReceipt[]
+
+  @@index([sha256])
+}
+
+model Email {
+  id               String               @id @default(uuid()) @db.Uuid
+  fileId           String               @unique @db.Uuid
+  originalFilename String?
+  messageId        String?
+  subject          String?
+  sender           String?
+  bodyText         String?
+  sentAt           DateTime?
+  createdAt        DateTime             @default(now())
+  bcc              String?
+  bodyHtml         String?
+  cc               String?
+  inReplyTo        String?
+  rawHeaders       Json?
+  recipients       String?
+  references       String?
+  AnswerRun        AnswerRun[]
+  attachments      Attachment[]
+  file             StoredFile           @relation(fields: [fileId], references: [id])
+  threadSegments   EmailThreadSegment[]
+  job              ProcessingJob?
+
+  @@index([messageId])
+}
+
+model Attachment {
+  id        String     @id @default(uuid()) @db.Uuid
+  emailId   String     @db.Uuid
+  fileId    String     @db.Uuid
+  mimePart  String
+  filename  String?
+  mediaType String?
+  createdAt DateTime   @default(now())
+  email     Email      @relation(fields: [emailId], references: [id])
+  file      StoredFile @relation(fields: [fileId], references: [id])
+  document  Document?
+
+  @@unique([emailId, mimePart])
+}
+
+model ProcessingJob {
+  id         String           @id @default(uuid()) @db.Uuid
+  emailId    String           @unique @db.Uuid
+  status     ProcessingStatus @default(RECEIVED)
+  queueJobId String?          @unique @db.Uuid
+  error      String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  email      Email            @relation(fields: [emailId], references: [id])
+}
+
+model ScanReceipt {
+  id          String      @id @default(uuid()) @db.Uuid
+  fileId      String      @db.Uuid
+  scannedHash String      @db.Char(64)
+  engine      String
+  signature   String?
+  outcome     ScanOutcome
+  detail      String?
+  createdAt   DateTime    @default(now())
+  file        StoredFile  @relation(fields: [fileId], references: [id])
+
+  @@index([fileId])
+}
+
+model Document {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  attachmentId        String                   @unique @db.Uuid
+  sourceSha256        String                   @db.Char(64)
+  filename            String?
+  totalPages          Int
+  inspectionStatus    DocumentInspectionStatus @default(PENDING)
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  extractionBatchSize Int?
+  chunks              Chunk[]
+  attachment          Attachment               @relation(fields: [attachmentId], references: [id])
+  pages               DocumentPage[]
+  extractionBatches   ExtractionBatch[]
+  tableContinuations  TableContinuation[]
+  validationRuns      ValidationRun[]
+}
+
+model DocumentPage {
+  id                String                 @id @default(uuid()) @db.Uuid
+  documentId        String                 @db.Uuid
+  pageNumber        Int
+  width             Float?
+  height            Float?
+  rotation          Int?
+  nativeTextLength  Int?
+  requiresOCR       Boolean?
+  inspectionStatus  PageInspectionStatus
+  inspectionError   String?
+  extractionStatus  PageExtractionStatus   @default(PENDING)
+  extractionError   String?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  extractionBatchId String?                @db.Uuid
+  qualityCheckedAt  DateTime?
+  qualityReport     Json?
+  qualityStatus     PageQualityStatus      @default(NOT_CHECKED)
+  document          Document               @relation(fields: [documentId], references: [id])
+  extractionBatch   ExtractionBatch?       @relation(fields: [extractionBatchId], references: [id])
+  recoveryAttempts  PageRecovery[]
+  visualExtractions PageVisualExtraction[]
+
+  @@unique([documentId, pageNumber])
+  @@index([documentId, extractionStatus])
+}
+
+model ExtractionBatch {
+  id                   String                @id @default(uuid()) @db.Uuid
+  documentId           String                @db.Uuid
+  startPage            Int
+  endPage              Int
+  status               ExtractionBatchStatus @default(PENDING)
+  rawJson              String?
+  rawSha256            String?               @db.Char(64)
+  processingSeconds    Float?
+  attempts             Int                   @default(0)
+  error                String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  normalizationVersion String?
+  normalizedAt         DateTime?
+  pages                DocumentPage[]
+  document             Document              @relation(fields: [documentId], references: [id])
+  sourceUnits          SourceUnit[]
+
+  @@unique([documentId, startPage, endPage])
+  @@index([documentId, status])
+}
+
+model SourceUnit {
+  id                    String              @id @default(uuid()) @db.Uuid
+  batchId               String              @db.Uuid
+  sourceKey             String
+  parentSourceKey       String?
+  type                  SourceUnitType
+  label                 String
+  pageNumbers           Int[]
+  readingOrder          Int?
+  rawText               String?
+  cleanText             String?
+  rowStart              Int?
+  rowEnd                Int?
+  columnStart           Int?
+  columnEnd             Int?
+  isColumnHeader        Boolean?
+  isRowHeader           Boolean?
+  provenanceJson        String
+  rawJson               String
+  needsReview           Boolean             @default(false)
+  reviewReasons         String[]
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  financialCells        FinancialCell[]
+  batch                 ExtractionBatch     @relation(fields: [batchId], references: [id])
+  incomingContinuations TableContinuation[] @relation("NextTable")
+  outgoingContinuations TableContinuation[] @relation("PreviousTable")
+
+  @@unique([batchId, sourceKey])
+  @@index([batchId, type])
+  @@index([needsReview])
+}
+
+model PageRecovery {
+  id          String         @id @default(uuid()) @db.Uuid
+  pageId      String         @db.Uuid
+  variantKey  String         @db.Char(64)
+  rotation    Int
+  status      RecoveryStatus @default(PENDING)
+  imageSha256 String         @db.Char(64)
+  imageBytes  Bytes
+  metadata    Json
+  rawJson     String?
+  rawSha256   String?        @db.Char(64)
+  attempts    Int            @default(0)
+  error       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  page        DocumentPage   @relation(fields: [pageId], references: [id])
+
+  @@unique([pageId, variantKey])
+  @@index([pageId, status])
+}
+
+model PageVisualExtraction {
+  id            String         @id @default(uuid()) @db.Uuid
+  pageId        String         @db.Uuid
+  inputKey      String         @db.Char(64)
+  sourceSha256  String         @db.Char(64)
+  primarySha256 String         @db.Char(64)
+  modelPreset   String
+  revision      String
+  status        RecoveryStatus @default(PENDING)
+  pictureCount  Int            @default(0)
+  chartCount    Int            @default(0)
+  rawJson       String?
+  rawSha256     String?        @db.Char(64)
+  attempts      Int            @default(0)
+  needsReview   Boolean        @default(true)
+  error         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  page          DocumentPage   @relation(fields: [pageId], references: [id])
+
+  @@unique([pageId, inputKey])
+  @@index([pageId, status])
+}
+
+model FinancialCell {
+  id              String              @id @default(uuid()) @db.Uuid
+  sourceUnitId    String              @db.Uuid
+  revision        String
+  extractionHash  String              @db.Char(64)
+  rawValue        String
+  numericValue    String?
+  scaledValue     String?
+  currency        String?
+  scale           String?
+  isPercentage    Boolean             @default(false)
+  rowHeaders      String[]
+  columnHeaders   String[]
+  headerUnitIds   String[]            @db.Uuid
+  pageNumbers     Int[]
+  status          FinancialCellStatus
+  reviewReasons   String[]
+  createdAt       DateTime            @default(now())
+  contextUnitIds  String[]            @default([]) @db.Uuid
+  measurementType String              @default("UNKNOWN")
+  tableKind       String              @default("UNKNOWN")
+  sourceUnit      SourceUnit          @relation(fields: [sourceUnitId], references: [id])
+
+  @@unique([sourceUnitId, revision])
+  @@index([status])
+  @@index([currency])
+}
+
+model TableContinuation {
+  id                String                  @id @default(uuid()) @db.Uuid
+  documentId        String                  @db.Uuid
+  previousTableId   String                  @db.Uuid
+  nextTableId       String                  @db.Uuid
+  previousPage      Int
+  nextPage          Int
+  previousBatchHash String                  @db.Char(64)
+  nextBatchHash     String                  @db.Char(64)
+  revision          String
+  status            TableContinuationStatus @default(PENDING_REVIEW)
+  evidenceJson      String
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  document          Document                @relation(fields: [documentId], references: [id])
+  nextTable         SourceUnit              @relation("NextTable", fields: [nextTableId], references: [id])
+  previousTable     SourceUnit              @relation("PreviousTable", fields: [previousTableId], references: [id])
+
+  @@unique([previousTableId, nextTableId, revision])
+  @@index([documentId, status])
+}
+
+model EmailThreadSegment {
+  id             String           @id @default(uuid()) @db.Uuid
+  emailId        String           @db.Uuid
+  ordinal        Int
+  revision       String
+  type           EmailSegmentType
+  sender         String?
+  recipients     String?
+  subject        String?
+  dateRaw        String?
+  sentAt         DateTime?
+  attributionRaw String?
+  rawText        String
+  sourceStart    Int
+  sourceEnd      Int
+  sourceSha256   String           @db.Char(64)
+  needsReview    Boolean          @default(false)
+  reviewReasons  String[]
+  createdAt      DateTime         @default(now())
+  email          Email            @relation(fields: [emailId], references: [id])
+
+  @@unique([emailId, ordinal, revision])
+  @@index([emailId, sentAt])
+}
+
+model ValidationRun {
+  id            String           @id @default(uuid()) @db.Uuid
+  documentId    String           @db.Uuid
+  revision      String
+  status        ValidationStatus
+  totalPages    Int
+  checkedPages  Int
+  blockingCount Int
+  reviewCount   Int
+  reportJson    String
+  reportSha256  String           @db.Char(64)
+  createdAt     DateTime         @default(now())
+  document      Document         @relation(fields: [documentId], references: [id])
+
+  @@index([documentId, createdAt])
+}
+
+model Chunk {
+  id                 String           @id @default(uuid()) @db.Uuid
+  documentId         String           @db.Uuid
+  chunkKey           String           @db.Char(64)
+  revision           String
+  type               ChunkType
+  content            String
+  contentSha256      String           @db.Char(64)
+  tokenCount         Int
+  ordinal            Int
+  pageNumbers        Int[]
+  sourceUnitIds      String[]         @db.Uuid
+  threadSegmentId    String?          @db.Uuid
+  visualExtractionId String?          @db.Uuid
+  evidenceJson       String
+  needsReview        Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  document           Document         @relation(fields: [documentId], references: [id])
+  ChunkEmbedding     ChunkEmbedding[]
+
+  @@unique([documentId, revision, chunkKey])
+  @@index([documentId, type])
+}
+
+model AnswerRun {
+  id               String    @id @db.Uuid
+  emailId          String    @db.Uuid
+  evidenceRevision String    @db.Char(64)
+  questionHash     String    @db.Char(64)
+  question         String
+  claims           Json?
+  failedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  Email            Email     @relation(fields: [emailId], references: [id])
+
+  @@unique([emailId, evidenceRevision, questionHash])
+}
+
+model ChunkEmbedding {
+  id            String                @id @db.Uuid
+  chunkId       String                @db.Uuid
+  model         String
+  dimensions    Int
+  taskType      String
+  contentSha256 String                @db.Char(64)
+  vectorSha256  String                @db.Char(64)
+  embedding     Unsupported("vector")
+  createdAt     DateTime              @default(now())
+  Chunk         Chunk                 @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+
+  @@unique([chunkId, model, taskType])
+  @@index([embedding], map: "ChunkEmbedding_embedding_hnsw_idx")
+  @@index([model, taskType])
+}
+
 enum ProcessingStatus {
   RECEIVED
   QUARANTINED
@@ -36,92 +412,6 @@ enum ScanOutcome {
   INCOMPLETE
 }
 
-model StoredFile {
-  id         String   @id @default(uuid()) @db.Uuid
-  sha256     String   @db.Char(64)
-  byteLength Int
-  localKey   String   @unique
-  s3Bucket   String?
-  s3Key      String?
-  s3Version  String?
-  createdAt  DateTime @default(now())
-
-  email        Email?
-  attachments  Attachment[]
-  scanReceipts ScanReceipt[]
-
-  @@index([sha256])
-}
-
-model Email {
-  id               String               @id @default(uuid()) @db.Uuid
-  fileId           String               @unique @db.Uuid
-  originalFilename String?
-  messageId        String?
-  subject          String?
-  sender           String?
-  bodyText         String?              @db.Text
-  sentAt           DateTime?
-  createdAt        DateTime             @default(now())
-  threadSegments   EmailThreadSegment[]
-
-  file        StoredFile     @relation(fields: [fileId], references: [id])
-  attachments Attachment[]
-  job         ProcessingJob?
-  recipients  String?
-  cc          String?
-  bcc         String?
-  inReplyTo   String?
-  references  String?
-  bodyHtml    String?        @db.Text
-  rawHeaders  Json?
-
-  @@index([messageId])
-}
-
-model Attachment {
-  id        String   @id @default(uuid()) @db.Uuid
-  emailId   String   @db.Uuid
-  fileId    String   @db.Uuid
-  mimePart  String
-  filename  String?
-  mediaType String?
-  createdAt DateTime @default(now())
-
-  email    Email      @relation(fields: [emailId], references: [id])
-  file     StoredFile @relation(fields: [fileId], references: [id])
-  document Document?
-
-  @@unique([emailId, mimePart])
-}
-
-model ProcessingJob {
-  id         String           @id @default(uuid()) @db.Uuid
-  emailId    String           @unique @db.Uuid
-  status     ProcessingStatus @default(RECEIVED)
-  queueJobId String?          @unique @db.Uuid
-  error      String?
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
-
-  email Email @relation(fields: [emailId], references: [id])
-}
-
-model ScanReceipt {
-  id          String      @id @default(uuid()) @db.Uuid
-  fileId      String      @db.Uuid
-  scannedHash String      @db.Char(64)
-  engine      String
-  signature   String?
-  outcome     ScanOutcome
-  detail      String?
-  createdAt   DateTime    @default(now())
-
-  file StoredFile @relation(fields: [fileId], references: [id])
-
-  @@index([fileId])
-}
-
 enum DocumentInspectionStatus {
   PENDING
   COMPLETE
@@ -140,61 +430,6 @@ enum PageExtractionStatus {
   FAILED
 }
 
-model Document {
-  id               String                   @id @default(uuid()) @db.Uuid
-  attachmentId     String                   @unique @db.Uuid
-  sourceSha256     String                   @db.Char(64)
-  filename         String?
-  totalPages       Int
-  inspectionStatus DocumentInspectionStatus @default(PENDING)
-  createdAt        DateTime                 @default(now())
-  updatedAt        DateTime                 @updatedAt
-  validationRuns   ValidationRun[]
-  chunks           Chunk[]
-
-  extractionBatchSize Int?
-  extractionBatches   ExtractionBatch[]
-  tableContinuations  TableContinuation[]
-
-  attachment Attachment     @relation(fields: [attachmentId], references: [id])
-  pages      DocumentPage[]
-}
-
-model DocumentPage {
-  id               String               @id @default(uuid()) @db.Uuid
-  documentId       String               @db.Uuid
-  pageNumber       Int
-  width            Float?
-  height           Float?
-  rotation         Int?
-  nativeTextLength Int?
-  requiresOCR      Boolean?
-  inspectionStatus PageInspectionStatus
-  inspectionError  String?
-
-  extractionStatus PageExtractionStatus @default(PENDING)
-  extractionError  String?
-
-  qualityStatus     PageQualityStatus      @default(NOT_CHECKED)
-  qualityReport     Json?
-  qualityCheckedAt  DateTime?
-  visualExtractions PageVisualExtraction[]
-
-  recoveryAttempts PageRecovery[]
-
-  extractionBatchId String? @db.Uuid
-
-  extractionBatch ExtractionBatch? @relation(fields: [extractionBatchId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  document Document @relation(fields: [documentId], references: [id])
-
-  @@unique([documentId, pageNumber])
-  @@index([documentId, extractionStatus])
-}
-
 enum ExtractionBatchStatus {
   PENDING
   PROCESSING
@@ -202,81 +437,11 @@ enum ExtractionBatchStatus {
   FAILED
 }
 
-model ExtractionBatch {
-  id         String                @id @default(uuid()) @db.Uuid
-  documentId String                @db.Uuid
-  startPage  Int
-  endPage    Int
-  status     ExtractionBatchStatus @default(PENDING)
-
-  rawJson   String? @db.Text
-  rawSha256 String? @db.Char(64)
-
-  processingSeconds Float?
-  attempts          Int     @default(0)
-  error             String? @db.Text
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  document Document       @relation(fields: [documentId], references: [id])
-  pages    DocumentPage[]
-
-  normalizedAt         DateTime?
-  normalizationVersion String?
-  sourceUnits          SourceUnit[]
-
-  @@unique([documentId, startPage, endPage])
-  @@index([documentId, status])
-}
-
 enum SourceUnitType {
   TEXT
   TABLE
   TABLE_CELL
   PICTURE
-}
-
-model SourceUnit {
-  id              String         @id @default(uuid()) @db.Uuid
-  batchId         String         @db.Uuid
-  sourceKey       String
-  parentSourceKey String?
-  type            SourceUnitType
-  label           String
-
-  pageNumbers  Int[]
-  readingOrder Int?
-
-  rawText        String?         @db.Text
-  cleanText      String?         @db.Text
-  financialCells FinancialCell[]
-
-  outgoingContinuations TableContinuation[] @relation("PreviousTable")
-  incomingContinuations TableContinuation[] @relation("NextTable")
-
-  rowStart    Int?
-  rowEnd      Int?
-  columnStart Int?
-  columnEnd   Int?
-
-  isColumnHeader Boolean?
-  isRowHeader    Boolean?
-
-  provenanceJson String @db.Text
-  rawJson        String @db.Text
-
-  needsReview   Boolean  @default(false)
-  reviewReasons String[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  batch ExtractionBatch @relation(fields: [batchId], references: [id])
-
-  @@unique([batchId, sourceKey])
-  @@index([batchId, type])
-  @@index([needsReview])
 }
 
 enum PageQualityStatus {
@@ -292,100 +457,11 @@ enum RecoveryStatus {
   FAILED
 }
 
-model PageRecovery {
-  id         String         @id @default(uuid()) @db.Uuid
-  pageId     String         @db.Uuid
-  variantKey String         @db.Char(64)
-  rotation   Int
-  status     RecoveryStatus @default(PENDING)
-
-  imageSha256 String @db.Char(64)
-  imageBytes  Bytes
-  metadata    Json
-
-  rawJson   String? @db.Text
-  rawSha256 String? @db.Char(64)
-
-  attempts Int     @default(0)
-  error    String? @db.Text
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  page DocumentPage @relation(fields: [pageId], references: [id])
-
-  @@unique([pageId, variantKey])
-  @@index([pageId, status])
-}
-
-model PageVisualExtraction {
-  id       String @id @default(uuid()) @db.Uuid
-  pageId   String @db.Uuid
-  inputKey String @db.Char(64)
-
-  sourceSha256  String @db.Char(64)
-  primarySha256 String @db.Char(64)
-
-  modelPreset String
-  revision    String
-
-  status RecoveryStatus @default(PENDING)
-
-  pictureCount Int @default(0)
-  chartCount   Int @default(0)
-
-  rawJson   String? @db.Text
-  rawSha256 String? @db.Char(64)
-
-  attempts    Int     @default(0)
-  needsReview Boolean @default(true)
-  error       String? @db.Text
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  page DocumentPage @relation(fields: [pageId], references: [id])
-
-  @@unique([pageId, inputKey])
-  @@index([pageId, status])
-}
-
 enum FinancialCellStatus {
   CANDIDATE
   NEEDS_REVIEW
   MISSING
   NON_NUMERIC
-}
-
-model FinancialCell {
-  id             String @id @default(uuid()) @db.Uuid
-  sourceUnitId   String @db.Uuid
-  revision       String
-  extractionHash String @db.Char(64)
-
-  rawValue     String  @db.Text
-  numericValue String?
-  scaledValue  String?
-  currency     String?
-  scale        String?
-  isPercentage Boolean @default(false)
-
-  rowHeaders    String[]
-  columnHeaders String[]
-  headerUnitIds String[] @db.Uuid
-
-  pageNumbers Int[]
-
-  status        FinancialCellStatus
-  reviewReasons String[]
-
-  createdAt DateTime @default(now())
-
-  sourceUnit SourceUnit @relation(fields: [sourceUnitId], references: [id])
-
-  @@unique([sourceUnitId, revision])
-  @@index([status])
-  @@index([currency])
 }
 
 enum TableContinuationStatus {
@@ -394,70 +470,10 @@ enum TableContinuationStatus {
   REJECTED
 }
 
-model TableContinuation {
-  id              String @id @default(uuid()) @db.Uuid
-  documentId      String @db.Uuid
-  previousTableId String @db.Uuid
-  nextTableId     String @db.Uuid
-
-  previousPage Int
-  nextPage     Int
-
-  previousBatchHash String @db.Char(64)
-  nextBatchHash     String @db.Char(64)
-
-  revision String
-  status   TableContinuationStatus @default(PENDING_REVIEW)
-
-  evidenceJson String @db.Text
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  document      Document   @relation(fields: [documentId], references: [id])
-  previousTable SourceUnit @relation("PreviousTable", fields: [previousTableId], references: [id])
-  nextTable     SourceUnit @relation("NextTable", fields: [nextTableId], references: [id])
-
-  @@unique([previousTableId, nextTableId, revision])
-  @@index([documentId, status])
-}
-
 enum EmailSegmentType {
   CURRENT_MESSAGE
   QUOTED_MESSAGE
   UNATTRIBUTED
-}
-
-model EmailThreadSegment {
-  id      String @id @default(uuid()) @db.Uuid
-  emailId String @db.Uuid
-
-  ordinal  Int
-  revision String
-  type     EmailSegmentType
-
-  sender     String?
-  recipients String?
-  subject    String?
-
-  dateRaw        String?
-  sentAt         DateTime?
-  attributionRaw String?
-
-  rawText      String @db.Text
-  sourceStart  Int
-  sourceEnd    Int
-  sourceSha256 String @db.Char(64)
-
-  needsReview   Boolean  @default(false)
-  reviewReasons String[]
-
-  createdAt DateTime @default(now())
-
-  email Email @relation(fields: [emailId], references: [id])
-
-  @@unique([emailId, ordinal, revision])
-  @@index([emailId, sentAt])
 }
 
 enum ValidationStatus {
@@ -466,61 +482,10 @@ enum ValidationStatus {
   CHECKS_PASSED
 }
 
-model ValidationRun {
-  id         String           @id @default(uuid()) @db.Uuid
-  documentId String           @db.Uuid
-  revision   String
-  status     ValidationStatus
-
-  totalPages    Int
-  checkedPages  Int
-  blockingCount Int
-  reviewCount   Int
-
-  reportJson   String @db.Text
-  reportSha256 String @db.Char(64)
-
-  createdAt DateTime @default(now())
-
-  document Document @relation(fields: [documentId], references: [id])
-
-  @@index([documentId, createdAt])
-}
-
 enum ChunkType {
   NARRATIVE
   TABLE
   CHART
   PICTURE
   EMAIL
-}
-
-model Chunk {
-  id         String @id @default(uuid()) @db.Uuid
-  documentId String @db.Uuid
-  chunkKey   String @db.Char(64)
-  revision   String
-
-  type          ChunkType
-  content       String    @db.Text
-  contentSha256 String    @db.Char(64)
-
-  tokenCount Int
-  ordinal    Int
-
-  pageNumbers   Int[]
-  sourceUnitIds String[] @db.Uuid
-
-  threadSegmentId    String? @db.Uuid
-  visualExtractionId String? @db.Uuid
-
-  evidenceJson String  @db.Text
-  needsReview  Boolean @default(false)
-
-  createdAt DateTime @default(now())
-
-  document Document @relation(fields: [documentId], references: [id])
-
-  @@unique([documentId, revision, chunkKey])
-  @@index([documentId, type])
 }

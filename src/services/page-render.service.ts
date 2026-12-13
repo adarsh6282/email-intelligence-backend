@@ -7,14 +7,15 @@ import type { RenderedPage } from "../types/page-render.types";
 export class PageRenderService {
   async renderPage(
     pdfBytes: Uint8Array,
-    pageNumber: number
+    pageNumber: number,
+    dpi = pdfRenderConfig.dpi
   ): Promise<RenderedPage> {
 
     // 1. Validate input
 
     if (
       !Number.isSafeInteger(pageNumber) ||
-      pageNumber < 1
+      pageNumber < 1 || !Number.isSafeInteger(dpi) || dpi < 72 || dpi > 600
     ) {
       throw new Error("Invalid physical page number");
     }
@@ -48,7 +49,7 @@ export class PageRenderService {
       const page = await document.getPage(pageNumber);
 
       try {
-        const scale = pdfRenderConfig.dpi / 72;
+        const scale = dpi / 72;
 
         const viewport = page.getViewport({
           scale,
@@ -117,7 +118,7 @@ export class PageRenderService {
 
             originalRotation: page.rotate,
 
-            dpi: pdfRenderConfig.dpi,
+            dpi,
 
             scale,
 

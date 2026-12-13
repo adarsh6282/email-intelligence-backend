@@ -5,7 +5,7 @@ import type {
 export function mapToOriginalImage(
   x: number,
   y: number,
-  image: ProcessedImage
+  image: Pick<ProcessedImage, "crop" | "rotation">
 ) {
   const { crop, rotation } = image;
 
@@ -43,7 +43,7 @@ export function mapToOriginalImage(
 export function mapToPdfCoordinates(
   x: number,
   y: number,
-  image: ProcessedImage
+  image: Pick<ProcessedImage, "crop" | "rotation" | "viewportTransform">
 ) {
   const original = mapToOriginalImage(
     x,

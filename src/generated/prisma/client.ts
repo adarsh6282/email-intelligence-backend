@@ -119,3 +119,13 @@ export type ValidationRun = Prisma.ValidationRunModel
  * 
  */
 export type Chunk = Prisma.ChunkModel
+/**
+ * Model AnswerRun
+ * 
+ */
+export type AnswerRun = Prisma.AnswerRunModel
+/**
+ * Model ChunkEmbedding
+ * 
+ */
+export type ChunkEmbedding = Prisma.ChunkEmbeddingModel

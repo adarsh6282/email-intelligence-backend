@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import Decimal from "decimal.js";
 
 import { prisma } from "../config/database";
 
@@ -12,11 +11,11 @@ import type {
   ValidationReport,
 } from "../types/validation.types";
 
-const PreciseDecimal = Decimal.clone({
-  precision: 100,
-});
+import { FinancialV6Service } from "./financial-v6.service";
+import { isDataCell } from "../utils/financial-v6-evidence";
+import { financialRetrievalPolicy } from "../utils/financial-retrieval";
 
-export const VALIDATION_REVISION = "validation-v1";
+const VALIDATION_REVISION = "validation-v6";
 
 const hash = (value: string) =>
   createHash("sha256")
@@ -218,6 +217,7 @@ export class ValidationService {
           documentId: document.id,
         },
       },
+      orderBy: { id: "asc" },
     });
 
     const unitMap = new Map(
@@ -259,152 +259,31 @@ export class ValidationService {
       }
     }
 
-    // 7. Retrieve financial records
-
-    const financialCells =
-      await prisma.financialCell.findMany({
-        where: {
-          revision: "financial-v1",
-
-          sourceUnit: {
-            batch: {
-              documentId: document.id,
-            },
-          },
-        },
-      });
-
-    const financialSourceIds = new Set(
-      financialCells.map(
-        (cell) => cell.sourceUnitId
-      )
-    );
-
-    // Confirm every non-header cell has been processed
-
-    for (const unit of units) {
-
-      if (
-        unit.type === "TABLE_CELL" &&
-        !unit.isColumnHeader &&
-        !unit.isRowHeader &&
-        !financialSourceIds.has(unit.id)
-      ) {
-
-        issues.push({
-          severity: "BLOCKING",
-          code: "FINANCIAL_RECORD_MISSING",
-          message: "Table data cell has not been processed",
-          sourceId: unit.id,
-        });
-      }
+    // 7. Select the financial revision using the verified manifest and stored evidence.
+    const financial = await new FinancialV6Service().selectForDocument(emailId, document.id, document.sourceSha256);
+    const financialCells = financial.revision
+      ? [...financial.records].sort((a, b) => a.sourceUnitId.localeCompare(b.sourceUnitId))
+      : [];
+    if (!financial.revision) {
+      issues.push({ severity: "BLOCKING", code: "FINANCIAL_V6_UNAVAILABLE", message: financial.reason });
     }
-
-    // 8. Validate financial records
-
+    const financialIds = new Set(financialCells.map(cell => cell.sourceUnitId));
+    const dataCells = units.filter(isDataCell);
+    const covered = dataCells.filter(unit => financialIds.has(unit.id)).length;
+    if (financial.revision && (covered !== dataCells.length || covered !== financialCells.length)) {
+      issues.push({ severity: "BLOCKING", code: "FINANCIAL_COVERAGE_MISMATCH",
+        message: "Verified Financial V6 records do not cover the current primary table cells" });
+    }
+    const financialCoverage = { expected: dataCells.length, covered, candidates: 0, needsReview: 0, missing: 0, nonNumeric: 0 };
     for (const cell of financialCells) {
-
-      const source = unitMap.get(
-        cell.sourceUnitId
-      );
-
-      const batch = source
-        ? batchMap.get(source.batchId)
-        : undefined;
-
-      if (
-        !source ||
-        source.type !== "TABLE_CELL" ||
-        !batch ||
-        cell.extractionHash !== batch.rawSha256 ||
-        cell.rawValue !== (source.rawText ?? "")
-      ) {
-
-        issues.push({
-          severity: "BLOCKING",
-          code: "FINANCIAL_SOURCE_MISMATCH",
-          message: "Financial record does not match its original source",
-          sourceId: cell.id,
-        });
-
-        continue;
-      }
-
-      // Validate associated header references
-
-      for (const headerId of cell.headerUnitIds) {
-
-        const header = unitMap.get(headerId);
-
-        if (
-          !header ||
-          header.type !== "TABLE_CELL" ||
-          header.batchId !== source.batchId ||
-          header.parentSourceKey !== source.parentSourceKey ||
-          (!header.isRowHeader && !header.isColumnHeader)
-        ) {
-
-          issues.push({
-            severity: "BLOCKING",
-            code: "INVALID_HEADER_REFERENCE",
-            message: "Financial header association is invalid",
-            sourceId: cell.id,
-          });
-        }
-      }
-
-      // Validate numerical scaling
-
-      if (cell.scaledValue !== null) {
-
-        try {
-
-          if (
-            cell.numericValue === null ||
-            cell.scale === null ||
-            cell.isPercentage
-          ) {
-            throw new Error("Invalid scaling context");
-          }
-
-          const expected = new PreciseDecimal(
-            cell.numericValue
-          ).times(cell.scale);
-
-          const actual = new PreciseDecimal(
-            cell.scaledValue
-          );
-
-          if (
-            !expected.isFinite() ||
-            !actual.isFinite() ||
-            !expected.equals(actual)
-          ) {
-            throw new Error("Scaling mismatch");
-          }
-
-        } catch {
-
-          issues.push({
-            severity: "BLOCKING",
-            code: "FINANCIAL_SCALING_FAILED",
-            message: "Financial numeric conversion is inconsistent",
-            sourceId: cell.id,
-          });
-        }
-      }
-
-      if (
-        cell.status === "NEEDS_REVIEW" ||
-        cell.status === "MISSING"
-      ) {
-
-        issues.push({
-          severity: "REVIEW",
-          code: "FINANCIAL_VALUE_REVIEW",
-          message: cell.reviewReasons.join("; "),
-          sourceId: cell.id,
-        });
+      if (cell.status === "CANDIDATE") financialCoverage.candidates++;
+      if (cell.status === "NEEDS_REVIEW") financialCoverage.needsReview++;
+      if (cell.status === "MISSING") financialCoverage.missing++;
+      if (cell.status === "NON_NUMERIC") financialCoverage.nonNumeric++;
+      if (cell.status === "NEEDS_REVIEW" || cell.status === "MISSING") {
+        issues.push({ severity: "REVIEW", code: "FINANCIAL_VALUE_REVIEW",
+          message: cell.reviewReasons.join("; "), sourceId: cell.sourceUnitId,
+          pageNumber: cell.pageNumbers.length === 1 ? cell.pageNumbers[0] : undefined });
       }
     }
 
@@ -416,6 +295,7 @@ export class ValidationService {
           documentId: document.id,
           revision: "reconstruction-v1",
         },
+        orderBy: { id: "asc" },
       });
 
     for (const continuation of continuations) {
@@ -455,6 +335,7 @@ export class ValidationService {
           needsReview: true,
           chartCount: true,
         },
+        orderBy: { id: "asc" },
       });
 
     const verifiedVisualPageIds = new Set<string>();
@@ -630,6 +511,10 @@ export class ValidationService {
         : reviewCount > 0
           ? "REVIEW_REQUIRED"
           : "CHECKS_PASSED";
+    const policy = financialRetrievalPolicy(unitMap, new Set(pages
+      .filter(page => page.qualityStatus === "CHECKS_PASSED").map(page => page.pageNumber)), continuations);
+    const normalizedMonetaryCandidates = blockingCount === 0
+      ? financialCells.filter(cell => policy(cell).normalizedMonetaryCandidate !== null).length : 0;
 
     return {
       documentId: document.id,
@@ -647,6 +532,16 @@ export class ValidationService {
       normalizedBatches,
 
       financialCells: financialCells.length,
+      financialRevision: financial.revision,
+      financialManifestHash: financial.revision ? financial.manifestHash : null,
+      financialRevisionHash: financial.revision ? financial.documentFinancialHash : null,
+      financialCoverage,
+      retrievalEligible: blockingCount === 0,
+      financialCalculation: {
+        normalizedMonetaryCandidates,
+        restrictedRecords: financialCoverage.expected - normalizedMonetaryCandidates,
+        verifiedCalculationInputs: 0,
+      },
 
       threadSegments: segments.length,
 

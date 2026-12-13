@@ -47,6 +47,8 @@ export type FinancialCellMinAggregateOutputType = {
   isPercentage: boolean | null
   status: $Enums.FinancialCellStatus | null
   createdAt: Date | null
+  measurementType: string | null
+  tableKind: string | null
 }
 
 export type FinancialCellMaxAggregateOutputType = {
@@ -62,6 +64,8 @@ export type FinancialCellMaxAggregateOutputType = {
   isPercentage: boolean | null
   status: $Enums.FinancialCellStatus | null
   createdAt: Date | null
+  measurementType: string | null
+  tableKind: string | null
 }
 
 export type FinancialCellCountAggregateOutputType = {
@@ -82,6 +86,9 @@ export type FinancialCellCountAggregateOutputType = {
   status: number
   reviewReasons: number
   createdAt: number
+  contextUnitIds: number
+  measurementType: number
+  tableKind: number
   _all: number
 }
 
@@ -107,6 +114,8 @@ export type FinancialCellMinAggregateInputType = {
   isPercentage?: true
   status?: true
   createdAt?: true
+  measurementType?: true
+  tableKind?: true
 }
 
 export type FinancialCellMaxAggregateInputType = {
@@ -122,6 +131,8 @@ export type FinancialCellMaxAggregateInputType = {
   isPercentage?: true
   status?: true
   createdAt?: true
+  measurementType?: true
+  tableKind?: true
 }
 
 export type FinancialCellCountAggregateInputType = {
@@ -142,6 +153,9 @@ export type FinancialCellCountAggregateInputType = {
   status?: true
   reviewReasons?: true
   createdAt?: true
+  contextUnitIds?: true
+  measurementType?: true
+  tableKind?: true
   _all?: true
 }
 
@@ -249,6 +263,9 @@ export type FinancialCellGroupByOutputType = {
   status: $Enums.FinancialCellStatus
   reviewReasons: string[]
   createdAt: Date
+  contextUnitIds: string[]
+  measurementType: string
+  tableKind: string
   _count: FinancialCellCountAggregateOutputType | null
   _avg: FinancialCellAvgAggregateOutputType | null
   _sum: FinancialCellSumAggregateOutputType | null
@@ -292,6 +309,9 @@ export type FinancialCellWhereInput = {
   status?: Prisma.EnumFinancialCellStatusFilter<"FinancialCell"> | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.StringNullableListFilter<"FinancialCell">
   createdAt?: Prisma.DateTimeFilter<"FinancialCell"> | Date | string
+  contextUnitIds?: Prisma.StringNullableListFilter<"FinancialCell">
+  measurementType?: Prisma.StringFilter<"FinancialCell"> | string
+  tableKind?: Prisma.StringFilter<"FinancialCell"> | string
   sourceUnit?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
 }
 
@@ -313,6 +333,9 @@ export type FinancialCellOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   reviewReasons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  contextUnitIds?: Prisma.SortOrder
+  measurementType?: Prisma.SortOrder
+  tableKind?: Prisma.SortOrder
   sourceUnit?: Prisma.SourceUnitOrderByWithRelationInput
 }
 
@@ -338,6 +361,9 @@ export type FinancialCellWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumFinancialCellStatusFilter<"FinancialCell"> | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.StringNullableListFilter<"FinancialCell">
   createdAt?: Prisma.DateTimeFilter<"FinancialCell"> | Date | string
+  contextUnitIds?: Prisma.StringNullableListFilter<"FinancialCell">
+  measurementType?: Prisma.StringFilter<"FinancialCell"> | string
+  tableKind?: Prisma.StringFilter<"FinancialCell"> | string
   sourceUnit?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
 }, "id" | "sourceUnitId_revision">
 
@@ -359,6 +385,9 @@ export type FinancialCellOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   reviewReasons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  contextUnitIds?: Prisma.SortOrder
+  measurementType?: Prisma.SortOrder
+  tableKind?: Prisma.SortOrder
   _count?: Prisma.FinancialCellCountOrderByAggregateInput
   _avg?: Prisma.FinancialCellAvgOrderByAggregateInput
   _max?: Prisma.FinancialCellMaxOrderByAggregateInput
@@ -387,6 +416,9 @@ export type FinancialCellScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumFinancialCellStatusWithAggregatesFilter<"FinancialCell"> | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.StringNullableListFilter<"FinancialCell">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"FinancialCell"> | Date | string
+  contextUnitIds?: Prisma.StringNullableListFilter<"FinancialCell">
+  measurementType?: Prisma.StringWithAggregatesFilter<"FinancialCell"> | string
+  tableKind?: Prisma.StringWithAggregatesFilter<"FinancialCell"> | string
 }
 
 export type FinancialCellCreateInput = {
@@ -406,6 +438,9 @@ export type FinancialCellCreateInput = {
   status: $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellCreatereviewReasonsInput | string[]
   createdAt?: Date | string
+  contextUnitIds?: Prisma.FinancialCellCreatecontextUnitIdsInput | string[]
+  measurementType?: string
+  tableKind?: string
   sourceUnit: Prisma.SourceUnitCreateNestedOneWithoutFinancialCellsInput
 }
 
@@ -427,6 +462,9 @@ export type FinancialCellUncheckedCreateInput = {
   status: $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellCreatereviewReasonsInput | string[]
   createdAt?: Date | string
+  contextUnitIds?: Prisma.FinancialCellCreatecontextUnitIdsInput | string[]
+  measurementType?: string
+  tableKind?: string
 }
 
 export type FinancialCellUpdateInput = {
@@ -446,6 +484,9 @@ export type FinancialCellUpdateInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
   sourceUnit?: Prisma.SourceUnitUpdateOneRequiredWithoutFinancialCellsNestedInput
 }
 
@@ -467,6 +508,9 @@ export type FinancialCellUncheckedUpdateInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FinancialCellCreateManyInput = {
@@ -487,6 +531,9 @@ export type FinancialCellCreateManyInput = {
   status: $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellCreatereviewReasonsInput | string[]
   createdAt?: Date | string
+  contextUnitIds?: Prisma.FinancialCellCreatecontextUnitIdsInput | string[]
+  measurementType?: string
+  tableKind?: string
 }
 
 export type FinancialCellUpdateManyMutationInput = {
@@ -506,6 +553,9 @@ export type FinancialCellUpdateManyMutationInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FinancialCellUncheckedUpdateManyInput = {
@@ -526,6 +576,9 @@ export type FinancialCellUncheckedUpdateManyInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FinancialCellListRelationFilter = {
@@ -561,6 +614,9 @@ export type FinancialCellCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   reviewReasons?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  contextUnitIds?: Prisma.SortOrder
+  measurementType?: Prisma.SortOrder
+  tableKind?: Prisma.SortOrder
 }
 
 export type FinancialCellAvgOrderByAggregateInput = {
@@ -580,6 +636,8 @@ export type FinancialCellMaxOrderByAggregateInput = {
   isPercentage?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  measurementType?: Prisma.SortOrder
+  tableKind?: Prisma.SortOrder
 }
 
 export type FinancialCellMinOrderByAggregateInput = {
@@ -595,6 +653,8 @@ export type FinancialCellMinOrderByAggregateInput = {
   isPercentage?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  measurementType?: Prisma.SortOrder
+  tableKind?: Prisma.SortOrder
 }
 
 export type FinancialCellSumOrderByAggregateInput = {
@@ -663,6 +723,10 @@ export type FinancialCellCreatereviewReasonsInput = {
   set: string[]
 }
 
+export type FinancialCellCreatecontextUnitIdsInput = {
+  set: string[]
+}
+
 export type FinancialCellUpdaterowHeadersInput = {
   set?: string[]
   push?: string | string[]
@@ -692,6 +756,11 @@ export type FinancialCellUpdatereviewReasonsInput = {
   push?: string | string[]
 }
 
+export type FinancialCellUpdatecontextUnitIdsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type FinancialCellCreateWithoutSourceUnitInput = {
   id?: string
   revision: string
@@ -709,6 +778,9 @@ export type FinancialCellCreateWithoutSourceUnitInput = {
   status: $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellCreatereviewReasonsInput | string[]
   createdAt?: Date | string
+  contextUnitIds?: Prisma.FinancialCellCreatecontextUnitIdsInput | string[]
+  measurementType?: string
+  tableKind?: string
 }
 
 export type FinancialCellUncheckedCreateWithoutSourceUnitInput = {
@@ -728,6 +800,9 @@ export type FinancialCellUncheckedCreateWithoutSourceUnitInput = {
   status: $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellCreatereviewReasonsInput | string[]
   createdAt?: Date | string
+  contextUnitIds?: Prisma.FinancialCellCreatecontextUnitIdsInput | string[]
+  measurementType?: string
+  tableKind?: string
 }
 
 export type FinancialCellCreateOrConnectWithoutSourceUnitInput = {
@@ -777,6 +852,9 @@ export type FinancialCellScalarWhereInput = {
   status?: Prisma.EnumFinancialCellStatusFilter<"FinancialCell"> | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.StringNullableListFilter<"FinancialCell">
   createdAt?: Prisma.DateTimeFilter<"FinancialCell"> | Date | string
+  contextUnitIds?: Prisma.StringNullableListFilter<"FinancialCell">
+  measurementType?: Prisma.StringFilter<"FinancialCell"> | string
+  tableKind?: Prisma.StringFilter<"FinancialCell"> | string
 }
 
 export type FinancialCellCreateManySourceUnitInput = {
@@ -796,6 +874,9 @@ export type FinancialCellCreateManySourceUnitInput = {
   status: $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellCreatereviewReasonsInput | string[]
   createdAt?: Date | string
+  contextUnitIds?: Prisma.FinancialCellCreatecontextUnitIdsInput | string[]
+  measurementType?: string
+  tableKind?: string
 }
 
 export type FinancialCellUpdateWithoutSourceUnitInput = {
@@ -815,6 +896,9 @@ export type FinancialCellUpdateWithoutSourceUnitInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FinancialCellUncheckedUpdateWithoutSourceUnitInput = {
@@ -834,6 +918,9 @@ export type FinancialCellUncheckedUpdateWithoutSourceUnitInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FinancialCellUncheckedUpdateManyWithoutSourceUnitInput = {
@@ -853,6 +940,9 @@ export type FinancialCellUncheckedUpdateManyWithoutSourceUnitInput = {
   status?: Prisma.EnumFinancialCellStatusFieldUpdateOperationsInput | $Enums.FinancialCellStatus
   reviewReasons?: Prisma.FinancialCellUpdatereviewReasonsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contextUnitIds?: Prisma.FinancialCellUpdatecontextUnitIdsInput | string[]
+  measurementType?: Prisma.StringFieldUpdateOperationsInput | string
+  tableKind?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -875,6 +965,9 @@ export type FinancialCellSelect<ExtArgs extends runtime.Types.Extensions.Interna
   status?: boolean
   reviewReasons?: boolean
   createdAt?: boolean
+  contextUnitIds?: boolean
+  measurementType?: boolean
+  tableKind?: boolean
   sourceUnit?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialCell"]>
 
@@ -896,6 +989,9 @@ export type FinancialCellSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   status?: boolean
   reviewReasons?: boolean
   createdAt?: boolean
+  contextUnitIds?: boolean
+  measurementType?: boolean
+  tableKind?: boolean
   sourceUnit?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialCell"]>
 
@@ -917,6 +1013,9 @@ export type FinancialCellSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   status?: boolean
   reviewReasons?: boolean
   createdAt?: boolean
+  contextUnitIds?: boolean
+  measurementType?: boolean
+  tableKind?: boolean
   sourceUnit?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["financialCell"]>
 
@@ -938,9 +1037,12 @@ export type FinancialCellSelectScalar = {
   status?: boolean
   reviewReasons?: boolean
   createdAt?: boolean
+  contextUnitIds?: boolean
+  measurementType?: boolean
+  tableKind?: boolean
 }
 
-export type FinancialCellOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceUnitId" | "revision" | "extractionHash" | "rawValue" | "numericValue" | "scaledValue" | "currency" | "scale" | "isPercentage" | "rowHeaders" | "columnHeaders" | "headerUnitIds" | "pageNumbers" | "status" | "reviewReasons" | "createdAt", ExtArgs["result"]["financialCell"]>
+export type FinancialCellOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceUnitId" | "revision" | "extractionHash" | "rawValue" | "numericValue" | "scaledValue" | "currency" | "scale" | "isPercentage" | "rowHeaders" | "columnHeaders" | "headerUnitIds" | "pageNumbers" | "status" | "reviewReasons" | "createdAt" | "contextUnitIds" | "measurementType" | "tableKind", ExtArgs["result"]["financialCell"]>
 export type FinancialCellInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sourceUnit?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }
@@ -974,6 +1076,9 @@ export type $FinancialCellPayload<ExtArgs extends runtime.Types.Extensions.Inter
     status: $Enums.FinancialCellStatus
     reviewReasons: string[]
     createdAt: Date
+    contextUnitIds: string[]
+    measurementType: string
+    tableKind: string
   }, ExtArgs["result"]["financialCell"]>
   composites: {}
 }
@@ -1415,6 +1520,9 @@ export interface FinancialCellFieldRefs {
   readonly status: Prisma.FieldRef<"FinancialCell", 'FinancialCellStatus'>
   readonly reviewReasons: Prisma.FieldRef<"FinancialCell", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"FinancialCell", 'DateTime'>
+  readonly contextUnitIds: Prisma.FieldRef<"FinancialCell", 'String[]'>
+  readonly measurementType: Prisma.FieldRef<"FinancialCell", 'String'>
+  readonly tableKind: Prisma.FieldRef<"FinancialCell", 'String'>
 }
     
 

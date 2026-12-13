@@ -27,17 +27,25 @@ const testValidation = async () => {
       emailId
     );
 
-  const validationId =
+  const saved =
     await validationRepository.saveReport(
       report
     );
 
   console.log({
-    validationId,
+    validationId: saved.id,
+    validationSha256: saved.sha256,
 
     documentId: report.documentId,
 
     status: report.status,
+    validationRevision: report.revision,
+    activeFinancialRevision: report.financialRevision,
+    financialManifestHash: report.financialManifestHash,
+    financialRevisionHash: report.financialRevisionHash,
+    retrievalEligible: report.retrievalEligible,
+    financialCoverage: report.financialCoverage,
+    financialCalculation: report.financialCalculation,
 
     totalPages: report.totalPages,
     checkedPages: report.checkedPages,

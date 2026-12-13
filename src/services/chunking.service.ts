@@ -4,7 +4,11 @@ import { prisma } from "../config/database";
 import { chunkingConfig } from "../config/chunking";
 import { doclingConfig } from "../config/docling";
 
-import { EmbeddingService } from "./embedding.service";
+import { EmbeddingService, embeddingPrefixes, tokenizerStrategy } from "./embedding.service";
+import { chunkKey, startsNewNarrative } from "../utils/chunk-integrity";
+import { isDataCell } from "../utils/financial-v6-evidence";
+import { FinancialV6Service } from "./financial-v6.service";
+import { financialChunkCell, financialRetrievalPolicy } from "../utils/financial-retrieval";
 
 import type {
   ChunkInput,
@@ -16,6 +20,10 @@ const hash = (value: string) =>
   createHash("sha256")
     .update(value, "utf8")
     .digest("hex");
+
+type FinancialContext = ReturnType<typeof financialChunkCell>["evidence"] & {
+  context: { id: string; label: string | null; text: string | null; pages: number[] }[];
+};
 
 export class ChunkingService {
 
@@ -35,7 +43,7 @@ export class ChunkingService {
         prefix + text
       );
 
-    if (count <= chunkingConfig.maxTokens) {
+    if (count <= chunkingConfig.maxTokens && Buffer.byteLength(text, "utf8") <= 2000) {
       return [text];
     }
 
@@ -84,7 +92,8 @@ export class ChunkingService {
   }
 
   async createChunks(
-    emailId: string
+    emailId: string,
+    options: { maxPages?: number; missingVisualPages?: number[] } = {},
   ): Promise<ChunkInput[]> {
 
     // 1. Retrieve the document.
@@ -102,6 +111,9 @@ export class ChunkingService {
     }
 
     const document = documents[0]!;
+    const selection = await new FinancialV6Service().selectForDocument(emailId, document.id, document.sourceSha256);
+    if (!selection.revision) throw new Error("Chunking requires verified Financial V6: " + selection.reason);
+    const identity = await this.embeddingService.identity();
 
     const chunks: ChunkInput[] = [];
 
@@ -142,24 +154,18 @@ export class ChunkingService {
       ])
     );
 
-    const financialCells =
-      await prisma.financialCell.findMany({
-        where: {
-          revision: "financial-v1",
-          sourceUnit: {
-            batch: {
-              documentId: document.id,
-            },
-          },
-        },
-      });
-
     const financialMap = new Map(
-      financialCells.map((cell) => [
+      selection.records.map((cell) => [
         cell.sourceUnitId,
         cell,
       ])
     );
+    const continuations = await prisma.tableContinuation.findMany({
+      where: { documentId: document.id, revision: "reconstruction-v1", status: "PENDING_REVIEW" },
+      select: { status: true, previousTableId: true, nextTableId: true },
+    });
+    const financialPolicy = financialRetrievalPolicy(unitMap,
+      new Set(pages.filter(page => page.qualityStatus === "CHECKS_PASSED").map(page => page.pageNumber)), continuations);
 
     // 3. Common chunk creation function.
 
@@ -224,9 +230,17 @@ export class ChunkingService {
 
         const evidenceJson = JSON.stringify({
           sourceSha256: document.sourceSha256,
+          documentSha256: document.sourceSha256,
+          financialRevision: selection.revision,
+          financialManifestHash: selection.manifestHash,
+          financialRevisionHash: selection.documentFinancialHash,
 
-          model: chunkingConfig.model,
-          modelRevision: chunkingConfig.modelRevision,
+          model: identity.model,
+          modelDigest: identity.digest,
+          embeddingContextLength: identity.contextLength,
+          tokenizerStrategy,
+          embeddingPrefixes,
+          chunkingAlgorithm: chunkingConfig.algorithm,
           embeddingProvider: chunkingConfig.provider,
           embeddingDimensions: chunkingConfig.dimensions,
           semanticTask: "SEMANTIC_SIMILARITY",
@@ -276,7 +290,7 @@ export class ChunkingService {
         chunks.push({
           ...record,
 
-          chunkKey: hash(JSON.stringify(record)),
+          chunkKey: chunkKey(record),
         });
 
         offset += part.length;
@@ -285,7 +299,10 @@ export class ChunkingService {
 
     // 4. Sort source units by physical reading order.
 
+    const inScope = (pageNumbers: number[]) => options.maxPages === undefined ||
+      pageNumbers.some(number => number <= options.maxPages!);
     const orderedUnits = units
+      .filter(unit => inScope(unit.pageNumbers))
       .filter((unit) => unit.type !== "TABLE_CELL")
       .sort(
         (a, b) =>
@@ -309,20 +326,49 @@ export class ChunkingService {
 
     let sectionHeading: Unit | null = null;
 
-    const getSectionPrefix = async () => {
+    const sectionPrefix = async (heading: Unit | null) => {
 
-      if (!sectionHeading?.rawText) {
+      if (!heading?.rawText) {
         return "";
       }
 
       const prefix =
-        `Section: ${sectionHeading.rawText.trim()}\n\n`;
+        `Section: ${heading.rawText.trim()}\n\n`;
 
       const tokens =
         await this.embeddingService.countTokens(prefix);
 
       return tokens <= 60 ? prefix : "";
     };
+    const getSectionPrefix = () => sectionPrefix(sectionHeading);
+    const isHeadingUnit = (unit: Unit) => /section_header|title|heading/i.test(unit.label);
+    const pageKeyFor = (unit: Unit) => unit.pageNumbers.length === 1 ? String(unit.pageNumbers[0]) : unit.id;
+    const prepared = new Map<string, string[]>();
+    const semanticInputs: string[] = [];
+    let plannedPage = "";
+    let plannedHeading: Unit | null = null;
+    for (const unit of orderedUnits) {
+      const pageKey = pageKeyFor(unit);
+      if (plannedPage !== pageKey) { plannedPage = pageKey; plannedHeading = null; }
+      if (unit.type !== "TEXT" || !unit.rawText?.trim()) continue;
+      if (isHeadingUnit(unit)) { plannedHeading = unit; continue; }
+      if (unit.readingOrder === null || unit.pageNumbers.length !== 1) continue;
+      const pieces = await this.splitText(unit.rawText, await sectionPrefix(plannedHeading));
+      prepared.set(unit.id, pieces);
+      semanticInputs.push(...pieces.filter(piece => piece.trim()));
+    }
+    let semanticCursor = 0;
+    let pendingVectors: number[][] = [];
+    const nextVector = async (piece: string) => {
+      if (semanticInputs[semanticCursor] !== piece) throw new Error("Semantic batching order mismatch");
+      if (!pendingVectors.length) {
+        const batchSize = this.embeddingService.client.config.batchSize;
+        pendingVectors = await this.embeddingService.embedBatch(semanticInputs.slice(semanticCursor, semanticCursor + batchSize));
+      }
+      semanticCursor++;
+      return pendingVectors.shift()!;
+    };
+    const missingVisualPages = new Set(options.missingVisualPages ?? []);
 
     const flushNarrative = async () => {
 
@@ -363,10 +409,7 @@ export class ChunkingService {
 
     for (const unit of orderedUnits) {
 
-      const pageKey =
-        unit.pageNumbers.length === 1
-          ? String(unit.pageNumbers[0])
-          : unit.id;
+      const pageKey = pageKeyFor(unit);
 
       if (pageKey !== currentPageKey) {
 
@@ -397,10 +440,7 @@ export class ChunkingService {
           continue;
         }
 
-        const isHeading =
-          /section_header|title|heading/i.test(
-            unit.label ?? ""
-          );
+        const isHeading = isHeadingUnit(unit);
 
         if (isHeading) {
 
@@ -447,10 +487,7 @@ export class ChunkingService {
 
         const prefix = await getSectionPrefix();
 
-        const pieces = await this.splitText(
-          text,
-          prefix
-        );
+        const pieces = prepared.get(unit.id)!;
 
         for (const piece of pieces) {
 
@@ -463,11 +500,7 @@ export class ChunkingService {
             continue;
           }
 
-          const vector =
-  await this.embeddingService.embed(
-    piece,
-    "SEMANTIC_SIMILARITY"
-  );
+          const vector = await nextVector(piece);
 
           const similarity = currentVector
             ? this.embeddingService.cosineSimilarity(
@@ -488,13 +521,7 @@ export class ChunkingService {
 
           const shouldSplit =
             currentText.length > 0 &&
-            (
-              similarity <
-                chunkingConfig.similarityThreshold ||
-
-              combinedTokens >
-                chunkingConfig.maxTokens
-            );
+            startsNewNarrative(similarity, combinedTokens);
 
           if (shouldSplit) {
             await flushNarrative();
@@ -571,6 +598,7 @@ export class ChunkingService {
           let rowLines: string[] = [];
 
           let rowSourceIds: string[] = [];
+          let rowFinancialContext: FinancialContext[] = [];
 
           let rowNeedsReview = rowNumber < 0;
 
@@ -601,6 +629,7 @@ export class ChunkingService {
                   strategy: "header-aware-row",
                   tableId: unit.id,
                   rowNumber,
+                  financialCells: rowFinancialContext,
                 },
               },
 
@@ -609,6 +638,7 @@ export class ChunkingService {
 
             rowLines = [];
             rowSourceIds = [];
+            rowFinancialContext = [];
             rowNeedsReview = rowNumber < 0;
           };
 
@@ -623,37 +653,21 @@ export class ChunkingService {
             let needsReview = cell.needsReview;
 
             let cellText: string;
+            let financialContext: FinancialContext | undefined;
 
             if (financial) {
-
-              ids.push(
-                ...financial.headerUnitIds
-              );
-
-              cellText = [
-                `Row: ${financial.rowHeaders.join(" / ") || "Unresolved"}`,
-
-                `Column: ${financial.columnHeaders.join(" / ") || "Unresolved"}`,
-
-                `Original value: ${financial.rawValue || "[empty]"}`,
-
-                `Currency: ${financial.currency ?? "Unresolved"}`,
-
-                `Scale: ${financial.scale ?? "Unresolved"}`,
-
-                `Status: ${financial.status}`,
-
-                ...(financial.scaledValue !== null &&
-                    financial.status === "CANDIDATE"
-                  ? [
-                      `Candidate normalized value: ${financial.scaledValue}`,
-                    ]
-                  : []),
-              ].join(" | ");
-
-              needsReview =
-                needsReview ||
-                financial.status !== "CANDIDATE";
+              const policy = financialPolicy(financial);
+              const described = financialChunkCell(financial, policy);
+              ids.push(...policy.sourceIds);
+              cellText = described.text;
+              financialContext = {
+                ...described.evidence,
+                context: financial.contextUnitIds.map(id => {
+                  const source = unitMap.get(id);
+                  return { id, label: source?.label ?? null, text: source?.rawText ?? null, pages: source?.pageNumbers ?? [] };
+                }),
+              };
+              needsReview ||= policy.needsReview;
 
             } else {
 
@@ -689,6 +703,7 @@ export class ChunkingService {
             rowLines.push(cellText);
 
             rowSourceIds.push(...ids);
+            if (financialContext) rowFinancialContext.push(financialContext);
 
             rowNeedsReview =
               rowNeedsReview || needsReview;
@@ -703,20 +718,27 @@ export class ChunkingService {
       // 8. Preserve detected pictures.
 
       if (unit.type === "PICTURE") {
+        const missing = unit.pageNumbers.filter(number => missingVisualPages.has(number));
+        const picture = JSON.parse(unit.rawJson) as { captions?: { $ref?: string }[] };
+        const captionRefs = new Set(Array.isArray(picture.captions) ? picture.captions.map(caption => caption?.$ref) : []);
+        const captions = units.filter(source => source.batchId === unit.batchId && captionRefs.has(source.sourceKey));
 
         await addChunk(
           "PICTURE",
 
-          unit.rawText?.trim() ||
-            "Detected visual content. Refer to the original page for interpretation.",
+          [unit.rawText?.trim() || "Detected visual content.",
+            ...captions.flatMap(caption => caption.rawText ? ["Caption: " + caption.rawText] : []),
+            ...(missing.length ? ["Visual extraction missing on page(s) " + missing.join(", ") + "."] : []),
+          ].join("\n"),
 
           {
-            sourceUnitIds: [unit.id],
+            sourceUnitIds: [unit.id, ...captions.map(caption => caption.id)],
 
             needsReview: true,
 
             metadata: {
               strategy: "visual-reference",
+              missingVisualPages: missing,
             },
           }
         );
@@ -753,7 +775,7 @@ export class ChunkingService {
 
     const visualPages = new Set<string>();
 
-    for (const visual of visuals) {
+    for (const visual of visuals.filter(visual => inScope([visual.page.pageNumber]))) {
 
       if (visualPages.has(visual.pageId)) {
         throw new Error(
@@ -774,6 +796,11 @@ export class ChunkingService {
 
       const pictures =
         result.document?.json_content?.pictures;
+      const visualTexts = new Map<string, string>(
+        (Array.isArray(result.document?.json_content?.texts) ? result.document.json_content.texts : [])
+          .flatMap((text: { self_ref?: unknown; text?: unknown }) =>
+            typeof text?.self_ref === "string" && typeof text?.text === "string" ? [[text.self_ref, text.text]] : []),
+      );
 
       if (!Array.isArray(pictures)) {
         throw new Error("Invalid visual response");
@@ -788,6 +815,11 @@ export class ChunkingService {
       ) {
 
         const picture = pictures[index];
+        const captions: string[] = (Array.isArray(picture?.captions) ? picture.captions : [])
+          .flatMap((caption: { $ref?: string }) => {
+            const text = caption?.$ref ? visualTexts.get(caption.$ref) : undefined;
+            return text ? [text] : [];
+          });
 
         const data =
           picture.meta?.tabular_chart?.chart_data;
@@ -856,6 +888,7 @@ export class ChunkingService {
             "CHART",
 
             [
+              ...captions.map(caption => "Chart caption: " + caption),
               `Extracted headers: ${headerText || "Unresolved"}`,
 
               `Chart row ${row}: ${values.join(" | ")}`,
@@ -881,6 +914,7 @@ export class ChunkingService {
                   picture.self_ref ?? null,
 
                 rawSha256: visual.rawSha256,
+                captions,
 
                 row,
               },
@@ -932,6 +966,11 @@ export class ChunkingService {
             messageType: segment.type,
 
             sender: segment.sender,
+            recipients: segment.recipients,
+            subject: segment.subject,
+            attributionRaw: segment.attributionRaw,
+            reviewReasons: segment.reviewReasons,
+            authority: segment.type === "CURRENT_MESSAGE" ? "current-message" : "historical-content",
 
             sentAt:
               segment.sentAt?.toISOString() ?? null,
@@ -945,7 +984,7 @@ export class ChunkingService {
           },
         },
 
-        `Email segment ${segment.ordinal} (${segment.type})\n`
+        `Email segment ${segment.ordinal} (${segment.type === "CURRENT_MESSAGE" ? "current message" : "historical content"})\n`
       );
     }
 
@@ -957,7 +996,7 @@ export class ChunkingService {
       )
     );
 
-    const missingUnits = units.filter(
+    const missingUnits = units.filter(unit => inScope(unit.pageNumbers)).filter(
       (unit) => !coveredUnits.has(unit.id)
     );
 
@@ -965,6 +1004,10 @@ export class ChunkingService {
       throw new Error(
         `${missingUnits.length} source units are not covered`
       );
+    }
+    if (semanticCursor !== semanticInputs.length || units.some(unit =>
+      inScope(unit.pageNumbers) && isDataCell(unit) && !financialMap.has(unit.id))) {
+      throw new Error("Incomplete semantic input or Financial V6 coverage");
     }
 
     const coveredSegments = new Set(

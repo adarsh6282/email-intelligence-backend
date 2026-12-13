@@ -305,6 +305,7 @@ export type ChunkWhereInput = {
   needsReview?: Prisma.BoolFilter<"Chunk"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Chunk"> | Date | string
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  ChunkEmbedding?: Prisma.ChunkEmbeddingListRelationFilter
 }
 
 export type ChunkOrderByWithRelationInput = {
@@ -325,6 +326,7 @@ export type ChunkOrderByWithRelationInput = {
   needsReview?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   document?: Prisma.DocumentOrderByWithRelationInput
+  ChunkEmbedding?: Prisma.ChunkEmbeddingOrderByRelationAggregateInput
 }
 
 export type ChunkWhereUniqueInput = Prisma.AtLeast<{
@@ -349,6 +351,7 @@ export type ChunkWhereUniqueInput = Prisma.AtLeast<{
   needsReview?: Prisma.BoolFilter<"Chunk"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Chunk"> | Date | string
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  ChunkEmbedding?: Prisma.ChunkEmbeddingListRelationFilter
 }, "id" | "documentId_revision_chunkKey">
 
 export type ChunkOrderByWithAggregationInput = {
@@ -414,6 +417,7 @@ export type ChunkCreateInput = {
   needsReview?: boolean
   createdAt?: Date | string
   document: Prisma.DocumentCreateNestedOneWithoutChunksInput
+  ChunkEmbedding?: Prisma.ChunkEmbeddingCreateNestedManyWithoutChunkInput
 }
 
 export type ChunkUncheckedCreateInput = {
@@ -433,6 +437,7 @@ export type ChunkUncheckedCreateInput = {
   evidenceJson: string
   needsReview?: boolean
   createdAt?: Date | string
+  ChunkEmbedding?: Prisma.ChunkEmbeddingUncheckedCreateNestedManyWithoutChunkInput
 }
 
 export type ChunkUpdateInput = {
@@ -452,6 +457,7 @@ export type ChunkUpdateInput = {
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.DocumentUpdateOneRequiredWithoutChunksNestedInput
+  ChunkEmbedding?: Prisma.ChunkEmbeddingUpdateManyWithoutChunkNestedInput
 }
 
 export type ChunkUncheckedUpdateInput = {
@@ -471,6 +477,7 @@ export type ChunkUncheckedUpdateInput = {
   evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ChunkEmbedding?: Prisma.ChunkEmbeddingUncheckedUpdateManyWithoutChunkNestedInput
 }
 
 export type ChunkCreateManyInput = {
@@ -610,6 +617,11 @@ export type ChunkSumOrderByAggregateInput = {
   pageNumbers?: Prisma.SortOrder
 }
 
+export type ChunkScalarRelationFilter = {
+  is?: Prisma.ChunkWhereInput
+  isNot?: Prisma.ChunkWhereInput
+}
+
 export type ChunkCreateNestedManyWithoutDocumentInput = {
   create?: Prisma.XOR<Prisma.ChunkCreateWithoutDocumentInput, Prisma.ChunkUncheckedCreateWithoutDocumentInput> | Prisma.ChunkCreateWithoutDocumentInput[] | Prisma.ChunkUncheckedCreateWithoutDocumentInput[]
   connectOrCreate?: Prisma.ChunkCreateOrConnectWithoutDocumentInput | Prisma.ChunkCreateOrConnectWithoutDocumentInput[]
@@ -674,6 +686,14 @@ export type ChunkUpdatesourceUnitIdsInput = {
   push?: string | string[]
 }
 
+export type ChunkUpdateOneRequiredWithoutChunkEmbeddingNestedInput = {
+  create?: Prisma.XOR<Prisma.ChunkCreateWithoutChunkEmbeddingInput, Prisma.ChunkUncheckedCreateWithoutChunkEmbeddingInput>
+  connectOrCreate?: Prisma.ChunkCreateOrConnectWithoutChunkEmbeddingInput
+  upsert?: Prisma.ChunkUpsertWithoutChunkEmbeddingInput
+  connect?: Prisma.ChunkWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChunkUpdateToOneWithWhereWithoutChunkEmbeddingInput, Prisma.ChunkUpdateWithoutChunkEmbeddingInput>, Prisma.ChunkUncheckedUpdateWithoutChunkEmbeddingInput>
+}
+
 export type ChunkCreateWithoutDocumentInput = {
   id?: string
   chunkKey: string
@@ -690,6 +710,7 @@ export type ChunkCreateWithoutDocumentInput = {
   evidenceJson: string
   needsReview?: boolean
   createdAt?: Date | string
+  ChunkEmbedding?: Prisma.ChunkEmbeddingCreateNestedManyWithoutChunkInput
 }
 
 export type ChunkUncheckedCreateWithoutDocumentInput = {
@@ -708,6 +729,7 @@ export type ChunkUncheckedCreateWithoutDocumentInput = {
   evidenceJson: string
   needsReview?: boolean
   createdAt?: Date | string
+  ChunkEmbedding?: Prisma.ChunkEmbeddingUncheckedCreateNestedManyWithoutChunkInput
 }
 
 export type ChunkCreateOrConnectWithoutDocumentInput = {
@@ -758,6 +780,98 @@ export type ChunkScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Chunk"> | Date | string
 }
 
+export type ChunkCreateWithoutChunkEmbeddingInput = {
+  id?: string
+  chunkKey: string
+  revision: string
+  type: $Enums.ChunkType
+  content: string
+  contentSha256: string
+  tokenCount: number
+  ordinal: number
+  pageNumbers?: Prisma.ChunkCreatepageNumbersInput | number[]
+  sourceUnitIds?: Prisma.ChunkCreatesourceUnitIdsInput | string[]
+  threadSegmentId?: string | null
+  visualExtractionId?: string | null
+  evidenceJson: string
+  needsReview?: boolean
+  createdAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutChunksInput
+}
+
+export type ChunkUncheckedCreateWithoutChunkEmbeddingInput = {
+  id?: string
+  documentId: string
+  chunkKey: string
+  revision: string
+  type: $Enums.ChunkType
+  content: string
+  contentSha256: string
+  tokenCount: number
+  ordinal: number
+  pageNumbers?: Prisma.ChunkCreatepageNumbersInput | number[]
+  sourceUnitIds?: Prisma.ChunkCreatesourceUnitIdsInput | string[]
+  threadSegmentId?: string | null
+  visualExtractionId?: string | null
+  evidenceJson: string
+  needsReview?: boolean
+  createdAt?: Date | string
+}
+
+export type ChunkCreateOrConnectWithoutChunkEmbeddingInput = {
+  where: Prisma.ChunkWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChunkCreateWithoutChunkEmbeddingInput, Prisma.ChunkUncheckedCreateWithoutChunkEmbeddingInput>
+}
+
+export type ChunkUpsertWithoutChunkEmbeddingInput = {
+  update: Prisma.XOR<Prisma.ChunkUpdateWithoutChunkEmbeddingInput, Prisma.ChunkUncheckedUpdateWithoutChunkEmbeddingInput>
+  create: Prisma.XOR<Prisma.ChunkCreateWithoutChunkEmbeddingInput, Prisma.ChunkUncheckedCreateWithoutChunkEmbeddingInput>
+  where?: Prisma.ChunkWhereInput
+}
+
+export type ChunkUpdateToOneWithWhereWithoutChunkEmbeddingInput = {
+  where?: Prisma.ChunkWhereInput
+  data: Prisma.XOR<Prisma.ChunkUpdateWithoutChunkEmbeddingInput, Prisma.ChunkUncheckedUpdateWithoutChunkEmbeddingInput>
+}
+
+export type ChunkUpdateWithoutChunkEmbeddingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkKey?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChunkTypeFieldUpdateOperationsInput | $Enums.ChunkType
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentSha256?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  pageNumbers?: Prisma.ChunkUpdatepageNumbersInput | number[]
+  sourceUnitIds?: Prisma.ChunkUpdatesourceUnitIdsInput | string[]
+  threadSegmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visualExtractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutChunksNestedInput
+}
+
+export type ChunkUncheckedUpdateWithoutChunkEmbeddingInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  chunkKey?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumChunkTypeFieldUpdateOperationsInput | $Enums.ChunkType
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  contentSha256?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenCount?: Prisma.IntFieldUpdateOperationsInput | number
+  ordinal?: Prisma.IntFieldUpdateOperationsInput | number
+  pageNumbers?: Prisma.ChunkUpdatepageNumbersInput | number[]
+  sourceUnitIds?: Prisma.ChunkUpdatesourceUnitIdsInput | string[]
+  threadSegmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visualExtractionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ChunkCreateManyDocumentInput = {
   id?: string
   chunkKey: string
@@ -792,6 +906,7 @@ export type ChunkUpdateWithoutDocumentInput = {
   evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ChunkEmbedding?: Prisma.ChunkEmbeddingUpdateManyWithoutChunkNestedInput
 }
 
 export type ChunkUncheckedUpdateWithoutDocumentInput = {
@@ -810,6 +925,7 @@ export type ChunkUncheckedUpdateWithoutDocumentInput = {
   evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ChunkEmbedding?: Prisma.ChunkEmbeddingUncheckedUpdateManyWithoutChunkNestedInput
 }
 
 export type ChunkUncheckedUpdateManyWithoutDocumentInput = {
@@ -831,6 +947,35 @@ export type ChunkUncheckedUpdateManyWithoutDocumentInput = {
 }
 
 
+/**
+ * Count Type ChunkCountOutputType
+ */
+
+export type ChunkCountOutputType = {
+  ChunkEmbedding: number
+}
+
+export type ChunkCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  ChunkEmbedding?: boolean | ChunkCountOutputTypeCountChunkEmbeddingArgs
+}
+
+/**
+ * ChunkCountOutputType without action
+ */
+export type ChunkCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChunkCountOutputType
+   */
+  select?: Prisma.ChunkCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ChunkCountOutputType without action
+ */
+export type ChunkCountOutputTypeCountChunkEmbeddingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChunkEmbeddingWhereInput
+}
+
 
 export type ChunkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -850,6 +995,8 @@ export type ChunkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   needsReview?: boolean
   createdAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  ChunkEmbedding?: boolean | Prisma.Chunk$ChunkEmbeddingArgs<ExtArgs>
+  _count?: boolean | Prisma.ChunkCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chunk"]>
 
 export type ChunkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -914,6 +1061,8 @@ export type ChunkSelectScalar = {
 export type ChunkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "chunkKey" | "revision" | "type" | "content" | "contentSha256" | "tokenCount" | "ordinal" | "pageNumbers" | "sourceUnitIds" | "threadSegmentId" | "visualExtractionId" | "evidenceJson" | "needsReview" | "createdAt", ExtArgs["result"]["chunk"]>
 export type ChunkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  ChunkEmbedding?: boolean | Prisma.Chunk$ChunkEmbeddingArgs<ExtArgs>
+  _count?: boolean | Prisma.ChunkCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ChunkIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
@@ -926,6 +1075,7 @@ export type $ChunkPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Chunk"
   objects: {
     document: Prisma.$DocumentPayload<ExtArgs>
+    ChunkEmbedding: Prisma.$ChunkEmbeddingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1339,6 +1489,7 @@ readonly fields: ChunkFieldRefs;
 export interface Prisma__ChunkClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  ChunkEmbedding<T extends Prisma.Chunk$ChunkEmbeddingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chunk$ChunkEmbeddingArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChunkEmbeddingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1782,6 +1933,30 @@ export type ChunkDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Chunks to delete.
    */
   limit?: number
+}
+
+/**
+ * Chunk.ChunkEmbedding
+ */
+export type Chunk$ChunkEmbeddingArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChunkEmbedding
+   */
+  select?: Prisma.ChunkEmbeddingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChunkEmbedding
+   */
+  omit?: Prisma.ChunkEmbeddingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChunkEmbeddingInclude<ExtArgs> | null
+  where?: Prisma.ChunkEmbeddingWhereInput
+  orderBy?: Prisma.ChunkEmbeddingOrderByWithRelationInput | Prisma.ChunkEmbeddingOrderByWithRelationInput[]
+  cursor?: Prisma.ChunkEmbeddingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChunkEmbeddingScalarFieldEnum | Prisma.ChunkEmbeddingScalarFieldEnum[]
 }
 
 /**

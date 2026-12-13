@@ -1,15 +1,10 @@
 export const chunkingConfig = {
-  revision: "hybrid-gemini-v1",
-
-  provider: "google",
-
-  model: "gemini-embedding-001",
-
-  modelRevision: "gemini-embedding-001",
-
+  revision: "hybrid-ollama-nomic-v1-financial-v6",
+  algorithm: "adjacent-paragraph-and-evidence-rows-v1",
+  provider: "ollama",
   dimensions: 768,
 
   maxTokens: 500,
 
-  similarityThreshold: 0.70,
+  similarityThreshold: 0.78,
 } as const;

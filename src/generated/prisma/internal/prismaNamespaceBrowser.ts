@@ -66,7 +66,9 @@ export const ModelName = {
   TableContinuation: 'TableContinuation',
   EmailThreadSegment: 'EmailThreadSegment',
   ValidationRun: 'ValidationRun',
-  Chunk: 'Chunk'
+  Chunk: 'Chunk',
+  AnswerRun: 'AnswerRun',
+  ChunkEmbedding: 'ChunkEmbedding'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -109,13 +111,13 @@ export const EmailScalarFieldEnum = {
   bodyText: 'bodyText',
   sentAt: 'sentAt',
   createdAt: 'createdAt',
-  recipients: 'recipients',
-  cc: 'cc',
   bcc: 'bcc',
-  inReplyTo: 'inReplyTo',
-  references: 'references',
   bodyHtml: 'bodyHtml',
-  rawHeaders: 'rawHeaders'
+  cc: 'cc',
+  inReplyTo: 'inReplyTo',
+  rawHeaders: 'rawHeaders',
+  recipients: 'recipients',
+  references: 'references'
 } as const
 
 export type EmailScalarFieldEnum = (typeof EmailScalarFieldEnum)[keyof typeof EmailScalarFieldEnum]
@@ -189,12 +191,12 @@ export const DocumentPageScalarFieldEnum = {
   inspectionError: 'inspectionError',
   extractionStatus: 'extractionStatus',
   extractionError: 'extractionError',
-  qualityStatus: 'qualityStatus',
-  qualityReport: 'qualityReport',
-  qualityCheckedAt: 'qualityCheckedAt',
-  extractionBatchId: 'extractionBatchId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  extractionBatchId: 'extractionBatchId',
+  qualityCheckedAt: 'qualityCheckedAt',
+  qualityReport: 'qualityReport',
+  qualityStatus: 'qualityStatus'
 } as const
 
 export type DocumentPageScalarFieldEnum = (typeof DocumentPageScalarFieldEnum)[keyof typeof DocumentPageScalarFieldEnum]
@@ -213,8 +215,8 @@ export const ExtractionBatchScalarFieldEnum = {
   error: 'error',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  normalizedAt: 'normalizedAt',
-  normalizationVersion: 'normalizationVersion'
+  normalizationVersion: 'normalizationVersion',
+  normalizedAt: 'normalizedAt'
 } as const
 
 export type ExtractionBatchScalarFieldEnum = (typeof ExtractionBatchScalarFieldEnum)[keyof typeof ExtractionBatchScalarFieldEnum]
@@ -308,7 +310,10 @@ export const FinancialCellScalarFieldEnum = {
   pageNumbers: 'pageNumbers',
   status: 'status',
   reviewReasons: 'reviewReasons',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  contextUnitIds: 'contextUnitIds',
+  measurementType: 'measurementType',
+  tableKind: 'tableKind'
 } as const
 
 export type FinancialCellScalarFieldEnum = (typeof FinancialCellScalarFieldEnum)[keyof typeof FinancialCellScalarFieldEnum]
@@ -394,6 +399,34 @@ export const ChunkScalarFieldEnum = {
 } as const
 
 export type ChunkScalarFieldEnum = (typeof ChunkScalarFieldEnum)[keyof typeof ChunkScalarFieldEnum]
+
+
+export const AnswerRunScalarFieldEnum = {
+  id: 'id',
+  emailId: 'emailId',
+  evidenceRevision: 'evidenceRevision',
+  questionHash: 'questionHash',
+  question: 'question',
+  claims: 'claims',
+  failedAt: 'failedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type AnswerRunScalarFieldEnum = (typeof AnswerRunScalarFieldEnum)[keyof typeof AnswerRunScalarFieldEnum]
+
+
+export const ChunkEmbeddingScalarFieldEnum = {
+  id: 'id',
+  chunkId: 'chunkId',
+  model: 'model',
+  dimensions: 'dimensions',
+  taskType: 'taskType',
+  contentSha256: 'contentSha256',
+  vectorSha256: 'vectorSha256',
+  createdAt: 'createdAt'
+} as const
+
+export type ChunkEmbeddingScalarFieldEnum = (typeof ChunkEmbeddingScalarFieldEnum)[keyof typeof ChunkEmbeddingScalarFieldEnum]
 
 
 export const SortOrder = {

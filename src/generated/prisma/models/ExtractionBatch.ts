@@ -53,8 +53,8 @@ export type ExtractionBatchMinAggregateOutputType = {
   error: string | null
   createdAt: Date | null
   updatedAt: Date | null
-  normalizedAt: Date | null
   normalizationVersion: string | null
+  normalizedAt: Date | null
 }
 
 export type ExtractionBatchMaxAggregateOutputType = {
@@ -70,8 +70,8 @@ export type ExtractionBatchMaxAggregateOutputType = {
   error: string | null
   createdAt: Date | null
   updatedAt: Date | null
-  normalizedAt: Date | null
   normalizationVersion: string | null
+  normalizedAt: Date | null
 }
 
 export type ExtractionBatchCountAggregateOutputType = {
@@ -87,8 +87,8 @@ export type ExtractionBatchCountAggregateOutputType = {
   error: number
   createdAt: number
   updatedAt: number
-  normalizedAt: number
   normalizationVersion: number
+  normalizedAt: number
   _all: number
 }
 
@@ -120,8 +120,8 @@ export type ExtractionBatchMinAggregateInputType = {
   error?: true
   createdAt?: true
   updatedAt?: true
-  normalizedAt?: true
   normalizationVersion?: true
+  normalizedAt?: true
 }
 
 export type ExtractionBatchMaxAggregateInputType = {
@@ -137,8 +137,8 @@ export type ExtractionBatchMaxAggregateInputType = {
   error?: true
   createdAt?: true
   updatedAt?: true
-  normalizedAt?: true
   normalizationVersion?: true
+  normalizedAt?: true
 }
 
 export type ExtractionBatchCountAggregateInputType = {
@@ -154,8 +154,8 @@ export type ExtractionBatchCountAggregateInputType = {
   error?: true
   createdAt?: true
   updatedAt?: true
-  normalizedAt?: true
   normalizationVersion?: true
+  normalizedAt?: true
   _all?: true
 }
 
@@ -258,8 +258,8 @@ export type ExtractionBatchGroupByOutputType = {
   error: string | null
   createdAt: Date
   updatedAt: Date
-  normalizedAt: Date | null
   normalizationVersion: string | null
+  normalizedAt: Date | null
   _count: ExtractionBatchCountAggregateOutputType | null
   _avg: ExtractionBatchAvgAggregateOutputType | null
   _sum: ExtractionBatchSumAggregateOutputType | null
@@ -298,10 +298,10 @@ export type ExtractionBatchWhereInput = {
   error?: Prisma.StringNullableFilter<"ExtractionBatch"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ExtractionBatch"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExtractionBatch"> | Date | string
-  normalizedAt?: Prisma.DateTimeNullableFilter<"ExtractionBatch"> | Date | string | null
   normalizationVersion?: Prisma.StringNullableFilter<"ExtractionBatch"> | string | null
-  document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  normalizedAt?: Prisma.DateTimeNullableFilter<"ExtractionBatch"> | Date | string | null
   pages?: Prisma.DocumentPageListRelationFilter
+  document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
   sourceUnits?: Prisma.SourceUnitListRelationFilter
 }
 
@@ -318,10 +318,10 @@ export type ExtractionBatchOrderByWithRelationInput = {
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  normalizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   normalizationVersion?: Prisma.SortOrderInput | Prisma.SortOrder
-  document?: Prisma.DocumentOrderByWithRelationInput
+  normalizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   pages?: Prisma.DocumentPageOrderByRelationAggregateInput
+  document?: Prisma.DocumentOrderByWithRelationInput
   sourceUnits?: Prisma.SourceUnitOrderByRelationAggregateInput
 }
 
@@ -342,10 +342,10 @@ export type ExtractionBatchWhereUniqueInput = Prisma.AtLeast<{
   error?: Prisma.StringNullableFilter<"ExtractionBatch"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ExtractionBatch"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExtractionBatch"> | Date | string
-  normalizedAt?: Prisma.DateTimeNullableFilter<"ExtractionBatch"> | Date | string | null
   normalizationVersion?: Prisma.StringNullableFilter<"ExtractionBatch"> | string | null
-  document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  normalizedAt?: Prisma.DateTimeNullableFilter<"ExtractionBatch"> | Date | string | null
   pages?: Prisma.DocumentPageListRelationFilter
+  document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
   sourceUnits?: Prisma.SourceUnitListRelationFilter
 }, "id" | "documentId_startPage_endPage">
 
@@ -362,8 +362,8 @@ export type ExtractionBatchOrderByWithAggregationInput = {
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  normalizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   normalizationVersion?: Prisma.SortOrderInput | Prisma.SortOrder
+  normalizedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ExtractionBatchCountOrderByAggregateInput
   _avg?: Prisma.ExtractionBatchAvgOrderByAggregateInput
   _max?: Prisma.ExtractionBatchMaxOrderByAggregateInput
@@ -387,8 +387,8 @@ export type ExtractionBatchScalarWhereWithAggregatesInput = {
   error?: Prisma.StringNullableWithAggregatesFilter<"ExtractionBatch"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ExtractionBatch"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ExtractionBatch"> | Date | string
-  normalizedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExtractionBatch"> | Date | string | null
   normalizationVersion?: Prisma.StringNullableWithAggregatesFilter<"ExtractionBatch"> | string | null
+  normalizedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExtractionBatch"> | Date | string | null
 }
 
 export type ExtractionBatchCreateInput = {
@@ -403,10 +403,10 @@ export type ExtractionBatchCreateInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
-  document: Prisma.DocumentCreateNestedOneWithoutExtractionBatchesInput
+  normalizedAt?: Date | string | null
   pages?: Prisma.DocumentPageCreateNestedManyWithoutExtractionBatchInput
+  document: Prisma.DocumentCreateNestedOneWithoutExtractionBatchesInput
   sourceUnits?: Prisma.SourceUnitCreateNestedManyWithoutBatchInput
 }
 
@@ -423,8 +423,8 @@ export type ExtractionBatchUncheckedCreateInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
   pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutExtractionBatchInput
   sourceUnits?: Prisma.SourceUnitUncheckedCreateNestedManyWithoutBatchInput
 }
@@ -441,10 +441,10 @@ export type ExtractionBatchUpdateInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  document?: Prisma.DocumentUpdateOneRequiredWithoutExtractionBatchesNestedInput
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.DocumentPageUpdateManyWithoutExtractionBatchNestedInput
+  document?: Prisma.DocumentUpdateOneRequiredWithoutExtractionBatchesNestedInput
   sourceUnits?: Prisma.SourceUnitUpdateManyWithoutBatchNestedInput
 }
 
@@ -461,8 +461,8 @@ export type ExtractionBatchUncheckedUpdateInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutExtractionBatchNestedInput
   sourceUnits?: Prisma.SourceUnitUncheckedUpdateManyWithoutBatchNestedInput
 }
@@ -480,8 +480,8 @@ export type ExtractionBatchCreateManyInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
 }
 
 export type ExtractionBatchUpdateManyMutationInput = {
@@ -496,8 +496,8 @@ export type ExtractionBatchUpdateManyMutationInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExtractionBatchUncheckedUpdateManyInput = {
@@ -513,8 +513,8 @@ export type ExtractionBatchUncheckedUpdateManyInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExtractionBatchListRelationFilter = {
@@ -551,8 +551,8 @@ export type ExtractionBatchCountOrderByAggregateInput = {
   error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  normalizedAt?: Prisma.SortOrder
   normalizationVersion?: Prisma.SortOrder
+  normalizedAt?: Prisma.SortOrder
 }
 
 export type ExtractionBatchAvgOrderByAggregateInput = {
@@ -575,8 +575,8 @@ export type ExtractionBatchMaxOrderByAggregateInput = {
   error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  normalizedAt?: Prisma.SortOrder
   normalizationVersion?: Prisma.SortOrder
+  normalizedAt?: Prisma.SortOrder
 }
 
 export type ExtractionBatchMinOrderByAggregateInput = {
@@ -592,8 +592,8 @@ export type ExtractionBatchMinOrderByAggregateInput = {
   error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  normalizedAt?: Prisma.SortOrder
   normalizationVersion?: Prisma.SortOrder
+  normalizedAt?: Prisma.SortOrder
 }
 
 export type ExtractionBatchSumOrderByAggregateInput = {
@@ -696,8 +696,8 @@ export type ExtractionBatchCreateWithoutDocumentInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
   pages?: Prisma.DocumentPageCreateNestedManyWithoutExtractionBatchInput
   sourceUnits?: Prisma.SourceUnitCreateNestedManyWithoutBatchInput
 }
@@ -714,8 +714,8 @@ export type ExtractionBatchUncheckedCreateWithoutDocumentInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
   pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutExtractionBatchInput
   sourceUnits?: Prisma.SourceUnitUncheckedCreateNestedManyWithoutBatchInput
 }
@@ -762,8 +762,8 @@ export type ExtractionBatchScalarWhereInput = {
   error?: Prisma.StringNullableFilter<"ExtractionBatch"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ExtractionBatch"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ExtractionBatch"> | Date | string
-  normalizedAt?: Prisma.DateTimeNullableFilter<"ExtractionBatch"> | Date | string | null
   normalizationVersion?: Prisma.StringNullableFilter<"ExtractionBatch"> | string | null
+  normalizedAt?: Prisma.DateTimeNullableFilter<"ExtractionBatch"> | Date | string | null
 }
 
 export type ExtractionBatchCreateWithoutPagesInput = {
@@ -778,8 +778,8 @@ export type ExtractionBatchCreateWithoutPagesInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
   document: Prisma.DocumentCreateNestedOneWithoutExtractionBatchesInput
   sourceUnits?: Prisma.SourceUnitCreateNestedManyWithoutBatchInput
 }
@@ -797,8 +797,8 @@ export type ExtractionBatchUncheckedCreateWithoutPagesInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
   sourceUnits?: Prisma.SourceUnitUncheckedCreateNestedManyWithoutBatchInput
 }
 
@@ -830,8 +830,8 @@ export type ExtractionBatchUpdateWithoutPagesInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   document?: Prisma.DocumentUpdateOneRequiredWithoutExtractionBatchesNestedInput
   sourceUnits?: Prisma.SourceUnitUpdateManyWithoutBatchNestedInput
 }
@@ -849,8 +849,8 @@ export type ExtractionBatchUncheckedUpdateWithoutPagesInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sourceUnits?: Prisma.SourceUnitUncheckedUpdateManyWithoutBatchNestedInput
 }
 
@@ -866,10 +866,10 @@ export type ExtractionBatchCreateWithoutSourceUnitsInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
-  document: Prisma.DocumentCreateNestedOneWithoutExtractionBatchesInput
+  normalizedAt?: Date | string | null
   pages?: Prisma.DocumentPageCreateNestedManyWithoutExtractionBatchInput
+  document: Prisma.DocumentCreateNestedOneWithoutExtractionBatchesInput
 }
 
 export type ExtractionBatchUncheckedCreateWithoutSourceUnitsInput = {
@@ -885,8 +885,8 @@ export type ExtractionBatchUncheckedCreateWithoutSourceUnitsInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
   pages?: Prisma.DocumentPageUncheckedCreateNestedManyWithoutExtractionBatchInput
 }
 
@@ -918,10 +918,10 @@ export type ExtractionBatchUpdateWithoutSourceUnitsInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  document?: Prisma.DocumentUpdateOneRequiredWithoutExtractionBatchesNestedInput
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.DocumentPageUpdateManyWithoutExtractionBatchNestedInput
+  document?: Prisma.DocumentUpdateOneRequiredWithoutExtractionBatchesNestedInput
 }
 
 export type ExtractionBatchUncheckedUpdateWithoutSourceUnitsInput = {
@@ -937,8 +937,8 @@ export type ExtractionBatchUncheckedUpdateWithoutSourceUnitsInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutExtractionBatchNestedInput
 }
 
@@ -954,8 +954,8 @@ export type ExtractionBatchCreateManyDocumentInput = {
   error?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  normalizedAt?: Date | string | null
   normalizationVersion?: string | null
+  normalizedAt?: Date | string | null
 }
 
 export type ExtractionBatchUpdateWithoutDocumentInput = {
@@ -970,8 +970,8 @@ export type ExtractionBatchUpdateWithoutDocumentInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.DocumentPageUpdateManyWithoutExtractionBatchNestedInput
   sourceUnits?: Prisma.SourceUnitUpdateManyWithoutBatchNestedInput
 }
@@ -988,8 +988,8 @@ export type ExtractionBatchUncheckedUpdateWithoutDocumentInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   pages?: Prisma.DocumentPageUncheckedUpdateManyWithoutExtractionBatchNestedInput
   sourceUnits?: Prisma.SourceUnitUncheckedUpdateManyWithoutBatchNestedInput
 }
@@ -1006,8 +1006,8 @@ export type ExtractionBatchUncheckedUpdateManyWithoutDocumentInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   normalizationVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  normalizedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1063,10 +1063,10 @@ export type ExtractionBatchSelect<ExtArgs extends runtime.Types.Extensions.Inter
   error?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  normalizedAt?: boolean
   normalizationVersion?: boolean
-  document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  normalizedAt?: boolean
   pages?: boolean | Prisma.ExtractionBatch$pagesArgs<ExtArgs>
+  document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
   sourceUnits?: boolean | Prisma.ExtractionBatch$sourceUnitsArgs<ExtArgs>
   _count?: boolean | Prisma.ExtractionBatchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["extractionBatch"]>
@@ -1084,8 +1084,8 @@ export type ExtractionBatchSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   error?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  normalizedAt?: boolean
   normalizationVersion?: boolean
+  normalizedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["extractionBatch"]>
 
@@ -1102,8 +1102,8 @@ export type ExtractionBatchSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   error?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  normalizedAt?: boolean
   normalizationVersion?: boolean
+  normalizedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["extractionBatch"]>
 
@@ -1120,14 +1120,14 @@ export type ExtractionBatchSelectScalar = {
   error?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  normalizedAt?: boolean
   normalizationVersion?: boolean
+  normalizedAt?: boolean
 }
 
-export type ExtractionBatchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "startPage" | "endPage" | "status" | "rawJson" | "rawSha256" | "processingSeconds" | "attempts" | "error" | "createdAt" | "updatedAt" | "normalizedAt" | "normalizationVersion", ExtArgs["result"]["extractionBatch"]>
+export type ExtractionBatchOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "startPage" | "endPage" | "status" | "rawJson" | "rawSha256" | "processingSeconds" | "attempts" | "error" | "createdAt" | "updatedAt" | "normalizationVersion" | "normalizedAt", ExtArgs["result"]["extractionBatch"]>
 export type ExtractionBatchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
   pages?: boolean | Prisma.ExtractionBatch$pagesArgs<ExtArgs>
+  document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
   sourceUnits?: boolean | Prisma.ExtractionBatch$sourceUnitsArgs<ExtArgs>
   _count?: boolean | Prisma.ExtractionBatchCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1141,8 +1141,8 @@ export type ExtractionBatchIncludeUpdateManyAndReturn<ExtArgs extends runtime.Ty
 export type $ExtractionBatchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ExtractionBatch"
   objects: {
-    document: Prisma.$DocumentPayload<ExtArgs>
     pages: Prisma.$DocumentPagePayload<ExtArgs>[]
+    document: Prisma.$DocumentPayload<ExtArgs>
     sourceUnits: Prisma.$SourceUnitPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1158,8 +1158,8 @@ export type $ExtractionBatchPayload<ExtArgs extends runtime.Types.Extensions.Int
     error: string | null
     createdAt: Date
     updatedAt: Date
-    normalizedAt: Date | null
     normalizationVersion: string | null
+    normalizedAt: Date | null
   }, ExtArgs["result"]["extractionBatch"]>
   composites: {}
 }
@@ -1554,8 +1554,8 @@ readonly fields: ExtractionBatchFieldRefs;
  */
 export interface Prisma__ExtractionBatchClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   pages<T extends Prisma.ExtractionBatch$pagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExtractionBatch$pagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sourceUnits<T extends Prisma.ExtractionBatch$sourceUnitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ExtractionBatch$sourceUnitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SourceUnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1598,8 +1598,8 @@ export interface ExtractionBatchFieldRefs {
   readonly error: Prisma.FieldRef<"ExtractionBatch", 'String'>
   readonly createdAt: Prisma.FieldRef<"ExtractionBatch", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ExtractionBatch", 'DateTime'>
-  readonly normalizedAt: Prisma.FieldRef<"ExtractionBatch", 'DateTime'>
   readonly normalizationVersion: Prisma.FieldRef<"ExtractionBatch", 'String'>
+  readonly normalizedAt: Prisma.FieldRef<"ExtractionBatch", 'DateTime'>
 }
     
 

@@ -1,155 +1,51 @@
-import { createHash } from "node:crypto";
-
 import { prisma } from "../config/database";
-
 import { chunkingConfig } from "../config/chunking";
+import type { ChunkInput } from "../types/chunking.types";
+import { validateChunkIdentity } from "../utils/chunk-integrity";
+import { canonical } from "../utils/financial-v6-evidence";
 
-import type {
-  ChunkInput,
-} from "../types/chunking.types";
+function payload({ id: _id, createdAt: _time, ...chunk }: ChunkInput & { id: string; createdAt: Date }): ChunkInput {
+  return chunk;
+}
+
+export function verifyChunkPayloads(expected: ChunkInput[], actual: ChunkInput[]) {
+  const stored = [...actual].sort((a, b) => a.ordinal - b.ordinal);
+  if (canonical(expected) !== canonical(stored)) throw new Error("Stored Ollama chunks differ from the expected revision");
+}
 
 export class ChunkRepository {
-
-  async saveChunks(
-    documentId: string,
-    chunks: ChunkInput[]
-  ) {
-
-    if (chunks.length === 0) {
-      throw new Error("No chunks available");
-    }
-
-    const keys = new Set(
-      chunks.map((chunk) => chunk.chunkKey)
-    );
-
-    if (keys.size !== chunks.length) {
-      throw new Error("Duplicate chunk identities");
-    }
-
-    for (const chunk of chunks) {
-
-      const contentHash = createHash("sha256")
-        .update(chunk.content, "utf8")
-        .digest("hex");
-
-      if (
-        chunk.documentId !== documentId ||
-
-        chunk.revision !== chunkingConfig.revision ||
-
-        chunk.contentSha256 !== contentHash ||
-
-        chunk.tokenCount >
-          chunkingConfig.maxTokens
-      ) {
-        throw new Error("Invalid chunk");
-      }
-    }
-
-    await prisma.$transaction(async (tx) => {
-
-      for (let i = 0; i < chunks.length; i += 100) {
-
-        await tx.chunk.createMany({
-          data: chunks.slice(i, i + 100),
-
-          skipDuplicates: true,
-        });
-      }
-
-      const stored = await tx.chunk.findMany({
-        where: {
-          documentId,
-          revision: chunkingConfig.revision,
-        },
-      });
-
-      this.verify(chunks, stored);
-
-    }, { timeout: 120000 });
-
-    // Verify committed database records.
-
-    const committed = await prisma.chunk.findMany({
-      where: {
-        documentId,
-        revision: chunkingConfig.revision,
-      },
+  async readCommitted(documentId: string) {
+    const rows = await prisma.chunk.findMany({
+      where: { documentId, revision: chunkingConfig.revision }, orderBy: { ordinal: "asc" },
     });
-
-    this.verify(chunks, committed);
-
-    return {
-      totalChunks: committed.length,
-
-      narrativeChunks: committed.filter(
-        (chunk) => chunk.type === "NARRATIVE"
-      ).length,
-
-      tableChunks: committed.filter(
-        (chunk) => chunk.type === "TABLE"
-      ).length,
-
-      chartChunks: committed.filter(
-        (chunk) => chunk.type === "CHART"
-      ).length,
-
-      pictureChunks: committed.filter(
-        (chunk) => chunk.type === "PICTURE"
-      ).length,
-
-      emailChunks: committed.filter(
-        (chunk) => chunk.type === "EMAIL"
-      ).length,
-
-      reviewChunks: committed.filter(
-        (chunk) => chunk.needsReview
-      ).length,
-    };
+    return rows.map(payload);
   }
 
-  private verify(
-    expected: ChunkInput[],
-    actual: ChunkInput[]
-  ) {
-
-    if (expected.length !== actual.length) {
-      throw new Error(
-        "Stored chunk count differs from expected count"
-      );
+  async saveChunks(documentId: string, chunks: ChunkInput[]) {
+    if (!chunks.length || new Set(chunks.map(chunk => chunk.chunkKey)).size !== chunks.length) {
+      throw new Error("Expected a nonempty chunk set with unique keys");
     }
-
-    const storedByKey = new Map(
-      actual.map(
-        (chunk) => [chunk.chunkKey, chunk]
-      )
-    );
-
-    for (const chunk of expected) {
-
-      const stored = storedByKey.get(
-        chunk.chunkKey
-      );
-
-      if (!stored) {
-        throw new Error("Persisted chunk missing");
+    chunks.forEach((chunk, index) => {
+      validateChunkIdentity(chunk, documentId);
+      if (chunk.ordinal !== index + 1) throw new Error("Chunk ordinal coverage is incomplete");
+    });
+    const inserted = await prisma.$transaction(async tx => {
+      const where = { documentId, revision: chunkingConfig.revision };
+      const existing = await tx.chunk.findMany({ where });
+      if (existing.length) {
+        verifyChunkPayloads(chunks, existing.map(payload));
+        return 0;
       }
-
-      const keys = Object.keys(chunk) as
-        (keyof ChunkInput)[];
-
-      for (const key of keys) {
-
-        if (
-          JSON.stringify(chunk[key]) !==
-          JSON.stringify(stored[key])
-        ) {
-          throw new Error(
-            `Chunk readback mismatch: ${key}`
-          );
-        }
+      let count = 0;
+      for (let offset = 0; offset < chunks.length; offset += 100) {
+        const result = await tx.chunk.createMany({ data: chunks.slice(offset, offset + 100), skipDuplicates: true });
+        count += result.count;
       }
-    }
+      verifyChunkPayloads(chunks, (await tx.chunk.findMany({ where })).map(payload));
+      return count;
+    }, { timeout: 120_000 });
+    const committed = await this.readCommitted(documentId);
+    verifyChunkPayloads(chunks, committed);
+    return { inserted, totalChunks: committed.length };
   }
 }

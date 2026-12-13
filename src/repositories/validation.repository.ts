@@ -52,13 +52,17 @@ export class ValidationRepository {
     if (
       storedHash !== reportSha256 ||
       stored.reportSha256 !== reportSha256 ||
+      stored.documentId !== report.documentId ||
+      stored.revision !== report.revision ||
       stored.status !== report.status ||
+      stored.totalPages !== report.totalPages ||
+      stored.checkedPages !== report.checkedPages ||
       stored.blockingCount !== report.blockingCount ||
       stored.reviewCount !== report.reviewCount
     ) {
       throw new Error("Validation report integrity failed");
     }
 
-    return stored.id;
+    return { id: stored.id, sha256: storedHash };
   }
 }

@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
+import { open } from "node:fs/promises";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 
 import { prisma } from "../config/database";
 import { s3, S3_BUCKET } from "../config/s3";
 
 export class PdfSourceService {
-  async getPdf(emailId: string) {
+  async getPdf(emailId: string, localSource?: string) {
     // 1. Retrieve email and attachments
     const email = await prisma.email.findUniqueOrThrow({
       where: { id: emailId },
@@ -79,6 +80,29 @@ export class PdfSourceService {
       file.byteLength > 100 * 1024 * 1024
     ) {
       throw new Error("Invalid PDF size");
+    }
+
+    if (localSource) {
+      const handle = await open(localSource, "r");
+      try {
+        const stat = await handle.stat();
+        if (!stat.isFile() || stat.size !== file.byteLength) throw new Error("Local PDF size mismatch");
+        const bytes = new Uint8Array(file.byteLength);
+        let offset = 0;
+        while (offset < bytes.length) {
+          const { bytesRead } = await handle.read(bytes, offset, bytes.length - offset, offset);
+          if (!bytesRead) throw new Error("Local PDF ended early");
+          offset += bytesRead;
+        }
+        if ((await handle.stat()).size !== file.byteLength ||
+            createHash("sha256").update(bytes).digest("hex") !== file.sha256 ||
+            Buffer.from(bytes.subarray(0, 5)).toString("ascii") !== "%PDF-") {
+          throw new Error("Local PDF integrity verification failed");
+        }
+        return { attachmentId: attachment.id, filename: attachment.filename, sha256: file.sha256, bytes };
+      } finally {
+        await handle.close();
+      }
     }
 
     // 6. Download exact S3 version

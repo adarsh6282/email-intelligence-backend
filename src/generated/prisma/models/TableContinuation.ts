@@ -285,8 +285,8 @@ export type TableContinuationWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"TableContinuation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TableContinuation"> | Date | string
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
-  previousTable?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
   nextTable?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
+  previousTable?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
 }
 
 export type TableContinuationOrderByWithRelationInput = {
@@ -304,8 +304,8 @@ export type TableContinuationOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   document?: Prisma.DocumentOrderByWithRelationInput
-  previousTable?: Prisma.SourceUnitOrderByWithRelationInput
   nextTable?: Prisma.SourceUnitOrderByWithRelationInput
+  previousTable?: Prisma.SourceUnitOrderByWithRelationInput
 }
 
 export type TableContinuationWhereUniqueInput = Prisma.AtLeast<{
@@ -327,8 +327,8 @@ export type TableContinuationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"TableContinuation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TableContinuation"> | Date | string
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
-  previousTable?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
   nextTable?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
+  previousTable?: Prisma.XOR<Prisma.SourceUnitScalarRelationFilter, Prisma.SourceUnitWhereInput>
 }, "id" | "previousTableId_nextTableId_revision">
 
 export type TableContinuationOrderByWithAggregationInput = {
@@ -383,8 +383,8 @@ export type TableContinuationCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   document: Prisma.DocumentCreateNestedOneWithoutTableContinuationsInput
-  previousTable: Prisma.SourceUnitCreateNestedOneWithoutOutgoingContinuationsInput
   nextTable: Prisma.SourceUnitCreateNestedOneWithoutIncomingContinuationsInput
+  previousTable: Prisma.SourceUnitCreateNestedOneWithoutOutgoingContinuationsInput
 }
 
 export type TableContinuationUncheckedCreateInput = {
@@ -415,8 +415,8 @@ export type TableContinuationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.DocumentUpdateOneRequiredWithoutTableContinuationsNestedInput
-  previousTable?: Prisma.SourceUnitUpdateOneRequiredWithoutOutgoingContinuationsNestedInput
   nextTable?: Prisma.SourceUnitUpdateOneRequiredWithoutIncomingContinuationsNestedInput
+  previousTable?: Prisma.SourceUnitUpdateOneRequiredWithoutOutgoingContinuationsNestedInput
 }
 
 export type TableContinuationUncheckedUpdateInput = {
@@ -596,13 +596,6 @@ export type TableContinuationUncheckedUpdateManyWithoutDocumentNestedInput = {
   deleteMany?: Prisma.TableContinuationScalarWhereInput | Prisma.TableContinuationScalarWhereInput[]
 }
 
-export type TableContinuationCreateNestedManyWithoutPreviousTableInput = {
-  create?: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput> | Prisma.TableContinuationCreateWithoutPreviousTableInput[] | Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput[]
-  connectOrCreate?: Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput | Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput[]
-  createMany?: Prisma.TableContinuationCreateManyPreviousTableInputEnvelope
-  connect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
-}
-
 export type TableContinuationCreateNestedManyWithoutNextTableInput = {
   create?: Prisma.XOR<Prisma.TableContinuationCreateWithoutNextTableInput, Prisma.TableContinuationUncheckedCreateWithoutNextTableInput> | Prisma.TableContinuationCreateWithoutNextTableInput[] | Prisma.TableContinuationUncheckedCreateWithoutNextTableInput[]
   connectOrCreate?: Prisma.TableContinuationCreateOrConnectWithoutNextTableInput | Prisma.TableContinuationCreateOrConnectWithoutNextTableInput[]
@@ -610,7 +603,7 @@ export type TableContinuationCreateNestedManyWithoutNextTableInput = {
   connect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
 }
 
-export type TableContinuationUncheckedCreateNestedManyWithoutPreviousTableInput = {
+export type TableContinuationCreateNestedManyWithoutPreviousTableInput = {
   create?: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput> | Prisma.TableContinuationCreateWithoutPreviousTableInput[] | Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput[]
   connectOrCreate?: Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput | Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput[]
   createMany?: Prisma.TableContinuationCreateManyPreviousTableInputEnvelope
@@ -624,18 +617,11 @@ export type TableContinuationUncheckedCreateNestedManyWithoutNextTableInput = {
   connect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
 }
 
-export type TableContinuationUpdateManyWithoutPreviousTableNestedInput = {
+export type TableContinuationUncheckedCreateNestedManyWithoutPreviousTableInput = {
   create?: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput> | Prisma.TableContinuationCreateWithoutPreviousTableInput[] | Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput[]
   connectOrCreate?: Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput | Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput[]
-  upsert?: Prisma.TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput | Prisma.TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput[]
   createMany?: Prisma.TableContinuationCreateManyPreviousTableInputEnvelope
-  set?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
-  disconnect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
-  delete?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
   connect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
-  update?: Prisma.TableContinuationUpdateWithWhereUniqueWithoutPreviousTableInput | Prisma.TableContinuationUpdateWithWhereUniqueWithoutPreviousTableInput[]
-  updateMany?: Prisma.TableContinuationUpdateManyWithWhereWithoutPreviousTableInput | Prisma.TableContinuationUpdateManyWithWhereWithoutPreviousTableInput[]
-  deleteMany?: Prisma.TableContinuationScalarWhereInput | Prisma.TableContinuationScalarWhereInput[]
 }
 
 export type TableContinuationUpdateManyWithoutNextTableNestedInput = {
@@ -652,7 +638,7 @@ export type TableContinuationUpdateManyWithoutNextTableNestedInput = {
   deleteMany?: Prisma.TableContinuationScalarWhereInput | Prisma.TableContinuationScalarWhereInput[]
 }
 
-export type TableContinuationUncheckedUpdateManyWithoutPreviousTableNestedInput = {
+export type TableContinuationUpdateManyWithoutPreviousTableNestedInput = {
   create?: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput> | Prisma.TableContinuationCreateWithoutPreviousTableInput[] | Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput[]
   connectOrCreate?: Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput | Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput[]
   upsert?: Prisma.TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput | Prisma.TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput[]
@@ -680,6 +666,20 @@ export type TableContinuationUncheckedUpdateManyWithoutNextTableNestedInput = {
   deleteMany?: Prisma.TableContinuationScalarWhereInput | Prisma.TableContinuationScalarWhereInput[]
 }
 
+export type TableContinuationUncheckedUpdateManyWithoutPreviousTableNestedInput = {
+  create?: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput> | Prisma.TableContinuationCreateWithoutPreviousTableInput[] | Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput[]
+  connectOrCreate?: Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput | Prisma.TableContinuationCreateOrConnectWithoutPreviousTableInput[]
+  upsert?: Prisma.TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput | Prisma.TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput[]
+  createMany?: Prisma.TableContinuationCreateManyPreviousTableInputEnvelope
+  set?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
+  disconnect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
+  delete?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
+  connect?: Prisma.TableContinuationWhereUniqueInput | Prisma.TableContinuationWhereUniqueInput[]
+  update?: Prisma.TableContinuationUpdateWithWhereUniqueWithoutPreviousTableInput | Prisma.TableContinuationUpdateWithWhereUniqueWithoutPreviousTableInput[]
+  updateMany?: Prisma.TableContinuationUpdateManyWithWhereWithoutPreviousTableInput | Prisma.TableContinuationUpdateManyWithWhereWithoutPreviousTableInput[]
+  deleteMany?: Prisma.TableContinuationScalarWhereInput | Prisma.TableContinuationScalarWhereInput[]
+}
+
 export type EnumTableContinuationStatusFieldUpdateOperationsInput = {
   set?: $Enums.TableContinuationStatus
 }
@@ -695,8 +695,8 @@ export type TableContinuationCreateWithoutDocumentInput = {
   evidenceJson: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  previousTable: Prisma.SourceUnitCreateNestedOneWithoutOutgoingContinuationsInput
   nextTable: Prisma.SourceUnitCreateNestedOneWithoutIncomingContinuationsInput
+  previousTable: Prisma.SourceUnitCreateNestedOneWithoutOutgoingContinuationsInput
 }
 
 export type TableContinuationUncheckedCreateWithoutDocumentInput = {
@@ -759,46 +759,6 @@ export type TableContinuationScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"TableContinuation"> | Date | string
 }
 
-export type TableContinuationCreateWithoutPreviousTableInput = {
-  id?: string
-  previousPage: number
-  nextPage: number
-  previousBatchHash: string
-  nextBatchHash: string
-  revision: string
-  status?: $Enums.TableContinuationStatus
-  evidenceJson: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  document: Prisma.DocumentCreateNestedOneWithoutTableContinuationsInput
-  nextTable: Prisma.SourceUnitCreateNestedOneWithoutIncomingContinuationsInput
-}
-
-export type TableContinuationUncheckedCreateWithoutPreviousTableInput = {
-  id?: string
-  documentId: string
-  nextTableId: string
-  previousPage: number
-  nextPage: number
-  previousBatchHash: string
-  nextBatchHash: string
-  revision: string
-  status?: $Enums.TableContinuationStatus
-  evidenceJson: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type TableContinuationCreateOrConnectWithoutPreviousTableInput = {
-  where: Prisma.TableContinuationWhereUniqueInput
-  create: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput>
-}
-
-export type TableContinuationCreateManyPreviousTableInputEnvelope = {
-  data: Prisma.TableContinuationCreateManyPreviousTableInput | Prisma.TableContinuationCreateManyPreviousTableInput[]
-  skipDuplicates?: boolean
-}
-
 export type TableContinuationCreateWithoutNextTableInput = {
   id?: string
   previousPage: number
@@ -839,20 +799,44 @@ export type TableContinuationCreateManyNextTableInputEnvelope = {
   skipDuplicates?: boolean
 }
 
-export type TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput = {
+export type TableContinuationCreateWithoutPreviousTableInput = {
+  id?: string
+  previousPage: number
+  nextPage: number
+  previousBatchHash: string
+  nextBatchHash: string
+  revision: string
+  status?: $Enums.TableContinuationStatus
+  evidenceJson: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutTableContinuationsInput
+  nextTable: Prisma.SourceUnitCreateNestedOneWithoutIncomingContinuationsInput
+}
+
+export type TableContinuationUncheckedCreateWithoutPreviousTableInput = {
+  id?: string
+  documentId: string
+  nextTableId: string
+  previousPage: number
+  nextPage: number
+  previousBatchHash: string
+  nextBatchHash: string
+  revision: string
+  status?: $Enums.TableContinuationStatus
+  evidenceJson: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TableContinuationCreateOrConnectWithoutPreviousTableInput = {
   where: Prisma.TableContinuationWhereUniqueInput
-  update: Prisma.XOR<Prisma.TableContinuationUpdateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedUpdateWithoutPreviousTableInput>
   create: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput>
 }
 
-export type TableContinuationUpdateWithWhereUniqueWithoutPreviousTableInput = {
-  where: Prisma.TableContinuationWhereUniqueInput
-  data: Prisma.XOR<Prisma.TableContinuationUpdateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedUpdateWithoutPreviousTableInput>
-}
-
-export type TableContinuationUpdateManyWithWhereWithoutPreviousTableInput = {
-  where: Prisma.TableContinuationScalarWhereInput
-  data: Prisma.XOR<Prisma.TableContinuationUpdateManyMutationInput, Prisma.TableContinuationUncheckedUpdateManyWithoutPreviousTableInput>
+export type TableContinuationCreateManyPreviousTableInputEnvelope = {
+  data: Prisma.TableContinuationCreateManyPreviousTableInput | Prisma.TableContinuationCreateManyPreviousTableInput[]
+  skipDuplicates?: boolean
 }
 
 export type TableContinuationUpsertWithWhereUniqueWithoutNextTableInput = {
@@ -869,6 +853,22 @@ export type TableContinuationUpdateWithWhereUniqueWithoutNextTableInput = {
 export type TableContinuationUpdateManyWithWhereWithoutNextTableInput = {
   where: Prisma.TableContinuationScalarWhereInput
   data: Prisma.XOR<Prisma.TableContinuationUpdateManyMutationInput, Prisma.TableContinuationUncheckedUpdateManyWithoutNextTableInput>
+}
+
+export type TableContinuationUpsertWithWhereUniqueWithoutPreviousTableInput = {
+  where: Prisma.TableContinuationWhereUniqueInput
+  update: Prisma.XOR<Prisma.TableContinuationUpdateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedUpdateWithoutPreviousTableInput>
+  create: Prisma.XOR<Prisma.TableContinuationCreateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedCreateWithoutPreviousTableInput>
+}
+
+export type TableContinuationUpdateWithWhereUniqueWithoutPreviousTableInput = {
+  where: Prisma.TableContinuationWhereUniqueInput
+  data: Prisma.XOR<Prisma.TableContinuationUpdateWithoutPreviousTableInput, Prisma.TableContinuationUncheckedUpdateWithoutPreviousTableInput>
+}
+
+export type TableContinuationUpdateManyWithWhereWithoutPreviousTableInput = {
+  where: Prisma.TableContinuationScalarWhereInput
+  data: Prisma.XOR<Prisma.TableContinuationUpdateManyMutationInput, Prisma.TableContinuationUncheckedUpdateManyWithoutPreviousTableInput>
 }
 
 export type TableContinuationCreateManyDocumentInput = {
@@ -897,8 +897,8 @@ export type TableContinuationUpdateWithoutDocumentInput = {
   evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  previousTable?: Prisma.SourceUnitUpdateOneRequiredWithoutOutgoingContinuationsNestedInput
   nextTable?: Prisma.SourceUnitUpdateOneRequiredWithoutIncomingContinuationsNestedInput
+  previousTable?: Prisma.SourceUnitUpdateOneRequiredWithoutOutgoingContinuationsNestedInput
 }
 
 export type TableContinuationUncheckedUpdateWithoutDocumentInput = {
@@ -931,21 +931,6 @@ export type TableContinuationUncheckedUpdateManyWithoutDocumentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type TableContinuationCreateManyPreviousTableInput = {
-  id?: string
-  documentId: string
-  nextTableId: string
-  previousPage: number
-  nextPage: number
-  previousBatchHash: string
-  nextBatchHash: string
-  revision: string
-  status?: $Enums.TableContinuationStatus
-  evidenceJson: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
 export type TableContinuationCreateManyNextTableInput = {
   id?: string
   documentId: string
@@ -961,49 +946,19 @@ export type TableContinuationCreateManyNextTableInput = {
   updatedAt?: Date | string
 }
 
-export type TableContinuationUpdateWithoutPreviousTableInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  previousPage?: Prisma.IntFieldUpdateOperationsInput | number
-  nextPage?: Prisma.IntFieldUpdateOperationsInput | number
-  previousBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
-  nextBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
-  revision?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTableContinuationStatusFieldUpdateOperationsInput | $Enums.TableContinuationStatus
-  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  document?: Prisma.DocumentUpdateOneRequiredWithoutTableContinuationsNestedInput
-  nextTable?: Prisma.SourceUnitUpdateOneRequiredWithoutIncomingContinuationsNestedInput
-}
-
-export type TableContinuationUncheckedUpdateWithoutPreviousTableInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  documentId?: Prisma.StringFieldUpdateOperationsInput | string
-  nextTableId?: Prisma.StringFieldUpdateOperationsInput | string
-  previousPage?: Prisma.IntFieldUpdateOperationsInput | number
-  nextPage?: Prisma.IntFieldUpdateOperationsInput | number
-  previousBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
-  nextBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
-  revision?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTableContinuationStatusFieldUpdateOperationsInput | $Enums.TableContinuationStatus
-  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type TableContinuationUncheckedUpdateManyWithoutPreviousTableInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  documentId?: Prisma.StringFieldUpdateOperationsInput | string
-  nextTableId?: Prisma.StringFieldUpdateOperationsInput | string
-  previousPage?: Prisma.IntFieldUpdateOperationsInput | number
-  nextPage?: Prisma.IntFieldUpdateOperationsInput | number
-  previousBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
-  nextBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
-  revision?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.EnumTableContinuationStatusFieldUpdateOperationsInput | $Enums.TableContinuationStatus
-  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type TableContinuationCreateManyPreviousTableInput = {
+  id?: string
+  documentId: string
+  nextTableId: string
+  previousPage: number
+  nextPage: number
+  previousBatchHash: string
+  nextBatchHash: string
+  revision: string
+  status?: $Enums.TableContinuationStatus
+  evidenceJson: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type TableContinuationUpdateWithoutNextTableInput = {
@@ -1051,6 +1006,51 @@ export type TableContinuationUncheckedUpdateManyWithoutNextTableInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type TableContinuationUpdateWithoutPreviousTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  previousPage?: Prisma.IntFieldUpdateOperationsInput | number
+  nextPage?: Prisma.IntFieldUpdateOperationsInput | number
+  previousBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
+  nextBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTableContinuationStatusFieldUpdateOperationsInput | $Enums.TableContinuationStatus
+  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutTableContinuationsNestedInput
+  nextTable?: Prisma.SourceUnitUpdateOneRequiredWithoutIncomingContinuationsNestedInput
+}
+
+export type TableContinuationUncheckedUpdateWithoutPreviousTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTableId?: Prisma.StringFieldUpdateOperationsInput | string
+  previousPage?: Prisma.IntFieldUpdateOperationsInput | number
+  nextPage?: Prisma.IntFieldUpdateOperationsInput | number
+  previousBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
+  nextBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTableContinuationStatusFieldUpdateOperationsInput | $Enums.TableContinuationStatus
+  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TableContinuationUncheckedUpdateManyWithoutPreviousTableInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  nextTableId?: Prisma.StringFieldUpdateOperationsInput | string
+  previousPage?: Prisma.IntFieldUpdateOperationsInput | number
+  nextPage?: Prisma.IntFieldUpdateOperationsInput | number
+  previousBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
+  nextBatchHash?: Prisma.StringFieldUpdateOperationsInput | string
+  revision?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumTableContinuationStatusFieldUpdateOperationsInput | $Enums.TableContinuationStatus
+  evidenceJson?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type TableContinuationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1068,8 +1068,8 @@ export type TableContinuationSelect<ExtArgs extends runtime.Types.Extensions.Int
   createdAt?: boolean
   updatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
   nextTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
+  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tableContinuation"]>
 
 export type TableContinuationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1087,8 +1087,8 @@ export type TableContinuationSelectCreateManyAndReturn<ExtArgs extends runtime.T
   createdAt?: boolean
   updatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
   nextTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
+  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tableContinuation"]>
 
 export type TableContinuationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1106,8 +1106,8 @@ export type TableContinuationSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   createdAt?: boolean
   updatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
   nextTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
+  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tableContinuation"]>
 
 export type TableContinuationSelectScalar = {
@@ -1129,26 +1129,26 @@ export type TableContinuationSelectScalar = {
 export type TableContinuationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "previousTableId" | "nextTableId" | "previousPage" | "nextPage" | "previousBatchHash" | "nextBatchHash" | "revision" | "status" | "evidenceJson" | "createdAt" | "updatedAt", ExtArgs["result"]["tableContinuation"]>
 export type TableContinuationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
   nextTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
+  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }
 export type TableContinuationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
   nextTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
+  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }
 export type TableContinuationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
-  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
   nextTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
+  previousTable?: boolean | Prisma.SourceUnitDefaultArgs<ExtArgs>
 }
 
 export type $TableContinuationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TableContinuation"
   objects: {
     document: Prisma.$DocumentPayload<ExtArgs>
-    previousTable: Prisma.$SourceUnitPayload<ExtArgs>
     nextTable: Prisma.$SourceUnitPayload<ExtArgs>
+    previousTable: Prisma.$SourceUnitPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1559,8 +1559,8 @@ readonly fields: TableContinuationFieldRefs;
 export interface Prisma__TableContinuationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  previousTable<T extends Prisma.SourceUnitDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SourceUnitDefaultArgs<ExtArgs>>): Prisma.Prisma__SourceUnitClient<runtime.Types.Result.GetResult<Prisma.$SourceUnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   nextTable<T extends Prisma.SourceUnitDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SourceUnitDefaultArgs<ExtArgs>>): Prisma.Prisma__SourceUnitClient<runtime.Types.Result.GetResult<Prisma.$SourceUnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  previousTable<T extends Prisma.SourceUnitDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SourceUnitDefaultArgs<ExtArgs>>): Prisma.Prisma__SourceUnitClient<runtime.Types.Result.GetResult<Prisma.$SourceUnitPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

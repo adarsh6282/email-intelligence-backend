@@ -34,12 +34,12 @@ export type EmailMinAggregateOutputType = {
   bodyText: string | null
   sentAt: Date | null
   createdAt: Date | null
-  recipients: string | null
-  cc: string | null
   bcc: string | null
-  inReplyTo: string | null
-  references: string | null
   bodyHtml: string | null
+  cc: string | null
+  inReplyTo: string | null
+  recipients: string | null
+  references: string | null
 }
 
 export type EmailMaxAggregateOutputType = {
@@ -52,12 +52,12 @@ export type EmailMaxAggregateOutputType = {
   bodyText: string | null
   sentAt: Date | null
   createdAt: Date | null
-  recipients: string | null
-  cc: string | null
   bcc: string | null
-  inReplyTo: string | null
-  references: string | null
   bodyHtml: string | null
+  cc: string | null
+  inReplyTo: string | null
+  recipients: string | null
+  references: string | null
 }
 
 export type EmailCountAggregateOutputType = {
@@ -70,13 +70,13 @@ export type EmailCountAggregateOutputType = {
   bodyText: number
   sentAt: number
   createdAt: number
-  recipients: number
-  cc: number
   bcc: number
-  inReplyTo: number
-  references: number
   bodyHtml: number
+  cc: number
+  inReplyTo: number
   rawHeaders: number
+  recipients: number
+  references: number
   _all: number
 }
 
@@ -91,12 +91,12 @@ export type EmailMinAggregateInputType = {
   bodyText?: true
   sentAt?: true
   createdAt?: true
-  recipients?: true
-  cc?: true
   bcc?: true
-  inReplyTo?: true
-  references?: true
   bodyHtml?: true
+  cc?: true
+  inReplyTo?: true
+  recipients?: true
+  references?: true
 }
 
 export type EmailMaxAggregateInputType = {
@@ -109,12 +109,12 @@ export type EmailMaxAggregateInputType = {
   bodyText?: true
   sentAt?: true
   createdAt?: true
-  recipients?: true
-  cc?: true
   bcc?: true
-  inReplyTo?: true
-  references?: true
   bodyHtml?: true
+  cc?: true
+  inReplyTo?: true
+  recipients?: true
+  references?: true
 }
 
 export type EmailCountAggregateInputType = {
@@ -127,13 +127,13 @@ export type EmailCountAggregateInputType = {
   bodyText?: true
   sentAt?: true
   createdAt?: true
-  recipients?: true
-  cc?: true
   bcc?: true
-  inReplyTo?: true
-  references?: true
   bodyHtml?: true
+  cc?: true
+  inReplyTo?: true
   rawHeaders?: true
+  recipients?: true
+  references?: true
   _all?: true
 }
 
@@ -219,13 +219,13 @@ export type EmailGroupByOutputType = {
   bodyText: string | null
   sentAt: Date | null
   createdAt: Date
-  recipients: string | null
-  cc: string | null
   bcc: string | null
-  inReplyTo: string | null
-  references: string | null
   bodyHtml: string | null
+  cc: string | null
+  inReplyTo: string | null
   rawHeaders: runtime.JsonValue | null
+  recipients: string | null
+  references: string | null
   _count: EmailCountAggregateOutputType | null
   _min: EmailMinAggregateOutputType | null
   _max: EmailMaxAggregateOutputType | null
@@ -259,16 +259,17 @@ export type EmailWhereInput = {
   bodyText?: Prisma.StringNullableFilter<"Email"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Email"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Email"> | Date | string
-  recipients?: Prisma.StringNullableFilter<"Email"> | string | null
-  cc?: Prisma.StringNullableFilter<"Email"> | string | null
   bcc?: Prisma.StringNullableFilter<"Email"> | string | null
-  inReplyTo?: Prisma.StringNullableFilter<"Email"> | string | null
-  references?: Prisma.StringNullableFilter<"Email"> | string | null
   bodyHtml?: Prisma.StringNullableFilter<"Email"> | string | null
+  cc?: Prisma.StringNullableFilter<"Email"> | string | null
+  inReplyTo?: Prisma.StringNullableFilter<"Email"> | string | null
   rawHeaders?: Prisma.JsonNullableFilter<"Email">
-  threadSegments?: Prisma.EmailThreadSegmentListRelationFilter
-  file?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  recipients?: Prisma.StringNullableFilter<"Email"> | string | null
+  references?: Prisma.StringNullableFilter<"Email"> | string | null
+  AnswerRun?: Prisma.AnswerRunListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  file?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  threadSegments?: Prisma.EmailThreadSegmentListRelationFilter
   job?: Prisma.XOR<Prisma.ProcessingJobNullableScalarRelationFilter, Prisma.ProcessingJobWhereInput> | null
 }
 
@@ -282,16 +283,17 @@ export type EmailOrderByWithRelationInput = {
   bodyText?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  recipients?: Prisma.SortOrderInput | Prisma.SortOrder
-  cc?: Prisma.SortOrderInput | Prisma.SortOrder
   bcc?: Prisma.SortOrderInput | Prisma.SortOrder
-  inReplyTo?: Prisma.SortOrderInput | Prisma.SortOrder
-  references?: Prisma.SortOrderInput | Prisma.SortOrder
   bodyHtml?: Prisma.SortOrderInput | Prisma.SortOrder
+  cc?: Prisma.SortOrderInput | Prisma.SortOrder
+  inReplyTo?: Prisma.SortOrderInput | Prisma.SortOrder
   rawHeaders?: Prisma.SortOrderInput | Prisma.SortOrder
-  threadSegments?: Prisma.EmailThreadSegmentOrderByRelationAggregateInput
-  file?: Prisma.StoredFileOrderByWithRelationInput
+  recipients?: Prisma.SortOrderInput | Prisma.SortOrder
+  references?: Prisma.SortOrderInput | Prisma.SortOrder
+  AnswerRun?: Prisma.AnswerRunOrderByRelationAggregateInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
+  file?: Prisma.StoredFileOrderByWithRelationInput
+  threadSegments?: Prisma.EmailThreadSegmentOrderByRelationAggregateInput
   job?: Prisma.ProcessingJobOrderByWithRelationInput
 }
 
@@ -308,16 +310,17 @@ export type EmailWhereUniqueInput = Prisma.AtLeast<{
   bodyText?: Prisma.StringNullableFilter<"Email"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Email"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Email"> | Date | string
-  recipients?: Prisma.StringNullableFilter<"Email"> | string | null
-  cc?: Prisma.StringNullableFilter<"Email"> | string | null
   bcc?: Prisma.StringNullableFilter<"Email"> | string | null
-  inReplyTo?: Prisma.StringNullableFilter<"Email"> | string | null
-  references?: Prisma.StringNullableFilter<"Email"> | string | null
   bodyHtml?: Prisma.StringNullableFilter<"Email"> | string | null
+  cc?: Prisma.StringNullableFilter<"Email"> | string | null
+  inReplyTo?: Prisma.StringNullableFilter<"Email"> | string | null
   rawHeaders?: Prisma.JsonNullableFilter<"Email">
-  threadSegments?: Prisma.EmailThreadSegmentListRelationFilter
-  file?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  recipients?: Prisma.StringNullableFilter<"Email"> | string | null
+  references?: Prisma.StringNullableFilter<"Email"> | string | null
+  AnswerRun?: Prisma.AnswerRunListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  file?: Prisma.XOR<Prisma.StoredFileScalarRelationFilter, Prisma.StoredFileWhereInput>
+  threadSegments?: Prisma.EmailThreadSegmentListRelationFilter
   job?: Prisma.XOR<Prisma.ProcessingJobNullableScalarRelationFilter, Prisma.ProcessingJobWhereInput> | null
 }, "id" | "fileId">
 
@@ -331,13 +334,13 @@ export type EmailOrderByWithAggregationInput = {
   bodyText?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  recipients?: Prisma.SortOrderInput | Prisma.SortOrder
-  cc?: Prisma.SortOrderInput | Prisma.SortOrder
   bcc?: Prisma.SortOrderInput | Prisma.SortOrder
-  inReplyTo?: Prisma.SortOrderInput | Prisma.SortOrder
-  references?: Prisma.SortOrderInput | Prisma.SortOrder
   bodyHtml?: Prisma.SortOrderInput | Prisma.SortOrder
+  cc?: Prisma.SortOrderInput | Prisma.SortOrder
+  inReplyTo?: Prisma.SortOrderInput | Prisma.SortOrder
   rawHeaders?: Prisma.SortOrderInput | Prisma.SortOrder
+  recipients?: Prisma.SortOrderInput | Prisma.SortOrder
+  references?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EmailCountOrderByAggregateInput
   _max?: Prisma.EmailMaxOrderByAggregateInput
   _min?: Prisma.EmailMinOrderByAggregateInput
@@ -356,13 +359,13 @@ export type EmailScalarWhereWithAggregatesInput = {
   bodyText?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Email"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Email"> | Date | string
-  recipients?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
-  cc?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
   bcc?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
-  inReplyTo?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
-  references?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
   bodyHtml?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
+  cc?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
+  inReplyTo?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
   rawHeaders?: Prisma.JsonNullableWithAggregatesFilter<"Email">
+  recipients?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
+  references?: Prisma.StringNullableWithAggregatesFilter<"Email"> | string | null
 }
 
 export type EmailCreateInput = {
@@ -374,16 +377,17 @@ export type EmailCreateInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
-  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutEmailInput
+  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobCreateNestedOneWithoutEmailInput
 }
 
@@ -397,15 +401,16 @@ export type EmailUncheckedCreateInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobUncheckedCreateNestedOneWithoutEmailInput
 }
 
@@ -418,16 +423,17 @@ export type EmailUpdateInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
-  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutEmailNestedInput
+  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUpdateOneWithoutEmailNestedInput
 }
 
@@ -441,15 +447,16 @@ export type EmailUncheckedUpdateInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUncheckedUpdateOneWithoutEmailNestedInput
 }
 
@@ -463,13 +470,13 @@ export type EmailCreateManyInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: string | null
+  references?: string | null
 }
 
 export type EmailUpdateManyMutationInput = {
@@ -481,13 +488,13 @@ export type EmailUpdateManyMutationInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmailUncheckedUpdateManyInput = {
@@ -500,13 +507,13 @@ export type EmailUncheckedUpdateManyInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EmailNullableScalarRelationFilter = {
@@ -524,13 +531,13 @@ export type EmailCountOrderByAggregateInput = {
   bodyText?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  recipients?: Prisma.SortOrder
-  cc?: Prisma.SortOrder
   bcc?: Prisma.SortOrder
-  inReplyTo?: Prisma.SortOrder
-  references?: Prisma.SortOrder
   bodyHtml?: Prisma.SortOrder
+  cc?: Prisma.SortOrder
+  inReplyTo?: Prisma.SortOrder
   rawHeaders?: Prisma.SortOrder
+  recipients?: Prisma.SortOrder
+  references?: Prisma.SortOrder
 }
 
 export type EmailMaxOrderByAggregateInput = {
@@ -543,12 +550,12 @@ export type EmailMaxOrderByAggregateInput = {
   bodyText?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  recipients?: Prisma.SortOrder
-  cc?: Prisma.SortOrder
   bcc?: Prisma.SortOrder
-  inReplyTo?: Prisma.SortOrder
-  references?: Prisma.SortOrder
   bodyHtml?: Prisma.SortOrder
+  cc?: Prisma.SortOrder
+  inReplyTo?: Prisma.SortOrder
+  recipients?: Prisma.SortOrder
+  references?: Prisma.SortOrder
 }
 
 export type EmailMinOrderByAggregateInput = {
@@ -561,12 +568,12 @@ export type EmailMinOrderByAggregateInput = {
   bodyText?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  recipients?: Prisma.SortOrder
-  cc?: Prisma.SortOrder
   bcc?: Prisma.SortOrder
-  inReplyTo?: Prisma.SortOrder
-  references?: Prisma.SortOrder
   bodyHtml?: Prisma.SortOrder
+  cc?: Prisma.SortOrder
+  inReplyTo?: Prisma.SortOrder
+  recipients?: Prisma.SortOrder
+  references?: Prisma.SortOrder
 }
 
 export type EmailScalarRelationFilter = {
@@ -652,6 +659,20 @@ export type EmailUpdateOneRequiredWithoutThreadSegmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EmailUpdateToOneWithWhereWithoutThreadSegmentsInput, Prisma.EmailUpdateWithoutThreadSegmentsInput>, Prisma.EmailUncheckedUpdateWithoutThreadSegmentsInput>
 }
 
+export type EmailCreateNestedOneWithoutAnswerRunInput = {
+  create?: Prisma.XOR<Prisma.EmailCreateWithoutAnswerRunInput, Prisma.EmailUncheckedCreateWithoutAnswerRunInput>
+  connectOrCreate?: Prisma.EmailCreateOrConnectWithoutAnswerRunInput
+  connect?: Prisma.EmailWhereUniqueInput
+}
+
+export type EmailUpdateOneRequiredWithoutAnswerRunNestedInput = {
+  create?: Prisma.XOR<Prisma.EmailCreateWithoutAnswerRunInput, Prisma.EmailUncheckedCreateWithoutAnswerRunInput>
+  connectOrCreate?: Prisma.EmailCreateOrConnectWithoutAnswerRunInput
+  upsert?: Prisma.EmailUpsertWithoutAnswerRunInput
+  connect?: Prisma.EmailWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmailUpdateToOneWithWhereWithoutAnswerRunInput, Prisma.EmailUpdateWithoutAnswerRunInput>, Prisma.EmailUncheckedUpdateWithoutAnswerRunInput>
+}
+
 export type EmailCreateWithoutFileInput = {
   id?: string
   originalFilename?: string | null
@@ -661,15 +682,16 @@ export type EmailCreateWithoutFileInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobCreateNestedOneWithoutEmailInput
 }
 
@@ -682,15 +704,16 @@ export type EmailUncheckedCreateWithoutFileInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobUncheckedCreateNestedOneWithoutEmailInput
 }
 
@@ -719,15 +742,16 @@ export type EmailUpdateWithoutFileInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUpdateOneWithoutEmailNestedInput
 }
 
@@ -740,15 +764,16 @@ export type EmailUncheckedUpdateWithoutFileInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUncheckedUpdateOneWithoutEmailNestedInput
 }
 
@@ -761,15 +786,16 @@ export type EmailCreateWithoutAttachmentsInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunCreateNestedManyWithoutEmailInput
   file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobCreateNestedOneWithoutEmailInput
 }
 
@@ -783,13 +809,14 @@ export type EmailUncheckedCreateWithoutAttachmentsInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedCreateNestedManyWithoutEmailInput
   threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobUncheckedCreateNestedOneWithoutEmailInput
 }
@@ -819,15 +846,16 @@ export type EmailUpdateWithoutAttachmentsInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUpdateManyWithoutEmailNestedInput
   file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUpdateOneWithoutEmailNestedInput
 }
 
@@ -841,13 +869,14 @@ export type EmailUncheckedUpdateWithoutAttachmentsInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedUpdateManyWithoutEmailNestedInput
   threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUncheckedUpdateOneWithoutEmailNestedInput
 }
@@ -861,16 +890,17 @@ export type EmailCreateWithoutJobInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
-  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutEmailInput
+  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
 }
 
 export type EmailUncheckedCreateWithoutJobInput = {
@@ -883,15 +913,16 @@ export type EmailUncheckedCreateWithoutJobInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
 }
 
 export type EmailCreateOrConnectWithoutJobInput = {
@@ -919,16 +950,17 @@ export type EmailUpdateWithoutJobInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
-  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutEmailNestedInput
+  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
 }
 
 export type EmailUncheckedUpdateWithoutJobInput = {
@@ -941,15 +973,16 @@ export type EmailUncheckedUpdateWithoutJobInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
 }
 
 export type EmailCreateWithoutThreadSegmentsInput = {
@@ -961,15 +994,16 @@ export type EmailCreateWithoutThreadSegmentsInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutEmailInput
+  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
   job?: Prisma.ProcessingJobCreateNestedOneWithoutEmailInput
 }
 
@@ -983,13 +1017,14 @@ export type EmailUncheckedCreateWithoutThreadSegmentsInput = {
   bodyText?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
-  recipients?: string | null
-  cc?: string | null
   bcc?: string | null
-  inReplyTo?: string | null
-  references?: string | null
   bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: string | null
+  references?: string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedCreateNestedManyWithoutEmailInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutEmailInput
   job?: Prisma.ProcessingJobUncheckedCreateNestedOneWithoutEmailInput
 }
@@ -1019,15 +1054,16 @@ export type EmailUpdateWithoutThreadSegmentsInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutEmailNestedInput
+  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUpdateOneWithoutEmailNestedInput
 }
 
@@ -1041,14 +1077,119 @@ export type EmailUncheckedUpdateWithoutThreadSegmentsInput = {
   bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  AnswerRun?: Prisma.AnswerRunUncheckedUpdateManyWithoutEmailNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutEmailNestedInput
+  job?: Prisma.ProcessingJobUncheckedUpdateOneWithoutEmailNestedInput
+}
+
+export type EmailCreateWithoutAnswerRunInput = {
+  id?: string
+  originalFilename?: string | null
+  messageId?: string | null
+  subject?: string | null
+  sender?: string | null
+  bodyText?: string | null
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+  bcc?: string | null
+  bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
+  rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: string | null
+  references?: string | null
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutEmailInput
+  file: Prisma.StoredFileCreateNestedOneWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentCreateNestedManyWithoutEmailInput
+  job?: Prisma.ProcessingJobCreateNestedOneWithoutEmailInput
+}
+
+export type EmailUncheckedCreateWithoutAnswerRunInput = {
+  id?: string
+  fileId: string
+  originalFilename?: string | null
+  messageId?: string | null
+  subject?: string | null
+  sender?: string | null
+  bodyText?: string | null
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+  bcc?: string | null
+  bodyHtml?: string | null
+  cc?: string | null
+  inReplyTo?: string | null
+  rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: string | null
+  references?: string | null
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutEmailInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedCreateNestedManyWithoutEmailInput
+  job?: Prisma.ProcessingJobUncheckedCreateNestedOneWithoutEmailInput
+}
+
+export type EmailCreateOrConnectWithoutAnswerRunInput = {
+  where: Prisma.EmailWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmailCreateWithoutAnswerRunInput, Prisma.EmailUncheckedCreateWithoutAnswerRunInput>
+}
+
+export type EmailUpsertWithoutAnswerRunInput = {
+  update: Prisma.XOR<Prisma.EmailUpdateWithoutAnswerRunInput, Prisma.EmailUncheckedUpdateWithoutAnswerRunInput>
+  create: Prisma.XOR<Prisma.EmailCreateWithoutAnswerRunInput, Prisma.EmailUncheckedCreateWithoutAnswerRunInput>
+  where?: Prisma.EmailWhereInput
+}
+
+export type EmailUpdateToOneWithWhereWithoutAnswerRunInput = {
+  where?: Prisma.EmailWhereInput
+  data: Prisma.XOR<Prisma.EmailUpdateWithoutAnswerRunInput, Prisma.EmailUncheckedUpdateWithoutAnswerRunInput>
+}
+
+export type EmailUpdateWithoutAnswerRunInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  originalFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachments?: Prisma.AttachmentUpdateManyWithoutEmailNestedInput
+  file?: Prisma.StoredFileUpdateOneRequiredWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUpdateManyWithoutEmailNestedInput
+  job?: Prisma.ProcessingJobUpdateOneWithoutEmailNestedInput
+}
+
+export type EmailUncheckedUpdateWithoutAnswerRunInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fileId?: Prisma.StringFieldUpdateOperationsInput | string
+  originalFilename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bcc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bodyHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inReplyTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rawHeaders?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  recipients?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  references?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutEmailNestedInput
+  threadSegments?: Prisma.EmailThreadSegmentUncheckedUpdateManyWithoutEmailNestedInput
   job?: Prisma.ProcessingJobUncheckedUpdateOneWithoutEmailNestedInput
 }
 
@@ -1058,13 +1199,15 @@ export type EmailUncheckedUpdateWithoutThreadSegmentsInput = {
  */
 
 export type EmailCountOutputType = {
-  threadSegments: number
+  AnswerRun: number
   attachments: number
+  threadSegments: number
 }
 
 export type EmailCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  threadSegments?: boolean | EmailCountOutputTypeCountThreadSegmentsArgs
+  AnswerRun?: boolean | EmailCountOutputTypeCountAnswerRunArgs
   attachments?: boolean | EmailCountOutputTypeCountAttachmentsArgs
+  threadSegments?: boolean | EmailCountOutputTypeCountThreadSegmentsArgs
 }
 
 /**
@@ -1080,8 +1223,8 @@ export type EmailCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
 /**
  * EmailCountOutputType without action
  */
-export type EmailCountOutputTypeCountThreadSegmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.EmailThreadSegmentWhereInput
+export type EmailCountOutputTypeCountAnswerRunArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnswerRunWhereInput
 }
 
 /**
@@ -1089,6 +1232,13 @@ export type EmailCountOutputTypeCountThreadSegmentsArgs<ExtArgs extends runtime.
  */
 export type EmailCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AttachmentWhereInput
+}
+
+/**
+ * EmailCountOutputType without action
+ */
+export type EmailCountOutputTypeCountThreadSegmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailThreadSegmentWhereInput
 }
 
 
@@ -1102,16 +1252,17 @@ export type EmailSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   bodyText?: boolean
   sentAt?: boolean
   createdAt?: boolean
-  recipients?: boolean
-  cc?: boolean
   bcc?: boolean
-  inReplyTo?: boolean
-  references?: boolean
   bodyHtml?: boolean
+  cc?: boolean
+  inReplyTo?: boolean
   rawHeaders?: boolean
-  threadSegments?: boolean | Prisma.Email$threadSegmentsArgs<ExtArgs>
-  file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  recipients?: boolean
+  references?: boolean
+  AnswerRun?: boolean | Prisma.Email$AnswerRunArgs<ExtArgs>
   attachments?: boolean | Prisma.Email$attachmentsArgs<ExtArgs>
+  file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  threadSegments?: boolean | Prisma.Email$threadSegmentsArgs<ExtArgs>
   job?: boolean | Prisma.Email$jobArgs<ExtArgs>
   _count?: boolean | Prisma.EmailCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["email"]>
@@ -1126,13 +1277,13 @@ export type EmailSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   bodyText?: boolean
   sentAt?: boolean
   createdAt?: boolean
-  recipients?: boolean
-  cc?: boolean
   bcc?: boolean
-  inReplyTo?: boolean
-  references?: boolean
   bodyHtml?: boolean
+  cc?: boolean
+  inReplyTo?: boolean
   rawHeaders?: boolean
+  recipients?: boolean
+  references?: boolean
   file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["email"]>
 
@@ -1146,13 +1297,13 @@ export type EmailSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   bodyText?: boolean
   sentAt?: boolean
   createdAt?: boolean
-  recipients?: boolean
-  cc?: boolean
   bcc?: boolean
-  inReplyTo?: boolean
-  references?: boolean
   bodyHtml?: boolean
+  cc?: boolean
+  inReplyTo?: boolean
   rawHeaders?: boolean
+  recipients?: boolean
+  references?: boolean
   file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["email"]>
 
@@ -1166,20 +1317,21 @@ export type EmailSelectScalar = {
   bodyText?: boolean
   sentAt?: boolean
   createdAt?: boolean
-  recipients?: boolean
-  cc?: boolean
   bcc?: boolean
-  inReplyTo?: boolean
-  references?: boolean
   bodyHtml?: boolean
+  cc?: boolean
+  inReplyTo?: boolean
   rawHeaders?: boolean
+  recipients?: boolean
+  references?: boolean
 }
 
-export type EmailOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileId" | "originalFilename" | "messageId" | "subject" | "sender" | "bodyText" | "sentAt" | "createdAt" | "recipients" | "cc" | "bcc" | "inReplyTo" | "references" | "bodyHtml" | "rawHeaders", ExtArgs["result"]["email"]>
+export type EmailOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fileId" | "originalFilename" | "messageId" | "subject" | "sender" | "bodyText" | "sentAt" | "createdAt" | "bcc" | "bodyHtml" | "cc" | "inReplyTo" | "rawHeaders" | "recipients" | "references", ExtArgs["result"]["email"]>
 export type EmailInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  threadSegments?: boolean | Prisma.Email$threadSegmentsArgs<ExtArgs>
-  file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  AnswerRun?: boolean | Prisma.Email$AnswerRunArgs<ExtArgs>
   attachments?: boolean | Prisma.Email$attachmentsArgs<ExtArgs>
+  file?: boolean | Prisma.StoredFileDefaultArgs<ExtArgs>
+  threadSegments?: boolean | Prisma.Email$threadSegmentsArgs<ExtArgs>
   job?: boolean | Prisma.Email$jobArgs<ExtArgs>
   _count?: boolean | Prisma.EmailCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1193,9 +1345,10 @@ export type EmailIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 export type $EmailPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Email"
   objects: {
-    threadSegments: Prisma.$EmailThreadSegmentPayload<ExtArgs>[]
-    file: Prisma.$StoredFilePayload<ExtArgs>
+    AnswerRun: Prisma.$AnswerRunPayload<ExtArgs>[]
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
+    file: Prisma.$StoredFilePayload<ExtArgs>
+    threadSegments: Prisma.$EmailThreadSegmentPayload<ExtArgs>[]
     job: Prisma.$ProcessingJobPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1208,13 +1361,13 @@ export type $EmailPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     bodyText: string | null
     sentAt: Date | null
     createdAt: Date
-    recipients: string | null
-    cc: string | null
     bcc: string | null
-    inReplyTo: string | null
-    references: string | null
     bodyHtml: string | null
+    cc: string | null
+    inReplyTo: string | null
     rawHeaders: runtime.JsonValue | null
+    recipients: string | null
+    references: string | null
   }, ExtArgs["result"]["email"]>
   composites: {}
 }
@@ -1609,9 +1762,10 @@ readonly fields: EmailFieldRefs;
  */
 export interface Prisma__EmailClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  threadSegments<T extends Prisma.Email$threadSegmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Email$threadSegmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailThreadSegmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  file<T extends Prisma.StoredFileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFileDefaultArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  AnswerRun<T extends Prisma.Email$AnswerRunArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Email$AnswerRunArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnswerRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.Email$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Email$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  file<T extends Prisma.StoredFileDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFileDefaultArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  threadSegments<T extends Prisma.Email$threadSegmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Email$threadSegmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailThreadSegmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   job<T extends Prisma.Email$jobArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Email$jobArgs<ExtArgs>>): Prisma.Prisma__ProcessingJobClient<runtime.Types.Result.GetResult<Prisma.$ProcessingJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1651,13 +1805,13 @@ export interface EmailFieldRefs {
   readonly bodyText: Prisma.FieldRef<"Email", 'String'>
   readonly sentAt: Prisma.FieldRef<"Email", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Email", 'DateTime'>
-  readonly recipients: Prisma.FieldRef<"Email", 'String'>
-  readonly cc: Prisma.FieldRef<"Email", 'String'>
   readonly bcc: Prisma.FieldRef<"Email", 'String'>
-  readonly inReplyTo: Prisma.FieldRef<"Email", 'String'>
-  readonly references: Prisma.FieldRef<"Email", 'String'>
   readonly bodyHtml: Prisma.FieldRef<"Email", 'String'>
+  readonly cc: Prisma.FieldRef<"Email", 'String'>
+  readonly inReplyTo: Prisma.FieldRef<"Email", 'String'>
   readonly rawHeaders: Prisma.FieldRef<"Email", 'Json'>
+  readonly recipients: Prisma.FieldRef<"Email", 'String'>
+  readonly references: Prisma.FieldRef<"Email", 'String'>
 }
     
 
@@ -2059,27 +2213,27 @@ export type EmailDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * Email.threadSegments
+ * Email.AnswerRun
  */
-export type Email$threadSegmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Email$AnswerRunArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the EmailThreadSegment
+   * Select specific fields to fetch from the AnswerRun
    */
-  select?: Prisma.EmailThreadSegmentSelect<ExtArgs> | null
+  select?: Prisma.AnswerRunSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the EmailThreadSegment
+   * Omit specific fields from the AnswerRun
    */
-  omit?: Prisma.EmailThreadSegmentOmit<ExtArgs> | null
+  omit?: Prisma.AnswerRunOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.EmailThreadSegmentInclude<ExtArgs> | null
-  where?: Prisma.EmailThreadSegmentWhereInput
-  orderBy?: Prisma.EmailThreadSegmentOrderByWithRelationInput | Prisma.EmailThreadSegmentOrderByWithRelationInput[]
-  cursor?: Prisma.EmailThreadSegmentWhereUniqueInput
+  include?: Prisma.AnswerRunInclude<ExtArgs> | null
+  where?: Prisma.AnswerRunWhereInput
+  orderBy?: Prisma.AnswerRunOrderByWithRelationInput | Prisma.AnswerRunOrderByWithRelationInput[]
+  cursor?: Prisma.AnswerRunWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.EmailThreadSegmentScalarFieldEnum | Prisma.EmailThreadSegmentScalarFieldEnum[]
+  distinct?: Prisma.AnswerRunScalarFieldEnum | Prisma.AnswerRunScalarFieldEnum[]
 }
 
 /**
@@ -2104,6 +2258,30 @@ export type Email$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[]
+}
+
+/**
+ * Email.threadSegments
+ */
+export type Email$threadSegmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailThreadSegment
+   */
+  select?: Prisma.EmailThreadSegmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailThreadSegment
+   */
+  omit?: Prisma.EmailThreadSegmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailThreadSegmentInclude<ExtArgs> | null
+  where?: Prisma.EmailThreadSegmentWhereInput
+  orderBy?: Prisma.EmailThreadSegmentOrderByWithRelationInput | Prisma.EmailThreadSegmentOrderByWithRelationInput[]
+  cursor?: Prisma.EmailThreadSegmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailThreadSegmentScalarFieldEnum | Prisma.EmailThreadSegmentScalarFieldEnum[]
 }
 
 /**

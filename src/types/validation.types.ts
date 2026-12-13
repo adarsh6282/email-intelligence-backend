@@ -29,6 +29,23 @@ export interface ValidationReport {
   normalizedBatches: number;
 
   financialCells: number;
+  financialRevision: "financial-v6" | null;
+  financialManifestHash: string | null;
+  financialRevisionHash: string | null;
+  financialCoverage: {
+    expected: number;
+    covered: number;
+    candidates: number;
+    needsReview: number;
+    missing: number;
+    nonNumeric: number;
+  };
+  retrievalEligible: boolean;
+  financialCalculation: {
+    normalizedMonetaryCandidates: number;
+    restrictedRecords: number;
+    verifiedCalculationInputs: number;
+  };
   threadSegments: number;
 
   blockingCount: number;
