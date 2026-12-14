@@ -76,7 +76,9 @@ The configuration script checks bucket versioning with the named AWS profile and
 
 ## 3. Start the test worker, API, and frontend
 
-Start local Docling and Ollama using your existing setup. The earlier `renewal-ticket.eml` scan failed before ClamAV ran because its quarantined file was missing. The E2E API and worker share the absolute `server/.e2e/quarantine` path. Run the tiny synthetic fixture through the application scanner in that directory before starting the test worker.
+Start local Docling and Ollama using your existing setup. For native Windows Docling, set `USE_HUB_KERNELS=0` in the Docling startup session before using Granite Vision. [Windows Docling startup](../README.md#start-or-restart-docling-on-windows)
+
+The earlier `renewal-ticket.eml` scan failed before ClamAV ran because its quarantined file was missing. The E2E API and worker share the absolute `server/.e2e/quarantine` path. Run the tiny synthetic fixture through the application scanner in that directory before starting the test worker.
 
 ```powershell
 Set-Location 'C:\Users\kpada\OneDrive\Documents\email-to-answer\server'

@@ -41,6 +41,9 @@ if (
 if (
   !Number.isSafeInteger(doclingConfig.timeout) ||
   doclingConfig.timeout <= 0 ||
+  !Number.isSafeInteger(doclingConfig.visualTimeout) ||
+  doclingConfig.visualTimeout <= 0 ||
+  doclingConfig.visualTimeout > 2_147_483_647 ||
   !Number.isSafeInteger(doclingConfig.batchSize) ||
   doclingConfig.batchSize <= 0
 ) {

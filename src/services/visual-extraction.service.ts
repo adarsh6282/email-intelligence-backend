@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { prisma } from "../config/database";
 import { doclingConfig } from "../config/docling";
 
 import { PdfSourceService } from "./pdf-source.service";
-import { DoclingService } from "./docling.service";
+import { DoclingHttpError, DoclingService } from "./docling.service";
 
 import {
   ExtractionRepository,
@@ -14,6 +15,18 @@ const hash = (value: string) =>
   createHash("sha256")
     .update(value, "utf8")
     .digest("hex");
+
+const maxVisualAttempts = 2;
+const rateLimitError = new DoclingHttpError(429).message;
+const graniteRetryPrefix = "Granite initialization retry: ";
+
+function canRetryGraniteInitialization(error: string | null, confirmedFromLogs: boolean) {
+  if (!error || error.startsWith(graniteRetryPrefix)) return false;
+  const missingTriton = /no module named\s+['"]triton['"]|\b(?:requires?|install)\s+triton\b/i.test(error) ||
+    /\btriton\b[^.\n]{0,60}\b(?:missing|unavailable|not installed|not available)\b/i.test(error);
+  const legacyError = error === "Docling HTTP error: 500" || error === "Docling extraction failed: failure";
+  return missingTriton || (confirmedFromLogs && legacyError);
+}
 
 interface ChartPicture {
   self_ref?: string;
@@ -46,8 +59,9 @@ export class VisualExtractionService {
     emailId: string,
     pageNumber: number,
     signal?: AbortSignal,
-    requirePictures = false
+    options: { requirePictures?: boolean; graniteRetry?: { confirmedFromLogs: boolean } } = {}
   ) {
+    signal?.throwIfAborted();
 
     // 1. Validate physical page number
 
@@ -139,14 +153,11 @@ export class VisualExtractionService {
 
     // 6. Create or retrieve visual extraction record
 
-    const visual =
-      await prisma.pageVisualExtraction.upsert({
-        where: {
-          pageId_inputKey: {
-            pageId: page.id,
-            inputKey,
-          },
-        },
+    const where = { pageId_inputKey: { pageId: page.id, inputKey } };
+    const visual = options.graniteRetry
+      ? await prisma.pageVisualExtraction.findUnique({ where })
+      : await prisma.pageVisualExtraction.upsert({
+        where,
 
         update: {},
 
@@ -164,6 +175,8 @@ export class VisualExtractionService {
           revision: doclingConfig.visualRevision,
         },
       });
+
+    if (!visual) return { pageNumber, status: "SKIPPED", reason: "No previous failure for these visual extraction inputs" };
 
     // 7. Avoid duplicate processing
 
@@ -185,53 +198,59 @@ export class VisualExtractionService {
       };
     }
 
-    // 8. Claim the extraction record
-
-    const claimed =
-      await prisma.pageVisualExtraction.updateMany({
-        where: {
-          id: visual.id,
-          status: {
-            in: ["PENDING", "FAILED"],
-          },
-        },
-
-        data: {
-          status: "PROCESSING",
-          attempts: {
-            increment: 1,
-          },
-          error: null,
-        },
-      });
-
-    if (claimed.count !== 1) {
-      throw new Error("Visual extraction unavailable");
+    // Both callers hold the document lease, so a PROCESSING row belongs to an interrupted run.
+    const recoveringGranite = visual.error?.startsWith(graniteRetryPrefix);
+    if (visual.status === "PROCESSING" && (!options.graniteRetry || recoveringGranite)) {
+      const error = (recoveringGranite ? graniteRetryPrefix : "") + "Interrupted visual extraction";
+      await this.failAttempt(visual.id, visual.attempts, error);
+      signal?.throwIfAborted();
+      return { visualId: visual.id, pageNumber, status: "FAILED", attempts: visual.attempts, error };
     }
 
-    try {
+    // Retry only an explicit rate-limit response. A disconnected client cannot confirm
+    // that Docling stopped a conversion after a timeout, transport error, or cancellation.
+    let attempts = visual.attempts;
+    let failure = visual.error;
+    if (options.graniteRetry && (visual.status !== "FAILED" || visual.modelPreset !== "granite_vision_v3_3" ||
+        !canRetryGraniteInitialization(failure, options.graniteRetry.confirmedFromLogs))) {
+      return { pageNumber, status: "SKIPPED", reason: "No eligible Granite initialization failure or retry already used" };
+    }
+    const manualRetry = Boolean(options.graniteRetry);
+    const maxAttempts = manualRetry ? attempts + 1 : maxVisualAttempts;
+    let shouldAttempt = manualRetry || visual.status === "PENDING" || failure === rateLimitError;
+    while (attempts < maxAttempts && shouldAttempt) {
+      signal?.throwIfAborted();
+      const claimed = await prisma.pageVisualExtraction.updateMany({
+        where: { id: visual.id, status: { in: ["PENDING", "FAILED"] }, attempts, error: failure },
+        data: { status: "PROCESSING", attempts: { increment: 1 },
+          ...(manualRetry && { error: graniteRetryPrefix + failure }) },
+      });
+      if (claimed.count !== 1) throw new Error("Visual extraction unavailable");
+      attempts++;
 
-      // 9. Perform chart extraction on original PDF
-
-      const result =
-        await this.doclingService.extractPdf(
-          pdf.bytes,
-          pdf.filename || "document.pdf",
-          pageNumber,
-          pageNumber,
-          {
-            enableCharts: true, signal,
-          }
-        );
-
-      // 10. Retrieve picture metadata
-
-      const pictures = result.document.json_content.pictures as ChartPicture[];
-      if (requirePictures && (!Array.isArray(pictures) || !pictures.length)) {
-        throw new Error(`No visual objects were returned for physical page ${pageNumber}`);
+      let result: Awaited<ReturnType<DoclingService["extractPdf"]>>;
+      let pictures: ChartPicture[];
+      try {
+        result = await this.doclingService.extractPdf(pdf.bytes, pdf.filename || "document.pdf", pageNumber, pageNumber,
+          { enableCharts: true, signal });
+        signal?.throwIfAborted();
+        pictures = result.document.json_content.pictures as ChartPicture[];
+        if (options.requirePictures && !pictures.length) {
+          throw new Error(`No visual objects were returned for physical page ${pageNumber}`);
+        }
+      } catch (error) {
+        const retryable = !manualRetry && error instanceof DoclingHttpError && error.status === 429;
+        const detail = signal?.aborted ? "Visual extraction cancelled" : retryable ? rateLimitError
+          : error instanceof Error ? error.message : String(error);
+        failure = manualRetry ? graniteRetryPrefix + detail : detail;
+        await this.failAttempt(visual.id, attempts, failure);
+        signal?.throwIfAborted();
+        shouldAttempt = retryable;
+        if (shouldAttempt && attempts < maxAttempts) await delay(1000, undefined, { signal });
+        continue;
       }
 
-      const charts = pictures.filter((picture:any) => {
+      const charts = pictures.filter(picture => {
         const data =
           picture.meta?.tabular_chart?.chart_data;
 
@@ -242,8 +261,6 @@ export class VisualExtractionService {
         );
       });
 
-      // 11. Preserve raw extraction response
-
       const rawJson = JSON.stringify(result);
       const rawSha256 = hash(rawJson);
 
@@ -252,6 +269,7 @@ export class VisualExtractionService {
           where: {
             id: visual.id,
             status: "PROCESSING",
+            attempts,
           },
 
           data: {
@@ -273,8 +291,6 @@ export class VisualExtractionService {
       if (updated.count !== 1) {
         throw new Error("Visual persistence failed");
       }
-
-      // 12. Verify committed records
 
       const stored =
         await prisma.pageVisualExtraction.findUniqueOrThrow({
@@ -305,7 +321,7 @@ export class VisualExtractionService {
 
         needsReview: true,
 
-        charts: charts.map((picture:any) => ({
+        charts: charts.map(picture => ({
           sourceReference: picture.self_ref,
 
           classification:
@@ -317,26 +333,17 @@ export class VisualExtractionService {
             picture.meta?.tabular_chart?.chart_data,
         })),
       };
-
-    } catch (error) {
-
-      await prisma.pageVisualExtraction.updateMany({
-        where: {
-          id: visual.id,
-          status: "PROCESSING",
-        },
-
-        data: {
-          status: "FAILED",
-
-          error:
-            error instanceof Error
-              ? error.message
-              : String(error),
-        },
-      });
-
-      throw error;
     }
+
+    signal?.throwIfAborted();
+    return { visualId: visual.id, pageNumber, status: "FAILED", attempts, error: failure };
+  }
+
+  private async failAttempt(id: string, attempts: number, error: string) {
+    const saved = await prisma.pageVisualExtraction.updateMany({
+      where: { id, status: "PROCESSING", attempts },
+      data: { status: "FAILED", needsReview: true, error },
+    });
+    if (saved.count !== 1) throw new Error("Visual failure could not be persisted");
   }
 }

@@ -37,6 +37,11 @@ import type { ChunkInput } from "../types/chunking.types";
 import { eligibleRecovery } from "./supplemental-evidence";
 
 interface PipelineDocument { id: string; sourceSha256: string; totalPages: number }
+export interface SupplementalPageOptions {
+  maxRecoveryPages: number;
+  maxVisualPages: number;
+  graniteRetry?: { pages: ReadonlySet<number>; confirmedFromLogs: boolean };
+}
 
 export class PipelineArtifactsService {
   private readonly pdf = new PdfSourceService();
@@ -125,15 +130,21 @@ export class PipelineArtifactsService {
   }
 
   async visualsAndRecovery(emailId: string, document: PipelineDocument, signal: AbortSignal,
-    options?: { maxRecoveryPages: number; maxVisualPages: number }) {
+    options?: SupplementalPageOptions) {
+    const graniteRetry = options?.graniteRetry;
     const visualEnabled = Boolean(options) || process.env.PIPELINE_VISUAL_EXTRACTION === "true";
-    const recoveryEnabled = Boolean(options) || process.env.PIPELINE_PAGE_RECOVERY === "true";
+    const recoveryEnabled = !graniteRetry && (Boolean(options) || process.env.PIPELINE_PAGE_RECOVERY === "true");
     if (!visualEnabled && !recoveryEnabled) return;
     const pages = await prisma.documentPage.findMany({ where: { documentId: document.id }, orderBy: { pageNumber: "asc" },
       select: { id: true, pageNumber: true, qualityReport: true, extractionBatch: { select: { rawSha256: true } } } });
     const picturePages = new Set((await prisma.sourceUnit.findMany({ where: { type: "PICTURE", batch: { documentId: document.id } },
       select: { pageNumbers: true } })).flatMap(unit => unit.pageNumbers));
-    if (options && picturePages.size > options.maxVisualPages) throw new Error(`Visual coverage exceeds the bound of ${options.maxVisualPages} pages`);
+    if (options && (graniteRetry?.pages.size ?? picturePages.size) > options.maxVisualPages) {
+      throw new Error(`Visual coverage exceeds the bound of ${options.maxVisualPages} pages`);
+    }
+    for (const pageNumber of graniteRetry?.pages ?? []) {
+      if (!picturePages.has(pageNumber)) console.warn(`Skipped physical page ${pageNumber}. Primary extraction recorded no picture.`);
+    }
     let verifiedPdf: ReturnType<PdfSourceService["getPdf"]> | undefined;
     const pdf: PdfSourceService = options ? { getPdf: async requestedEmail => {
       if (requestedEmail !== emailId) throw new Error("Supplemental PDF is outside the requested email");
@@ -143,12 +154,12 @@ export class PipelineArtifactsService {
     const recovery = new PageRecoveryService(pdf, new PageRenderService(), new ImagePreprocessingService(), this.docling);
     const recoveryPages = new Set(pages.filter(page => eligibleRecovery(
       (page.qualityReport as { reasons?: string[] } | null)?.reasons)).map(page => page.pageNumber));
-    if (options && recoveryPages.size > options.maxRecoveryPages) {
+    if (recoveryEnabled && options && recoveryPages.size > options.maxRecoveryPages) {
       throw new Error(`Recovery would exceed its bound of ${options.maxRecoveryPages} pages (${recoveryPages.size} eligible)`);
     }
     for (const page of pages) {
       signal.throwIfAborted();
-      if (visualEnabled && picturePages.has(page.pageNumber)) {
+      if (visualEnabled && picturePages.has(page.pageNumber) && (!graniteRetry || graniteRetry.pages.has(page.pageNumber))) {
         const where = { pageId: page.id, modelPreset: doclingConfig.chartPreset, revision: doclingConfig.visualRevision };
         const existing = await prisma.pageVisualExtraction.findMany({ where: { ...where, status: "COMPLETE" } });
         if (existing.length) {
@@ -158,8 +169,13 @@ export class PipelineArtifactsService {
             throw new Error("Conflicting visual checkpoint");
           }
         } else {
-          await prisma.pageVisualExtraction.updateMany({ where: { ...where, status: "PROCESSING" }, data: { status: "FAILED", error: "Interrupted visual extraction" } });
-          await visual.extractPage(emailId, page.pageNumber, signal, Boolean(options));
+          const result = await visual.extractPage(emailId, page.pageNumber, signal, {
+            requirePictures: Boolean(options), graniteRetry,
+          });
+          if (result.status === "FAILED") {
+            console.warn(`Visual extraction failed for physical page ${page.pageNumber} after ${result.attempts} attempt(s). Review required.`);
+          }
+          if (graniteRetry && result.status === "SKIPPED") console.warn(`Skipped physical page ${page.pageNumber}. ${result.reason}`);
         }
       }
       signal.throwIfAborted();

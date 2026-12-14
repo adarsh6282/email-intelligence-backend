@@ -9,7 +9,7 @@ import { ValidationRepository } from "../repositories/validation.repository";
 import { missingVisualPages } from "../services/chunk-verification.service";
 import { withPipelineLease } from "../services/document-pipeline.service";
 import { EmbeddingIndexingService } from "../services/embedding-indexing.service";
-import { PipelineArtifactsService } from "../services/pipeline-artifacts.service";
+import { PipelineArtifactsService, type SupplementalPageOptions } from "../services/pipeline-artifacts.service";
 import { ValidationService } from "../services/validation.service";
 import { answerIdSchema } from "../types/answer.types";
 import type { ValidationReport } from "../types/validation.types";
@@ -23,7 +23,7 @@ function positive(value: string | undefined, flag: string) {
 }
 
 async function run(emailId: string, expectedPages: number, expectedBatches: number,
-  limits: { maxVisualPages: number; maxRecoveryPages: number }, signal: AbortSignal) {
+  limits: SupplementalPageOptions, signal: AbortSignal) {
   const job = await prisma.processingJob.findUniqueOrThrow({ where: { emailId } });
   if (job.status !== "READY" && !(job.status === "INDEXING" && job.error === supplementalCheckpoint)) {
     throw new Error("Expected a READY email or an interrupted supplemental evidence run");
@@ -77,7 +77,15 @@ async function run(emailId: string, expectedPages: number, expectedBatches: numb
   await artifacts.visualsAndRecovery(emailId, document, signal, limits);
   const report = await validation.validateDocument(emailId, { supplemental: true });
   checkPrimary(report);
-  if (!report.chunkRevision || missingVisualPages(report).length) throw new Error("Supplemental visual coverage is incomplete");
+  if (!report.chunkRevision) throw new Error("Supplemental validation did not produce a chunk revision");
+  if (limits.graniteRetry && job.status === "READY" && report.chunkRevision === before.chunkRevision) {
+    signal.throwIfAborted();
+    const restored = await prisma.processingJob.updateMany({ where: { ...identity, status: "INDEXING", error: supplementalCheckpoint },
+      data: { status: "READY", error: null } });
+    if (restored.count !== 1) throw new Error("Processing job changed after the visual retry");
+    return { status: "READY", emailId, documentId: document.id, visualEvidenceChanged: false,
+      missingVisualPages: missingVisualPages(report), generatedEmbeddings: 0 };
+  }
   await artifacts.chunks(emailId, report, signal, primary);
   const index = new EmbeddingIndexingService();
   const indexed = await index.run(emailId, { batchSize: 8, verifyOnly: false, stagedReport: report, reusePrimary: true, signal });
@@ -112,13 +120,30 @@ async function main() {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: {
     "expected-pages": { type: "string" }, "expected-batches": { type: "string" },
     "max-visual-pages": { type: "string" }, "max-recovery-pages": { type: "string" },
+    "retry-granite-init-pages": { type: "string" }, "confirm-granite-init-from-logs": { type: "boolean" },
   } });
   if (positionals.length !== 1) throw new Error("Supply one email UUID");
   const emailId = answerIdSchema.parse(positionals[0]);
   const pages = positive(values["expected-pages"], "expected-pages");
   const batches = positive(values["expected-batches"], "expected-batches");
-  const limits = { maxVisualPages: positive(values["max-visual-pages"], "max-visual-pages"),
-    maxRecoveryPages: positive(values["max-recovery-pages"], "max-recovery-pages") };
+  const rawRetryPages = values["retry-granite-init-pages"];
+  const confirmedFromLogs = Boolean(values["confirm-granite-init-from-logs"]);
+  let limits: SupplementalPageOptions;
+  if (rawRetryPages !== undefined) {
+    const requested = rawRetryPages.split(",").map(page => positive(page.trim(), "retry-granite-init-pages"));
+    const retryPages = new Set(requested);
+    if (retryPages.size !== requested.length || requested.some(page => page > pages)) {
+      throw new Error("Supply distinct retry pages within the expected physical page count");
+    }
+    if (values["max-recovery-pages"] !== undefined) throw new Error("OCR recovery limits do not apply to a Granite initialization retry");
+    const maxVisualPages = positive(values["max-visual-pages"] ?? String(requested.length), "max-visual-pages");
+    if (requested.length > maxVisualPages) throw new Error("Selected retry pages exceed --max-visual-pages");
+    limits = { maxVisualPages, maxRecoveryPages: 0, graniteRetry: { pages: retryPages, confirmedFromLogs } };
+  } else {
+    if (confirmedFromLogs) throw new Error("--confirm-granite-init-from-logs requires --retry-granite-init-pages");
+    limits = { maxVisualPages: positive(values["max-visual-pages"], "max-visual-pages"),
+      maxRecoveryPages: positive(values["max-recovery-pages"], "max-recovery-pages") };
+  }
   const shutdown = new AbortController();
   process.once("SIGINT", () => shutdown.abort());
   process.once("SIGTERM", () => shutdown.abort());

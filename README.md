@@ -14,13 +14,25 @@ The Express API and pg-boss worker use the same workspace profile, PostgreSQL da
 | Ollama | Local embeddings and answer generation | Install Ollama for Windows and pull the configured models. The default endpoint is `http://127.0.0.1:11434`. [Ollama Windows download](https://ollama.com/download/windows) |
 | AWS CLI v2 | Isolated E2E S3 profile setup and verification | Install for the E2E guide's `aws.exe` commands or if your existing AWS credential workflow uses it. [AWS CLI Windows installation](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) |
 
-For a native Docling setup, run these commands in a folder dedicated to Docling and leave the service running. [Docling Serve startup options](https://github.com/docling-project/docling-serve/blob/main/docs/configuration.md#webserver-configuration)
+For a new native Docling setup, create the virtual environment and install the package in a folder dedicated to Docling.
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install 'docling-serve[rapidocr]'
+```
+
+### Start or restart Docling on Windows
+
+Stop the running Docling process with Ctrl+C in its terminal. In the PowerShell session that will launch Docling, set `USE_HUB_KERNELS=0` before starting it from the existing virtual environment. This disables Hugging Face Hub kernels and lets Granite Vision use standard PyTorch operations on the configured CUDA device. On the affected Windows setup, the Hub's Liger RMSNorm kernel failed to initialize because Triton was unavailable. [Hugging Face kernel settings](https://huggingface.co/docs/transformers/en/kernel_doc/loading_kernels#disable-kernels-globally) · [Docling Serve startup options](https://github.com/docling-project/docling-serve/blob/main/docs/configuration.md#webserver-configuration)
+
+```powershell
+$env:USE_HUB_KERNELS = '0'
 .\.venv\Scripts\docling-serve.exe run --host 127.0.0.1 --port 5001
 ```
+
+From another terminal, `Invoke-RestMethod 'http://127.0.0.1:5001/health'` checks service availability without starting a conversion. Use the targeted retry after the restart if the Docling logs identified the missing Triton dependency on specific pages. [Granite Vision retry instructions](docs/automated-pipeline.md#retry-a-granite-vision-initialization-failure)
+
+### Install the default Ollama models
 
 With Ollama running, pull and verify the default models. [Nomic Embed Text v1.5](https://ollama.com/library/nomic-embed-text:v1.5) · [Qwen3 4B](https://ollama.com/library/qwen3:4b)
 

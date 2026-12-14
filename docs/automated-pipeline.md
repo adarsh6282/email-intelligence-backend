@@ -18,9 +18,27 @@ The command reuses the primary narrative, table, and email chunks and copies the
 
 An interrupted run leaves the job at INDEXING with a supplemental checkpoint. Rerun the same command to reuse completed attempts and resume indexing. Start the current API code if an older server is running, then refresh **Processing status**.
 
+The worker and supplemental command record visual attempts and the latest failure on each page. An explicit HTTP 429 can trigger one retry, with a maximum of two attempts for the same page and extraction inputs. A timeout or interrupted request leaves the page flagged for review. Preparation continues with the other pages, and validation can publish the document with a missing-visual warning when its blocking checks pass.
+
 The worker advances from clean, versioned storage through PDF inspection, extraction, normalization, quality, configured visuals and recovery, Financial V6, thread reconstruction, validation, chunks, embeddings, and committed index verification. A verified index is required for `READY`. Review flags and calculation restrictions stay in effect.
 
 The worker and explicit resume command share a per-email PostgreSQL lease. PgBoss retries interrupted work with a bounded retry policy and heartbeat. A conflicting committed hash, scope, or revision blocks readiness. Existing V6 manifests retain their original verification algorithm. New V6 manifests identify the primary-source algorithm, which derives its input in memory from that document's normalized cells. A verified document with no data cells can have an empty financial revision.
+
+## Retry a Granite Vision initialization failure
+
+Restart the existing Docling process with `USE_HUB_KERNELS=0` in its PowerShell session, then check `/health` from a second terminal. [Windows Docling startup](../README.md#start-or-restart-docling-on-windows)
+
+From `server`, run the supplemental command for an already prepared document. This example targets physical page 48 of the 254-page assessment with 51 primary batches. Use the email ID and committed counts for the document you are repairing. For several pages, pass a comma-separated list such as `'48,52'`.
+
+```powershell
+$env:EMAIL_WORKSPACE_PROFILE = 'existing'
+$emailId = Read-Host 'Email ID'
+npx.cmd --no-install ts-node src/scripts/resume-supplemental-evidence.ts $emailId --expected-pages 254 --expected-batches 51 --retry-granite-init-pages 48
+```
+
+The command gives each selected page one extra attempt when its saved Granite failure identifies missing Triton. If the saved error is only HTTP 500 or a generic Docling conversion failure, add `--confirm-granite-init-from-logs` after confirming the Liger/Triton initialization failure for every selected legacy page in the Docling logs. A failed or interrupted retry uses up that extra attempt. Keep the original visual preset and revision so the command can find the stored attempt.
+
+The retry verifies the committed primary extraction and preserves successful visual records. It submits only eligible selected pages to Granite Vision and skips OCR recovery. Successful new evidence goes through the normal supplemental validation and index activation, with reuse of the verified primary embeddings. Check `missingVisualPages` in the result for any pages that still need review.
 
 ## Start or restart locally
 

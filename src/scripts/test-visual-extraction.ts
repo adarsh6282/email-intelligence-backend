@@ -11,6 +11,7 @@ import {
 import {
   DoclingService,
 } from "../services/docling.service";
+import { withPipelineLease } from "../services/document-pipeline.service";
 
 const testVisualExtraction = async () => {
   const emailId = process.argv[2];
@@ -29,15 +30,16 @@ const testVisualExtraction = async () => {
       new DoclingService()
     );
 
-  const result =
-    await visualExtractionService.extractPage(
-      emailId,
-      pageNumber
-    );
+  const shutdown = new AbortController();
+  process.once("SIGINT", () => shutdown.abort());
+  process.once("SIGTERM", () => shutdown.abort());
+  const result = await withPipelineLease(emailId, shutdown.signal, signal =>
+    visualExtractionService.extractPage(emailId, pageNumber, signal));
 
   console.dir(result, {
     depth: null,
   });
+  if (result.status === "FAILED") process.exitCode = 1;
 };
 
 testVisualExtraction()

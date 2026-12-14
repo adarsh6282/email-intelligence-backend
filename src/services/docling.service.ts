@@ -3,6 +3,12 @@ import type {
   DoclingResponse,
 } from "../types/docling.types";
 
+export class DoclingHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`Docling HTTP error: ${status}`);
+  }
+}
+
 export class DoclingService {
   async checkHealth() {
     const response = await fetch(
@@ -30,6 +36,7 @@ export class DoclingService {
     signal?: AbortSignal;
   } = {}
 ): Promise<DoclingResponse> {
+    options.signal?.throwIfAborted();
     // 1. Validate input
 
     if (
@@ -161,38 +168,31 @@ export class DoclingService {
 
     form.append("target_type", "inbody");
 
-    console.log(
-      `Extracting pages ${startPage}-${endPage}`
-    );
+    options.signal?.throwIfAborted();
+    const timeout = enableCharts ? doclingConfig.visualTimeout : doclingConfig.timeout;
+    const deadline = AbortSignal.timeout(timeout);
+    const signal = options.signal ? AbortSignal.any([deadline, options.signal]) : deadline;
+    console.log(`Extracting pages ${startPage}-${endPage}`);
 
-    // 9. Send request
-
-    const response = await fetch(
-      `${doclingConfig.baseURL}/v1/convert/file`,
-      {
+    let result: DoclingResponse;
+    try {
+      const response = await fetch(`${doclingConfig.baseURL}/v1/convert/file`, {
         method: "POST",
-
         body: form,
-
-        headers: {
-          Accept: "application/json",
-        },
-
+        headers: { Accept: "application/json" },
         redirect: "error",
-
-        signal: AbortSignal.any([AbortSignal.timeout(enableCharts ? doclingConfig.visualTimeout : doclingConfig.timeout),
-          ...(options.signal ? [options.signal] : [])]),
+        signal,
+      });
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => undefined);
+        throw new DoclingHttpError(response.status);
       }
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Docling HTTP error: ${response.status}`
-      );
+      result = (await response.json()) as DoclingResponse;
+    } catch (error) {
+      options.signal?.throwIfAborted();
+      if (deadline.aborted) throw new Error(`Docling request timed out after ${timeout} ms`, { cause: error });
+      throw error;
     }
-
-    const result =
-      (await response.json()) as DoclingResponse;
 
     // 10. Validate extraction status
 
@@ -200,8 +200,11 @@ export class DoclingService {
       result.status !== "success" ||
       (result.errors?.length ?? 0) > 0
     ) {
+      const firstError = result.errors?.[0];
+      const detail = enableCharts && firstError && typeof firstError === "object" && "error_message" in firstError &&
+        typeof firstError.error_message === "string" ? firstError.error_message.slice(0, 500) : "";
       throw new Error(
-        `Docling extraction failed: ${result.status}`
+        `Docling extraction failed: ${result.status}${detail ? ` (${detail})` : ""}`
       );
     }
 

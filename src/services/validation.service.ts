@@ -349,11 +349,13 @@ export class ValidationService {
       });
 
     const verifiedVisualPageIds = new Set<string>();
+    const failedVisualPageIds = new Map<string, string>();
     const visualIdentity: [string, string][] = [];
 
     for (const visual of visuals) {
 
       if (visual.status !== "COMPLETE") {
+        if (visual.status === "FAILED") failedVisualPageIds.set(visual.pageId, visual.id);
         continue;
       }
 
@@ -414,11 +416,13 @@ export class ValidationService {
         !verifiedVisualPageIds.has(page.id)
       ) {
 
+        const failedVisualId = page && failedVisualPageIds.get(page.id);
         issues.push({
           severity: "REVIEW",
           code: "VISUAL_EXTRACTION_MISSING",
-          message: "Detected picture has no completed visual extraction",
+          message: failedVisualId ? "Visual extraction failed for a detected picture" : "Detected picture has no completed visual extraction",
           pageNumber,
+          ...(failedVisualId && { sourceId: failedVisualId }),
         });
       }
     }
