@@ -1,17 +1,12 @@
 import "dotenv/config";
 import { PgBoss } from "pg-boss";
-
-const connectionString = process.env.DATABASE_URL;
-
-if (!connectionString) {
-  throw new Error("DATABASE_URL is missing");
-}
+import { databaseUrl } from "./workspace-profile";
 
 export const DOCUMENT_QUEUE = "document-processing";
 export const FAILED_QUEUE = "document-processing-failed";
 
 export const boss = new PgBoss({
-  connectionString,
+  connectionString: databaseUrl(),
   schema: "pgboss",
 });
 

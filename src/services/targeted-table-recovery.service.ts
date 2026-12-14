@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { link, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { artifactPath } from "../config/workspace-profile";
 import { prisma } from "../config/database";
 import { doclingConfig } from "../config/docling";
 import { ExtractionRepository } from "../repositories/extraction.repository";
@@ -44,7 +45,7 @@ function imageGeometry(page: RenderedPage) {
 }
 
 async function preserveOriginal(image: RenderedPage) {
-  const directory = path.resolve(".data", "targeted-table-recovery");
+  const directory = artifactPath("targeted-table-recovery");
   const imagePath = path.join(directory, image.sha256 + ".png");
   await mkdir(directory, { recursive: true });
   const temporary = path.join(directory, randomUUID() + ".tmp");

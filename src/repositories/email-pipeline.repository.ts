@@ -1,5 +1,6 @@
 import { prisma } from "../config/database";
-import { chunkingConfig } from "../config/chunking";
+import { chunkingConfig, supplementalCheckpoint } from "../config/chunking";
+import { committedChunkRevision } from "../services/supplemental-evidence";
 import { sha256 } from "../utils/financial-v6-evidence";
 import type { EmailDetails, EmailListItem, ProcessingProgress } from "../types/email-pipeline.types";
 
@@ -9,6 +10,7 @@ const emailFields = {
 } as const;
 
 export function safeProcessingError(status: string, error: string | null): ProcessingProgress["error"] {
+  if (error === supplementalCheckpoint && status === "INDEXING") return null;
   if (status === "INFECTED") return { code: "MALWARE_DETECTED", message: "The email or an attachment was blocked." };
   if (status === "SCAN_FAILED") return { code: "SCAN_FAILED", message: "The scanner did not establish that every file was clean." };
   if (error && /^PIPELINE_(CHECKPOINT|EXTRACTING|CLEANING|VALIDATING|CHUNKING|EMBEDDING|INDEXING|READY)_FAILED$/.test(error)) {
@@ -25,10 +27,16 @@ export class EmailPipelineRepository {
   }
 
   details(emailId: string): Promise<EmailDetails | null> {
-    return prisma.email.findUnique({ where: { id: emailId }, select: { ...emailFields, attachments: {
+    return prisma.email.findUnique({ where: { id: emailId }, select: { ...emailFields, recipients: true, bodyText: true, attachments: {
       orderBy: { id: "asc" }, select: { id: true, filename: true, mediaType: true,
         document: { select: { id: true, totalPages: true, filename: true, sourceSha256: true } } },
     } } });
+  }
+
+  async pdfAttachment(emailId: string, attachmentId: string) {
+    const attachment = await prisma.attachment.findFirst({ where: { id: attachmentId, emailId },
+      select: { document: { select: { sourceSha256: true } } } });
+    return attachment?.document ?? null;
   }
 
   async status(emailId: string): Promise<ProcessingProgress | null> {
@@ -54,24 +62,29 @@ export class EmailPipelineRepository {
     if (email.attachments.length && files.every(clean)) completedStages.push("ATTACHMENT_SCAN");
     if (files.every(file => file.s3Version && file.s3Version !== "null")) completedStages.push("STORAGE");
     let reviewIssueCount: number | null = null;
+    let validationStatus: ProcessingProgress["validationStatus"] = null;
     let retrievalEligible = false;
     const totalPages = document?.totalPages ?? 0;
     if (document) {
       const where = { documentId: document.id };
-      const [extracted, batches, normalized, assessed, generated, indexed, thread, report] = await Promise.all([
+      const report = await prisma.validationRun.findFirst({ where: { ...where, revision: "validation-v6" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }] });
+      let revision: string | null;
+      try { revision = committedChunkRevision(report, document.id, document.sourceSha256); }
+      catch { revision = null; }
+      const [extracted, batches, normalized, assessed, generated, indexed, thread] = await Promise.all([
         prisma.documentPage.count({ where: { ...where, extractionStatus: "EXTRACTED" } }),
         prisma.extractionBatch.count({ where }),
         prisma.extractionBatch.count({ where: { ...where, status: "COMPLETE", normalizedAt: { not: null }, normalizationVersion: "normalization-v1" } }),
         prisma.documentPage.count({ where: { ...where, qualityCheckedAt: { not: null } } }),
-        prisma.chunk.count({ where: { ...where, revision: chunkingConfig.revision } }),
+        revision ? prisma.chunk.count({ where: { ...where, revision } }) : 0,
         prisma.$queryRaw<{ count: number }[]>`
           SELECT count(DISTINCT c.id)::int AS count FROM "Chunk" c JOIN "ChunkEmbedding" e ON e."chunkId" = c.id
-          WHERE c."documentId" = ${document.id}::uuid AND c.revision = ${chunkingConfig.revision}
+          WHERE c."documentId" = ${document.id}::uuid AND c.revision = ${revision}
             AND e."taskType" = 'RETRIEVAL_DOCUMENT' AND e.dimensions = ${chunkingConfig.dimensions}
             AND e."contentSha256" = c."contentSha256"
             AND e.model = (c."evidenceJson"::jsonb ->> 'model') || '@sha256:' || (c."evidenceJson"::jsonb ->> 'modelDigest')`,
         prisma.emailThreadSegment.count({ where: { emailId, revision: "thread-v1" } }),
-        prisma.validationRun.findFirst({ where: { ...where, revision: "validation-v6" }, orderBy: [{ createdAt: "desc" }, { id: "desc" }] }),
       ]);
       Object.assign(counts, { extractedPages: extracted, normalizedBatches: normalized, generatedChunks: generated, indexedChunks: indexed[0]?.count ?? 0 });
       if (document.inspectionStatus === "COMPLETE") completedStages.push("PDF_INSPECTION");
@@ -82,6 +95,7 @@ export class EmailPipelineRepository {
         const body = JSON.parse(report.reportJson);
         if (body.documentId === document.id && body.sourceSha256 === document.sourceSha256) {
           reviewIssueCount = report.reviewCount;
+          validationStatus = report.status;
           if (body.financialRevision === "financial-v6") completedStages.push("FINANCIAL_V6");
           retrievalEligible = job.status === "READY" && files.every(clean) && body.retrievalEligible === true &&
             report.blockingCount === 0 && totalPages > 0 && extracted === totalPages && batches > 0 && normalized === batches &&
@@ -94,7 +108,7 @@ export class EmailPipelineRepository {
       if (retrievalEligible) completedStages.push("INDEX_VERIFIED");
     }
     return { id: job.id, emailId, status: job.status, currentStage: job.status, completedStages, documentId: document?.id ?? null,
-      totalPages, ...counts, reviewIssueCount, retrievalEligible, error: safeProcessingError(job.status, job.error),
+      totalPages, ...counts, reviewIssueCount, validationStatus, retrievalEligible, error: safeProcessingError(job.status, job.error),
       createdAt: job.createdAt, updatedAt: job.updatedAt };
   }
 

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { prisma } from "../config/database";
+import type { Prisma } from "../generated/prisma/client";
 
 import type {
   ValidationReport,
@@ -8,7 +9,7 @@ import type {
 
 export class ValidationRepository {
 
-  async saveReport(report: ValidationReport) {
+  async saveReport(report: ValidationReport, db: Prisma.TransactionClient = prisma) {
 
     const reportJson = JSON.stringify(report);
 
@@ -17,7 +18,7 @@ export class ValidationRepository {
       .digest("hex");
 
     const validationRun =
-      await prisma.validationRun.create({
+      await db.validationRun.create({
         data: {
           documentId: report.documentId,
 
@@ -39,7 +40,7 @@ export class ValidationRepository {
     // Verify committed data
 
     const stored =
-      await prisma.validationRun.findUniqueOrThrow({
+      await db.validationRun.findUniqueOrThrow({
         where: {
           id: validationRun.id,
         },

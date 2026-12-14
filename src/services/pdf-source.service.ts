@@ -4,7 +4,7 @@ import { open } from "node:fs/promises";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 
 import { prisma } from "../config/database";
-import { s3, S3_BUCKET } from "../config/s3";
+import { originalObjectKey, s3, S3_BUCKET } from "../config/s3";
 
 export class PdfSourceService {
   async getPdf(emailId: string, localSource?: string) {
@@ -51,7 +51,7 @@ export class PdfSourceService {
 
     if (
       file.s3Bucket !== S3_BUCKET ||
-      file.s3Key !== `originals/attachments/${file.sha256}.bin`
+      file.s3Key !== originalObjectKey(`attachments/${file.sha256}.bin`)
     ) {
       throw new Error("Invalid S3 reference");
     }

@@ -3,6 +3,8 @@ import { z } from "zod";
 import { EmailPipelineRepository } from "../repositories/email-pipeline.repository";
 import { PdfSourceService } from "../services/pdf-source.service";
 import { answerIdSchema } from "../types/answer.types";
+import { maxUploadBytes } from "../middlewares/upload.middleware";
+import { workspaceProfile } from "../config/workspace-profile";
 
 const pagination = z.strictObject({
   limit: z.string().regex(/^\d{1,2}$/).transform(Number).pipe(z.number().min(1).max(50)).optional(),
@@ -16,7 +18,7 @@ const send = (res: Response, result: unknown) => {
 };
 
 export function createEmailPipelineController(
-  repository: Pick<EmailPipelineRepository, "list" | "details" | "status" | "source" | "thread"> = new EmailPipelineRepository(),
+  repository: Pick<EmailPipelineRepository, "list" | "details" | "pdfAttachment" | "status" | "source" | "thread"> = new EmailPipelineRepository(),
   pdfSource: Pick<PdfSourceService, "getPdf"> = new PdfSourceService(),
 ) {
   function scoped(work: (emailId: string, req: Request, res: Response) => Promise<void>): RequestHandler {
@@ -32,7 +34,7 @@ export function createEmailPipelineController(
   const list: RequestHandler = async (req, res) => {
     const query = pagination.safeParse(req.query);
     if (!query.success) return invalid(res);
-    try { send(res, await repository.list(query.data.limit ?? 20, query.data.offset ?? 0)); }
+    try { send(res, { ...await repository.list(query.data.limit ?? 20, query.data.offset ?? 0), maxUploadBytes, workspaceProfile }); }
     catch { res.status(500).json({ success: false, message: "Email list could not be read" }); }
   };
   return {
@@ -52,8 +54,7 @@ export function createEmailPipelineController(
     pdf: scoped(async (emailId, req, res) => {
       const id = answerIdSchema.safeParse(req.params.attachmentId);
       if (!id.success) return invalid(res);
-      const email = await repository.details(emailId);
-      const document = email?.attachments.find(attachment => attachment.id === id.data)?.document;
+      const document = await repository.pdfAttachment(emailId, id.data);
       if (!document) return unavailable(res);
       const pdf = await pdfSource.getPdf(emailId);
       if (pdf.attachmentId !== id.data || pdf.sha256 !== document.sourceSha256) return unavailable(res);

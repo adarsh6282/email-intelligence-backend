@@ -8,6 +8,8 @@ import { ExtractionService } from "../src/services/extraction.service";
 import { deriveSourceBaseline, SOURCE_BASELINE } from "../src/services/financial-source-baseline";
 import { FinancialV6CorrectionService } from "../src/services/financial-v6-correction.service";
 import { createEmailPipelineController } from "../src/controllers/email-pipeline.controller";
+import { maxUploadBytes } from "../src/middlewares/upload.middleware";
+import { workspaceProfile } from "../src/config/workspace-profile";
 import { safeProcessingError } from "../src/repositories/email-pipeline.repository";
 import type { ValidationReport } from "../src/types/validation.types";
 import type { EvidenceUnit } from "../src/utils/financial-v6-evidence";
@@ -119,14 +121,51 @@ it("derives fresh financial inputs with exact header provenance and no stored V5
 
 it("serves committed status fields and exposes only safe errors", async () => {
   const status = vi.fn().mockResolvedValue({ emailId, status: "EMBEDDING", totalPages: 2, extractedPages: 2,
-    normalizedBatches: 1, generatedChunks: 10, indexedChunks: 3, retrievalEligible: false });
-  const controller = createEmailPipelineController({ status, list: vi.fn(), details: vi.fn(), source: vi.fn(), thread: vi.fn() },
+    normalizedBatches: 1, generatedChunks: 10, indexedChunks: 3, validationStatus: "REVIEW_REQUIRED", retrievalEligible: false });
+  const controller = createEmailPipelineController({ status, list: vi.fn(), details: vi.fn(), pdfAttachment: vi.fn(), source: vi.fn(), thread: vi.fn() },
     { getPdf: vi.fn() });
   const res = { json: vi.fn(), status: vi.fn().mockReturnThis() } as unknown as Response;
   await controller.status({ params: { emailId } } as unknown as Request, res, vi.fn());
   expect(status).toHaveBeenCalledWith(emailId);
-  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ indexedChunks: 3, retrievalEligible: false }) }));
+  expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({
+    indexedChunks: 3, validationStatus: "REVIEW_REQUIRED", retrievalEligible: false,
+  }) }));
   expect(safeProcessingError("FAILED", "password and private S3 URI")).toEqual({
     code: "PROCESSING_FAILED", message: "Processing could not complete.",
   });
+});
+
+it("exposes the configured upload limit and email detail metadata", async () => {
+  const list = vi.fn().mockResolvedValue({ emails: [{ id: emailId }], nextOffset: null });
+  const metadata = { id: emailId, recipients: "operator@example.test", bodyText: "Plain-text content", attachments: [] };
+  const details = vi.fn().mockResolvedValue(metadata);
+  const controller = createEmailPipelineController({ list, details, status: vi.fn(), pdfAttachment: vi.fn(),
+    source: vi.fn(), thread: vi.fn() }, { getPdf: vi.fn() });
+  const res = { json: vi.fn(), status: vi.fn().mockReturnThis() } as unknown as Response;
+  await controller.list({ query: { limit: "12", offset: "4" } } as unknown as Request, res, vi.fn());
+  expect(list).toHaveBeenCalledWith(12, 4);
+  expect(res.json).toHaveBeenCalledWith({ success: true, data: { emails: [{ id: emailId }], nextOffset: null, maxUploadBytes, workspaceProfile } });
+  await controller.details({ params: { emailId } } as unknown as Request, res, vi.fn());
+  expect(details).toHaveBeenCalledWith(emailId);
+  expect(res.json).toHaveBeenCalledWith({ success: true, data: metadata });
+});
+
+it("serves protected PDF bytes only when the requested attachment and hash match", async () => {
+  const attachmentId = "a1000000-0000-4000-8000-000000000003";
+  const pdfAttachment = vi.fn().mockResolvedValue({ sourceSha256: "expected" });
+  const bytes = Buffer.from("%PDF-");
+  const getPdf = vi.fn()
+    .mockResolvedValueOnce({ attachmentId, sha256: "unexpected", bytes })
+    .mockResolvedValueOnce({ attachmentId, sha256: "expected", bytes });
+  const controller = createEmailPipelineController({ list: vi.fn(), details: vi.fn(), status: vi.fn(), pdfAttachment,
+    source: vi.fn(), thread: vi.fn() }, { getPdf });
+  const res = { json: vi.fn(), status: vi.fn().mockReturnThis(), set: vi.fn(), send: vi.fn() } as unknown as Response;
+  const req = { params: { emailId, attachmentId } } as unknown as Request;
+  await controller.pdf(req, res, vi.fn());
+  expect(pdfAttachment).toHaveBeenCalledWith(emailId, attachmentId);
+  expect(res.status).toHaveBeenCalledWith(404);
+  expect(res.send).not.toHaveBeenCalled();
+  await controller.pdf(req, res, vi.fn());
+  expect(res.set).toHaveBeenCalledWith(expect.objectContaining({ "Content-Type": "application/pdf" }));
+  expect(res.send).toHaveBeenCalledWith(bytes);
 });

@@ -77,7 +77,7 @@ export class HybridSearchService {
         const text = validateQuery(query);
         const [vector, keyword] = await Promise.allSettled([
           timed(async () => {
-            const hits = await this.vector.search(verifiedScope, text, config.vectorTopK, signal, manifest.embedding);
+            const hits = await this.vector.search({ ...verifiedScope, revision: manifest.revision }, text, config.vectorTopK, signal, manifest.embedding);
             for (const hit of hits) prepared.assertEvidence(hit);
             return hits;
           }),

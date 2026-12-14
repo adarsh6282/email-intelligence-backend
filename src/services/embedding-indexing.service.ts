@@ -2,6 +2,7 @@ import { access, link, mkdir, readFile, unlink, writeFile } from "node:fs/promis
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { ollamaConfig } from "../config/ollama";
+import { artifactPath } from "../config/workspace-profile";
 import { ChunkRepository } from "../repositories/chunk.repository";
 import { EmbeddingRepository } from "../repositories/embedding.repository";
 import { auditEmbeddingRows, documentEmbeddingTask, encodeVector, storageModel, vectorEncoding } from "../utils/embedding-integrity";
@@ -10,9 +11,11 @@ import { verifyChunkCoverage, verifyChunkManifest } from "./chunk-verification.s
 import { EmbeddingService, embeddingPrefixes } from "./embedding.service";
 import { OllamaClient } from "./ollama-client";
 import { ValidationService } from "./validation.service";
+import type { ValidationReport } from "../types/validation.types";
+import { chunkingConfig } from "../config/chunking";
 
 async function checkManifest(emailId: string, manifest: { revision: string }, publish: boolean) {
-  const directory = path.resolve(".data", "embeddings", manifest.revision, emailId);
+  const directory = artifactPath("embeddings", manifest.revision, emailId);
   const file = path.join(directory, "manifest.json");
   if (publish) {
     await mkdir(directory, { recursive: true });
@@ -37,14 +40,16 @@ export class EmbeddingIndexingService {
   constructor(private readonly repository = new EmbeddingRepository()) {}
 
   async run(emailId: string, options: { verifyOnly: boolean; limit?: number; batchSize: number; signal?: AbortSignal;
+    stagedReport?: ValidationReport; reusePrimary?: boolean;
     onProgress?: (count: number, target: number) => void }) {
     const started = performance.now();
     options.signal?.throwIfAborted();
     if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(emailId)) throw new Error("Invalid email UUID");
     const schema = await this.repository.inspectSchema();
-    const report = await new ValidationService().validateDocument(emailId);
-    const scope = { emailId, documentId: report.documentId };
-    const chunks = await new ChunkRepository().readCommitted(scope.documentId);
+    const report = options.stagedReport ?? await new ValidationService().validateDocument(emailId);
+    const scope = { emailId, documentId: report.documentId, revision: report.chunkRevision ?? chunkingConfig.revision };
+    if (options.stagedReport && !report.chunkRevision) throw new Error("Expected a supplemental staged validation report");
+    const chunks = await new ChunkRepository().readCommitted(scope.documentId, scope.revision);
     const chunkManifest = await verifyChunkCoverage(emailId, report, chunks);
     await verifyChunkManifest(emailId, chunkManifest);
     const eligible = await this.repository.listChunks(scope);
@@ -54,20 +59,28 @@ export class EmbeddingIndexingService {
     if (!matchChunks()) throw new Error("Eligible chunks changed after manifest verification");
     const { model: name, digest, dimensions } = chunkManifest.embedding;
     const model = storageModel(name, digest);
-    const before = auditEmbeddingRows(eligible, await this.repository.readRows(scope), model);
+    let before = auditEmbeddingRows(eligible, await this.repository.readRows(scope), model);
     let embedding: EmbeddingService | undefined;
-    let generated = 0, inserted = 0;
+    let generated = 0, inserted = 0, reused = 0;
     if (!options.verifyOnly) {
       if (Object.values(before.errors).some(count => count > 0)) {
         throw new Error("Conflicting existing embeddings: " + JSON.stringify(before.errors));
       }
       if (!before.complete) {
         try {
-          await access(path.resolve(".data", "embeddings", chunkManifest.revision, emailId, "manifest.json"));
+          await access(artifactPath("embeddings", chunkManifest.revision, emailId, "manifest.json"));
           throw new Error("Embedding manifest exists without complete committed vectors");
         } catch (error) {
           if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
         }
+        if (options.reusePrimary) {
+          options.signal?.throwIfAborted();
+          reused = await this.repository.reusePrimaryVectors(scope, model);
+          before = auditEmbeddingRows(eligible, await this.repository.readRows(scope), model);
+          if (Object.values(before.errors).some(count => count > 0)) throw new Error("Reused embeddings failed integrity checks");
+        }
+      }
+      if (!before.complete) {
         options.signal?.throwIfAborted();
         embedding = new EmbeddingService(new OllamaClient({ ...ollamaConfig, batchSize: options.batchSize }));
         const identity = await embedding.identity(options.signal);
@@ -105,7 +118,7 @@ export class EmbeddingIndexingService {
     options.signal?.throwIfAborted();
     const manifestPath = audit.complete ? await checkManifest(emailId, manifest, !options.verifyOnly) : null;
     const loaded = embedding ? await embedding.client.running().catch(() => null) : null;
-    return { schema, ...manifest, manifestPath, existingVerified: before.verified.size, generated, inserted,
+    return { schema, ...manifest, manifestPath, existingVerified: before.verified.size, generated, inserted, reused,
       batchSize: options.batchSize, ollama: embedding?.client.stats ?? { requests: 0, errors: 0, retries: 0 },
       loaded, elapsedMs: Math.round(performance.now() - started) };
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chunkingConfig } from "../src/config/chunking";
+import { chunkingConfig, supplementalChunkRevision } from "../src/config/chunking";
 import { AnswerReadinessService } from "../src/services/answer-readiness.service";
 import type { EmbeddingIndexingService } from "../src/services/embedding-indexing.service";
 
@@ -26,7 +26,15 @@ describe("answer pipeline handoff", () => {
       status: "READY", documentId: docId, verifiedEmbeddings: 8, marked: true,
     });
     expect(run).toHaveBeenCalledExactlyOnceWith(emailId, { verifyOnly: true, batchSize: 8 });
-    expect(markReady).toHaveBeenCalledExactlyOnceWith(emailId, "job", "STORED", docId);
+    expect(markReady).toHaveBeenCalledExactlyOnceWith(emailId, "job", "STORED", docId, chunkingConfig.revision);
+  });
+
+  it("accepts a verified supplemental revision for the same document", async () => {
+    const { service, run, markReady } = setup();
+    const revision = supplementalChunkRevision("a".repeat(64));
+    run.mockResolvedValueOnce({ ...verified, revision });
+    await expect(service.inspect(emailId, { markReady: true })).resolves.toMatchObject({ status: "READY", chunkRevision: revision });
+    expect(markReady).toHaveBeenCalledWith(emailId, "job", "STORED", docId, revision);
   });
 
   it("leaves missing artifacts pending and skips unsafe or unrelated jobs", async () => {

@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { artifactPath } from "../config/workspace-profile";
 import { prisma } from "../config/database";
 import { pdfRenderConfig } from "../config/pdf-render";
 import { FINANCIAL_BASELINE_REVISION } from "../config/financial";
@@ -129,7 +130,7 @@ export class TableReconciliationService {
 
   async reconcile(emailId: string, pages: number[]) {
     const states = await this.readPages(emailId, pages);
-    const directory = path.resolve(".data", "table-reconciliation", emailId + "-" + pages.join("-"));
+    const directory = artifactPath("table-reconciliation", emailId + "-" + pages.join("-"));
     const images = path.join(directory, "images");
     await mkdir(images, { recursive: true });
     const uncertainty = await prisma.sourceUnit.findMany({
@@ -147,7 +148,7 @@ export class TableReconciliationService {
       let imageIssue: string | null = null;
       try {
         const filename = page.original.originalImageSha256 + ".png";
-        const original = await readFile(path.resolve(".data", "targeted-table-recovery", filename));
+        const original = await readFile(artifactPath("targeted-table-recovery", filename));
         if (recoveryHash(original) !== page.original.originalImageSha256) throw new Error("Original image hash mismatch");
         originalImage = await storeImage(images, filename, original);
       } catch (error) {

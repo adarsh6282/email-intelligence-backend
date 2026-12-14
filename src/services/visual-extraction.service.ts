@@ -45,7 +45,8 @@ export class VisualExtractionService {
   async extractPage(
     emailId: string,
     pageNumber: number,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    requirePictures = false
   ) {
 
     // 1. Validate physical page number
@@ -226,6 +227,9 @@ export class VisualExtractionService {
       // 10. Retrieve picture metadata
 
       const pictures = result.document.json_content.pictures as ChartPicture[];
+      if (requirePictures && (!Array.isArray(pictures) || !pictures.length)) {
+        throw new Error(`No visual objects were returned for physical page ${pageNumber}`);
+      }
 
       const charts = pictures.filter((picture:any) => {
         const data =

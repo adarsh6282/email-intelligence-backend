@@ -4,7 +4,7 @@ import { Prisma } from "../generated/prisma/client";
 import { chunkingConfig } from "../config/chunking";
 import { auditEmbeddingRows, documentEmbeddingTask, type EmbeddingRow } from "../utils/embedding-integrity";
 
-export interface EmbeddingScope { emailId: string; documentId: string }
+export interface EmbeddingScope { emailId: string; documentId: string; revision?: string }
 export interface IndexableChunk { id: string; chunkKey: string; content: string; contentSha256: string }
 type ReadDb = Pick<Prisma.TransactionClient, "$queryRaw">;
 
@@ -30,7 +30,7 @@ export class EmbeddingRepository {
 
   async listChunks(scope: EmbeddingScope) {
     return prisma.chunk.findMany({
-      where: { documentId: scope.documentId, revision: chunkingConfig.revision,
+      where: { documentId: scope.documentId, revision: scope.revision ?? chunkingConfig.revision,
         document: { attachment: { emailId: scope.emailId } } },
       orderBy: { ordinal: "asc" }, select: { id: true, chunkKey: true, content: true, contentSha256: true },
     });
@@ -44,7 +44,7 @@ export class EmbeddingRepository {
       FROM "ChunkEmbedding" e JOIN "Chunk" c ON c.id = e."chunkId"
       JOIN "Document" d ON d.id = c."documentId" JOIN "Attachment" a ON a.id = d."attachmentId"
       WHERE a."emailId" = ${scope.emailId}::uuid AND d.id = ${scope.documentId}::uuid
-        AND c.revision = ${chunkingConfig.revision}
+        AND c.revision = ${scope.revision ?? chunkingConfig.revision}
         ${ids ? Prisma.sql`AND c.id IN (${Prisma.join(ids.map(id => Prisma.sql`${id}::uuid`))})` : Prisma.empty}
     `);
   }
@@ -59,7 +59,7 @@ export class EmbeddingRepository {
         SELECT c.id, c."chunkKey", c."contentSha256" FROM "Chunk" c
         JOIN "Document" d ON d.id = c."documentId" JOIN "Attachment" a ON a.id = d."attachmentId"
         WHERE a."emailId" = ${scope.emailId}::uuid AND d.id = ${scope.documentId}::uuid
-          AND c.revision = ${chunkingConfig.revision}
+          AND c.revision = ${scope.revision ?? chunkingConfig.revision}
           AND c."contentSha256" = encode(sha256(convert_to(c.content, 'UTF8')), 'hex')
           AND c.id IN (${Prisma.join(ids.map(id => Prisma.sql`${id}::uuid`))}) FOR SHARE OF c
       `;
@@ -83,5 +83,29 @@ export class EmbeddingRepository {
     const committed = auditEmbeddingRows(expected, await this.readRows(scope, prisma, ids), model);
     if (!committed.complete) throw new Error("Committed embedding batch failed read-back");
     return inserted;
+  }
+
+  async reusePrimaryVectors(scope: EmbeddingScope, model: string) {
+    if (!scope.revision || scope.revision === chunkingConfig.revision) throw new Error("Expected a supplemental chunk revision");
+    return prisma.$executeRaw`
+      INSERT INTO "ChunkEmbedding" (id, "chunkId", model, dimensions, "taskType", "contentSha256", "vectorSha256", embedding)
+      SELECT gen_random_uuid(), dest.id, source.model, source.dimensions, source."taskType",
+        dest."contentSha256", source."vectorSha256", source.embedding
+      FROM "Chunk" dest JOIN "Document" d ON d.id = dest."documentId"
+      JOIN "Attachment" a ON a.id = d."attachmentId"
+      JOIN LATERAL (
+        SELECT e.* FROM "Chunk" orig JOIN "ChunkEmbedding" e ON e."chunkId" = orig.id
+        WHERE orig."documentId" = dest."documentId" AND orig.revision = ${chunkingConfig.revision}
+          AND orig."contentSha256" = dest."contentSha256" AND orig.content = dest.content
+          AND e."contentSha256" = dest."contentSha256" AND e.model = ${model}
+          AND e.dimensions = ${chunkingConfig.dimensions} AND e."taskType" = ${documentEmbeddingTask}
+          AND encode(sha256(vector_send(e.embedding)), 'hex') = e."vectorSha256"
+          AND abs(vector_norm(e.embedding) - 1) <= 0.001
+        ORDER BY orig.ordinal, orig.id LIMIT 1
+      ) source ON true
+      WHERE dest."documentId" = ${scope.documentId}::uuid AND a."emailId" = ${scope.emailId}::uuid
+        AND dest.revision = ${scope.revision} AND encode(sha256(convert_to(dest.content, 'UTF8')), 'hex') = dest."contentSha256"
+      ON CONFLICT ("chunkId", model, "taskType") DO NOTHING
+    `;
   }
 }

@@ -25,7 +25,7 @@ async function main() {
     const english = await lexical.search(query, { config: "english", limit: 20, explain: true });
     const simple = await lexical.search(query, { config: "simple", limit: 20, explain: true });
     const start = performance.now();
-    const neighbors = await vector.search(scope, query, 20);
+    const neighbors = await vector.search({ ...scope, revision: index.revision }, query, 20);
     const vectorWallMs = performance.now() - start;
     const comparisons = { english: compareIndependentRanks(english.results, neighbors),
       simple: compareIndependentRanks(simple.results, neighbors) };

@@ -1,6 +1,8 @@
 import { Client } from "pg";
 import { prisma } from "../config/database";
-import { chunkingConfig } from "../config/chunking";
+import { chunkingConfig, supplementalCheckpoint } from "../config/chunking";
+import { databaseUrl } from "../config/workspace-profile";
+import { workspaceWriteLock } from "../config/workspace-write-lease";
 import { preparationStates, type DocumentProcessingService } from "./document-processing.service";
 import { PipelineArtifactsService } from "./pipeline-artifacts.service";
 import { AnswerReadinessService } from "./answer-readiness.service";
@@ -44,7 +46,7 @@ export async function prepareDocument(emailId: string, stages: Artifacts,
 }
 
 export async function withPipelineLease<T>(emailId: string, parent: AbortSignal | undefined, work: (signal: AbortSignal) => Promise<T>) {
-  const connection = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000, query_timeout: 5000 });
+  const connection = new Client({ connectionString: databaseUrl(), connectionTimeoutMillis: 5000, query_timeout: 5000 });
   const lost = new AbortController();
   connection.on("error", error => lost.abort(error));
   connection.on("end", () => lost.abort());
@@ -53,7 +55,9 @@ export async function withPipelineLease<T>(emailId: string, parent: AbortSignal 
     signal.throwIfAborted();
     await connection.connect();
     const { rows } = await connection.query<{ locked: boolean }>(
-      "SELECT pg_try_advisory_lock(hashtextextended($1, 0)) AS locked", ["document-pipeline:" + emailId]);
+      "SELECT CASE WHEN pg_try_advisory_lock_shared(hashtextextended($2, 0)) " +
+      "THEN pg_try_advisory_lock(hashtextextended($1, 0)) ELSE false END AS locked",
+      ["document-pipeline:" + emailId, workspaceWriteLock]);
     if (!rows[0]?.locked) throw new PipelineBusy("An active worker holds the document pipeline lease");
     signal.throwIfAborted();
     return await work(signal);
@@ -69,6 +73,7 @@ export class DocumentPipelineService {
   run(emailId: string, queueJobId: string, parent?: AbortSignal) {
     return withPipelineLease(emailId, parent, async signal => {
       const job = await prisma.processingJob.findUniqueOrThrow({ where: { emailId } });
+      if (job.error === supplementalCheckpoint) throw new Error("Resume the supplemental evidence command for this document");
       if (job.queueJobId !== queueJobId) throw new Error("Pipeline job identity mismatch");
       const where = { emailId, queueJobId };
       // An explicit resume can reopen a failed preparation after its last committed checkpoint.

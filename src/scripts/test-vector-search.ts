@@ -19,7 +19,7 @@ async function main() {
   }
   const index = await new EmbeddingIndexingService().run(emailId, { verifyOnly: true, batchSize: 8 });
   if (!index.manifestPath || !index.coverage.complete) throw new Error("No verified complete embedding index");
-  const scope = { emailId, documentId: index.documentId };
+  const scope = { emailId, documentId: index.documentId, revision: index.revision };
   const embedding = new EmbeddingService();
   if ((await embedding.identity()).storageIdentity !== index.model) {
     throw new Error("Installed query embedding model differs from the verified index");

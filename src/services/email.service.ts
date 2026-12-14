@@ -3,13 +3,18 @@ import fs from "node:fs/promises";
 import { EMAILS_DIR, INCOMING_DIR } from "../config/storage";
 import { calculateSHA256 } from "../utils/hash";
 import { EmailRepository } from "../repositories/email.repository";
+import { withWorkspaceWriteLease } from "../config/workspace-write-lease";
 
 export class EmailService {
   constructor(
     private readonly emailRepository: EmailRepository
   ) {}
 
-  async uploadEmail(file: Express.Multer.File) {
+  uploadEmail(file: Express.Multer.File) {
+    return withWorkspaceWriteLease(false, signal => this.preserveAndRegister(file, signal));
+  }
+
+  private async preserveAndRegister(file: Express.Multer.File, signal: AbortSignal) {
     const incomingPath = path.resolve(file.path);
 
     // 1. Verify the file is inside incoming directory
@@ -38,6 +43,7 @@ export class EmailService {
     const finalPath = path.join(EMAILS_DIR, filename);
 
     // 4. Preserve the file without overwriting existing files
+    signal.throwIfAborted();
     try {
       await fs.link(incomingPath, finalPath);
     } catch (error) {
@@ -65,6 +71,7 @@ export class EmailService {
     }
 
     // 6. Save metadata using repository
+    signal.throwIfAborted();
     const result = await this.emailRepository.createEmail({
       sha256,
       byteLength: storedStats.size,

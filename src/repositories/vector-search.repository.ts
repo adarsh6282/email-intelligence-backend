@@ -28,7 +28,7 @@ export function vectorSearchSql(scope: EmbeddingScope, vector: string, identity:
       1 - (e.embedding <=> ${vector}::vector) AS similarity
     FROM "ChunkEmbedding" e JOIN "Chunk" c ON c.id = e."chunkId"
     JOIN "Document" d ON d.id = c."documentId" JOIN "Attachment" a ON a.id = d."attachmentId"
-    WHERE a."emailId" = ${scope.emailId}::uuid AND d.id = ${scope.documentId}::uuid AND c.revision = ${chunkingConfig.revision}
+    WHERE a."emailId" = ${scope.emailId}::uuid AND d.id = ${scope.documentId}::uuid AND c.revision = ${scope.revision ?? chunkingConfig.revision}
       AND e.model = ${identity.storageIdentity} AND e.dimensions = ${identity.dimensions}::int
       AND e."taskType" = 'RETRIEVAL_DOCUMENT' AND e."contentSha256" = c."contentSha256"
       AND c."contentSha256" = encode(sha256(convert_to(c.content, 'UTF8')), 'hex')

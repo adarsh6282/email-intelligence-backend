@@ -1,8 +1,9 @@
 import "dotenv/config";
 import path from "node:path";
 import fs from "node:fs";
+import { e2eRoot, workspaceProfile } from "./workspace-profile";
 
-const quarantineDir = process.env.QUARANTINE_DIR;
+const quarantineDir = workspaceProfile === "e2e" ? path.join(e2eRoot, "quarantine") : process.env.QUARANTINE_DIR;
 
 if (!quarantineDir) {
   throw new Error("QUARANTINE_DIR is missing");

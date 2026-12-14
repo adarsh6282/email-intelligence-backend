@@ -14,27 +14,27 @@ export function verifyChunkPayloads(expected: ChunkInput[], actual: ChunkInput[]
 }
 
 export class ChunkRepository {
-  readCommittedRows(documentId: string) {
+  readCommittedRows(documentId: string, revision: string = chunkingConfig.revision) {
     return prisma.chunk.findMany({
-      where: { documentId, revision: chunkingConfig.revision }, orderBy: { ordinal: "asc" },
+      where: { documentId, revision }, orderBy: { ordinal: "asc" },
     });
   }
 
-  async readCommitted(documentId: string) {
-    const rows = await this.readCommittedRows(documentId);
+  async readCommitted(documentId: string, revision?: string) {
+    const rows = await this.readCommittedRows(documentId, revision);
     return rows.map(payload);
   }
 
-  async saveChunks(documentId: string, chunks: ChunkInput[]) {
+  async saveChunks(documentId: string, chunks: ChunkInput[], revision: string = chunkingConfig.revision) {
     if (!chunks.length || new Set(chunks.map(chunk => chunk.chunkKey)).size !== chunks.length) {
       throw new Error("Expected a nonempty chunk set with unique keys");
     }
     chunks.forEach((chunk, index) => {
-      validateChunkIdentity(chunk, documentId);
+      validateChunkIdentity(chunk, documentId, revision);
       if (chunk.ordinal !== index + 1) throw new Error("Chunk ordinal coverage is incomplete");
     });
     const inserted = await prisma.$transaction(async tx => {
-      const where = { documentId, revision: chunkingConfig.revision };
+      const where = { documentId, revision };
       const existing = await tx.chunk.findMany({ where });
       if (existing.length) {
         verifyChunkPayloads(chunks, existing.map(payload));
@@ -48,7 +48,7 @@ export class ChunkRepository {
       verifyChunkPayloads(chunks, (await tx.chunk.findMany({ where })).map(payload));
       return count;
     }, { timeout: 120_000 });
-    const committed = await this.readCommitted(documentId);
+    const committed = await this.readCommitted(documentId, revision);
     verifyChunkPayloads(chunks, committed);
     return { inserted, totalChunks: committed.length };
   }

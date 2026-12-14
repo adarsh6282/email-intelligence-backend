@@ -138,6 +138,7 @@ export function buildAnswerAtoms(scope: AnswerDocument, result: RerankedAnswerEv
   const byRequirement = currentThreadAtoms(scope, result, sources);
   for (const candidate of result.selected) {
     const { hit } = candidate;
+    if (hit.evidence?.strategy === "review-only-ocr-recovery") continue;
     if (hit.documentId !== scope.documentId || hit.evidence?.documentSha256 !== scope.sourceSha256 ||
         hit.revision !== result.original.chunkRevision || hit.financialRevision !== result.original.financialRevision) continue;
     const linked = hit.sourceUnitIds.flatMap(id => {

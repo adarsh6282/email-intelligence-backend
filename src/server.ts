@@ -10,7 +10,9 @@ import { errorHandler } from "./middlewares/error.middlware";
 
 const app = express();
 
-const PORT = Number(process.env.PORT) || 3000;
+const managed = Boolean(process.send) && process.env.PORT === "0";
+const port = managed ? 0 : Number(process.env.PORT) || 3000;
+if (managed) process.on("disconnect", () => process.exit(0));
 
 app.use(
   cors({
@@ -49,8 +51,11 @@ const startServer = async () => {
 
     await initializeQueue();
 
-    app.listen(PORT, "127.0.0.1", () => {
-      console.log(`Server running on port ${PORT}`);
+    const server = app.listen(port, "127.0.0.1", () => {
+      const address = server.address();
+      if (!address || typeof address === "string") return;
+      console.log(`Server running on port ${address.port}`);
+      if (managed) process.send?.({ type: "workspace-ready", port: address.port });
     });
   } catch (error) {
     console.error("Server startup failed:", error);

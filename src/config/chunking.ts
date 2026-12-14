@@ -8,3 +8,10 @@ export const chunkingConfig = {
 
   similarityThreshold: 0.78,
 } as const;
+
+export const supplementalCheckpoint = "SUPPLEMENTAL_EVIDENCE_PENDING";
+export const supplementalChunkRevision = (hash: string) => `${chunkingConfig.revision}-supplemental-v1-${hash}`;
+export function isSupplementalChunkRevision(revision: string) {
+  const hash = revision.slice(-64);
+  return /^[a-f0-9]{64}$/.test(hash) && revision === supplementalChunkRevision(hash);
+}

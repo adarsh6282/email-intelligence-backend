@@ -3,6 +3,7 @@ import { lstat } from "node:fs/promises";
 
 import { prisma } from "../config/database";
 import { QUARANTINE_DIR } from "../config/storage";
+import { originalObjectKey } from "../config/s3";
 import { S3Service } from "./s3.service";
 
 export class EmailStorageService {
@@ -110,7 +111,7 @@ export class EmailStorageService {
           file.localKey
         );
 
-        const key = `originals/${file.localKey}`;
+        const key = originalObjectKey(file.localKey);
 
         console.log("Uploading:", key);
 

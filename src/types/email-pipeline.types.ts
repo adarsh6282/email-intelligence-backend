@@ -11,6 +11,7 @@ export interface ProcessingProgress {
   generatedChunks: number;
   indexedChunks: number;
   reviewIssueCount: number | null;
+  validationStatus: "BLOCKED" | "REVIEW_REQUIRED" | "CHECKS_PASSED" | null;
   retrievalEligible: boolean;
   error: { code: string; message: string } | null;
   createdAt: Date;
@@ -28,6 +29,8 @@ export interface EmailListItem {
 }
 
 export interface EmailDetails extends EmailListItem {
+  recipients: string | null;
+  bodyText: string | null;
   attachments: { id: string; filename: string | null; mediaType: string | null;
     document: { id: string; totalPages: number; filename: string | null; sourceSha256: string } | null }[];
 }

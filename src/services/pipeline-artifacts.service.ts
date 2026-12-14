@@ -1,9 +1,9 @@
 import { prisma } from "../config/database";
 import { access } from "node:fs/promises";
-import path from "node:path";
 import { chunkingConfig } from "../config/chunking";
-import { S3_BUCKET } from "../config/s3";
+import { originalObjectKey, S3_BUCKET } from "../config/s3";
 import { doclingConfig } from "../config/docling";
+import { artifactPath } from "../config/workspace-profile";
 import { DocumentRepository } from "../repositories/document.repository";
 import { ExtractionRepository } from "../repositories/extraction.repository";
 import { SourceUnitRepository } from "../repositories/source-unit.repository";
@@ -33,6 +33,8 @@ import { assertDigest, EmbeddingIndexingService } from "./embedding-indexing.ser
 import { EmbeddingService } from "./embedding.service";
 import { SemanticReconstructionService } from "./semantic-reconstruction.service";
 import type { TableStructure } from "../types/semantic-reconstruction.types";
+import type { ChunkInput } from "../types/chunking.types";
+import { eligibleRecovery } from "./supplemental-evidence";
 
 interface PipelineDocument { id: string; sourceSha256: string; totalPages: number }
 
@@ -55,7 +57,7 @@ export class PipelineArtifactsService {
       if (receipt?.outcome !== "CLEAN" || receipt.scannedHash !== file.sha256) throw new Error("Missing matching clean scan receipt");
       const key = file.id === email.fileId ? "emails/" + file.sha256 + ".eml" : "attachments/" + file.sha256 + ".bin";
       if (!/^[a-f0-9]{64}$/.test(file.sha256) || file.localKey !== key || file.s3Bucket !== S3_BUCKET ||
-          file.s3Key !== "originals/" + key || !file.s3Version || file.s3Version === "null") {
+          file.s3Key !== originalObjectKey(key) || !file.s3Version || file.s3Version === "null") {
         throw new Error("Storage does not identify a versioned and scanned file");
       }
     }
@@ -122,16 +124,28 @@ export class PipelineArtifactsService {
     if (result.documentId !== document.id || result.checkedPages !== document.totalPages) throw new Error("Incomplete extraction quality assessment");
   }
 
-  async visualsAndRecovery(emailId: string, document: PipelineDocument, signal: AbortSignal) {
-    const visualEnabled = process.env.PIPELINE_VISUAL_EXTRACTION === "true";
-    const recoveryEnabled = process.env.PIPELINE_PAGE_RECOVERY === "true";
+  async visualsAndRecovery(emailId: string, document: PipelineDocument, signal: AbortSignal,
+    options?: { maxRecoveryPages: number; maxVisualPages: number }) {
+    const visualEnabled = Boolean(options) || process.env.PIPELINE_VISUAL_EXTRACTION === "true";
+    const recoveryEnabled = Boolean(options) || process.env.PIPELINE_PAGE_RECOVERY === "true";
     if (!visualEnabled && !recoveryEnabled) return;
     const pages = await prisma.documentPage.findMany({ where: { documentId: document.id }, orderBy: { pageNumber: "asc" },
       select: { id: true, pageNumber: true, qualityReport: true, extractionBatch: { select: { rawSha256: true } } } });
     const picturePages = new Set((await prisma.sourceUnit.findMany({ where: { type: "PICTURE", batch: { documentId: document.id } },
       select: { pageNumbers: true } })).flatMap(unit => unit.pageNumbers));
-    const visual = new VisualExtractionService(this.pdf, this.docling);
-    const recovery = new PageRecoveryService(this.pdf, new PageRenderService(), new ImagePreprocessingService(), this.docling);
+    if (options && picturePages.size > options.maxVisualPages) throw new Error(`Visual coverage exceeds the bound of ${options.maxVisualPages} pages`);
+    let verifiedPdf: ReturnType<PdfSourceService["getPdf"]> | undefined;
+    const pdf: PdfSourceService = options ? { getPdf: async requestedEmail => {
+      if (requestedEmail !== emailId) throw new Error("Supplemental PDF is outside the requested email");
+      return verifiedPdf ??= this.pdf.getPdf(emailId);
+    } } : this.pdf;
+    const visual = new VisualExtractionService(pdf, this.docling);
+    const recovery = new PageRecoveryService(pdf, new PageRenderService(), new ImagePreprocessingService(), this.docling);
+    const recoveryPages = new Set(pages.filter(page => eligibleRecovery(
+      (page.qualityReport as { reasons?: string[] } | null)?.reasons)).map(page => page.pageNumber));
+    if (options && recoveryPages.size > options.maxRecoveryPages) {
+      throw new Error(`Recovery would exceed its bound of ${options.maxRecoveryPages} pages (${recoveryPages.size} eligible)`);
+    }
     for (const page of pages) {
       signal.throwIfAborted();
       if (visualEnabled && picturePages.has(page.pageNumber)) {
@@ -139,18 +153,18 @@ export class PipelineArtifactsService {
         const existing = await prisma.pageVisualExtraction.findMany({ where: { ...where, status: "COMPLETE" } });
         if (existing.length) {
           if (existing.length !== 1 || existing.some(row => !row.rawJson || sha256(row.rawJson) !== row.rawSha256 ||
-              row.sourceSha256 !== document.sourceSha256 || row.primarySha256 !== page.extractionBatch?.rawSha256)) {
+              row.sourceSha256 !== document.sourceSha256 || row.primarySha256 !== page.extractionBatch?.rawSha256 ||
+              (options && row.pictureCount < 1))) {
             throw new Error("Conflicting visual checkpoint");
           }
         } else {
           await prisma.pageVisualExtraction.updateMany({ where: { ...where, status: "PROCESSING" }, data: { status: "FAILED", error: "Interrupted visual extraction" } });
-          await visual.extractPage(emailId, page.pageNumber, signal);
+          await visual.extractPage(emailId, page.pageNumber, signal, Boolean(options));
         }
       }
       signal.throwIfAborted();
-      const report = page.qualityReport as { reasons?: string[] } | null;
-      if (recoveryEnabled && report?.reasons?.some(reason => ["NO_EXTRACTED_CONTENT", "LOW_TEXT_CONTENT", "ROTATED_PAGE_REVIEW"].includes(reason))) {
-        const where = { pageId: page.id, metadata: { path: ["version"], equals: "recovery-v1" } };
+      if (recoveryEnabled && recoveryPages.has(page.pageNumber)) {
+        const where = { pageId: page.id, ...(options ? { rotation: 0 } : {}), metadata: { path: ["version"], equals: "recovery-v1" } };
         const existing = await prisma.pageRecovery.findMany({ where: { ...where, status: "COMPLETE" } });
         if (existing.length) {
           for (const row of existing) {
@@ -219,9 +233,10 @@ export class PipelineArtifactsService {
     return report;
   }
 
-  async chunks(emailId: string, report: ValidationReport, signal: AbortSignal) {
+  async chunks(emailId: string, report: ValidationReport, signal: AbortSignal, primaryChunks?: ChunkInput[]) {
     const chunks = new ChunkRepository();
-    const committed = await chunks.readCommitted(report.documentId);
+    const revision = report.chunkRevision ?? chunkingConfig.revision;
+    const committed = await chunks.readCommitted(report.documentId, revision);
     if (committed.length) {
       const verified = await verifyChunkCoverage(emailId, report, committed);
       try { await verifyChunkManifest(emailId, verified); }
@@ -233,7 +248,7 @@ export class PipelineArtifactsService {
       return;
     }
     try {
-      await access(path.resolve(".data", "chunks", chunkingConfig.revision, emailId, "manifest.json"));
+      await access(artifactPath("chunks", revision, emailId, "manifest.json"));
       throw new Error("Chunk manifest exists without its committed rows");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
@@ -241,12 +256,13 @@ export class PipelineArtifactsService {
     const embedding = new EmbeddingService();
     const identity = await embedding.identity(signal);
     const { version } = await embedding.client.version(signal);
-    const generated = await new ChunkingService(embedding).createChunks(emailId, { missingVisualPages: missingVisualPages(report), signal });
+    const generated = await new ChunkingService(embedding).createChunks(emailId, { missingVisualPages: missingVisualPages(report), signal,
+      report, primaryChunks });
     await assertDigest(embedding.client, identity.model, identity.digest, signal);
     const expected = await verifyChunkCoverage(emailId, report, generated);
     signal.throwIfAborted();
-    await chunks.saveChunks(report.documentId, generated);
-    const stored = await verifyChunkCoverage(emailId, report, await chunks.readCommitted(report.documentId));
+    await chunks.saveChunks(report.documentId, generated, revision);
+    const stored = await verifyChunkCoverage(emailId, report, await chunks.readCommitted(report.documentId, revision));
     if (stored.outputHash !== expected.outputHash) throw new Error("Persisted chunk revision differs");
     await verifyChunkManifest(emailId, stored, { publish: true, ollamaVersion: version });
   }

@@ -2,4 +2,5 @@ node_modules/
 dist/
 .env
 .data/
+.e2e/
 storage/

@@ -11,6 +11,7 @@ import { initializeStorage } from "../config/storage";
 import { createDocumentPipeline } from "../dependencyHandlers/document-pipeline.dependency";
 import { preparationStates } from "../services/document-processing.service";
 import { PipelineBusy, withPipelineLease } from "../services/document-pipeline.service";
+import { supplementalCheckpoint } from "../config/chunking";
 
 interface DocumentJobData {
   emailId: string;
@@ -58,7 +59,8 @@ const startWorker = async () => {
               data: { status: "FAILED", error: "S3 transfer failed" } }),
             prisma.processingJob.updateMany({ where: { ...identity, status: { in: ["QUEUED", "SCANNING"] } },
               data: { status: "FAILED", error: "Document processing failed" } }),
-            prisma.processingJob.updateMany({ where: { ...identity, status: { in: preparing } }, data: { status: "FAILED" } }),
+            prisma.processingJob.updateMany({ where: { ...identity, status: { in: preparing },
+              OR: [{ error: null }, { error: { not: supplementalCheckpoint } }] }, data: { status: "FAILED" } }),
           ]);
         });
       } catch (error) {

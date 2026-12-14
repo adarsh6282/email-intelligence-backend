@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 
 import { prisma } from "../config/database";
+import { chunkingConfig, supplementalChunkRevision } from "../config/chunking";
+import { doclingConfig } from "../config/docling";
+import { committedChunkRevision, inspectRecoveries } from "./supplemental-evidence";
 
 import {
   ExtractionRepository,
@@ -28,7 +31,7 @@ export class ValidationService {
     new ExtractionRepository();
 
   async validateDocument(
-    emailId: string
+    emailId: string, options: { supplemental?: boolean } = {}
   ): Promise<ValidationReport> {
 
     const issues: ValidationIssue[] = [];
@@ -48,6 +51,12 @@ export class ValidationService {
     }
 
     const document = documents[0]!;
+    const previous = await prisma.validationRun.findFirst({
+      where: { documentId: document.id, revision: VALIDATION_REVISION },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { reportJson: true, reportSha256: true },
+    });
+    const active = committedChunkRevision(previous, document.id, document.sourceSha256);
+    const supplemental = options.supplemental || active !== chunkingConfig.revision;
 
     // 2. Retrieve physical pages
 
@@ -319,6 +328,7 @@ export class ValidationService {
     const visuals =
       await prisma.pageVisualExtraction.findMany({
         where: {
+          ...(supplemental ? { modelPreset: doclingConfig.chartPreset, revision: doclingConfig.visualRevision } : {}),
           page: {
             documentId: document.id,
           },
@@ -339,6 +349,7 @@ export class ValidationService {
       });
 
     const verifiedVisualPageIds = new Set<string>();
+    const visualIdentity: [string, string][] = [];
 
     for (const visual of visuals) {
 
@@ -375,6 +386,7 @@ export class ValidationService {
       verifiedVisualPageIds.add(
         visual.pageId
       );
+      visualIdentity.push([visual.id, visual.rawSha256!]);
 
       if (visual.needsReview) {
 
@@ -495,6 +507,18 @@ export class ValidationService {
       }
     }
 
+    let supplementalFields: Pick<ValidationReport, "chunkRevision" | "recoveryEvidence"> = {};
+    if (supplemental) {
+      const recovery = await inspectRecoveries(document.id, document.sourceSha256);
+      const revision = supplementalChunkRevision(hash(JSON.stringify({ visuals: visualIdentity, recoveries: recovery.accepted })));
+      if (!options.supplemental && active !== revision) throw new Error("Supplemental evidence changed before retrieval activation");
+      supplementalFields = { chunkRevision: revision, recoveryEvidence: recovery.accepted };
+      for (const entry of recovery.accepted) issues.push({ severity: "REVIEW", code: "OCR_RECOVERY_REVIEW",
+        message: "Recovered OCR text is supplementary and requires review", pageNumber: entry.page, sourceId: entry.id });
+      for (const entry of recovery.rejected) issues.push({ severity: "REVIEW", code: "OCR_RECOVERY_NOT_ACCEPTED",
+        message: "Recovery did not meet source integrity and text coverage checks", pageNumber: entry.page, sourceId: entry.id });
+    }
+
     // 12. Generate validation result
 
     const blockingCount = issues.filter(
@@ -517,6 +541,7 @@ export class ValidationService {
       ? financialCells.filter(cell => policy(cell).normalizedMonetaryCandidate !== null).length : 0;
 
     return {
+      ...supplementalFields,
       documentId: document.id,
 
       sourceSha256: document.sourceSha256,

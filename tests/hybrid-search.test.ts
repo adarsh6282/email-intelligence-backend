@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chunkingConfig } from "../src/config/chunking";
+import { chunkingConfig, supplementalChunkRevision } from "../src/config/chunking";
 import { presentSearchRow, VectorSearchRepository } from "../src/repositories/vector-search.repository";
 import { HybridSearchService } from "../src/services/hybrid-search.service";
 import type { KeywordSearchService } from "../src/services/keyword-search.service";
@@ -60,7 +60,7 @@ describe("hybrid search using mock channels", () => {
     const { service, search, vector, assertEvidence, manifest } = setup();
     const result = await service.search(scope, "expenditure", { finalTopK: 1, vectorTopK: 4, keywordTopK: 5 });
     expect(search).toHaveBeenCalledWith("expenditure", { config: "simple", limit: 5 });
-    expect(vector).toHaveBeenCalledExactlyOnceWith(scope, "expenditure", 4, undefined, manifest.embedding);
+    expect(vector).toHaveBeenCalledExactlyOnceWith({ ...scope, revision }, "expenditure", 4, undefined, manifest.embedding);
     expect(assertEvidence).toHaveBeenCalledTimes(2);
     expect(result.diagnostics).toMatchObject({ vectorCandidateCount: 2, keywordCandidateCount: 2, keywordMatchCount: 2,
       mergedCandidateCount: 3, overlap: 1, bothChannelsContributed: true, finalResultCount: 1, reviewResultCount: 1,
@@ -74,6 +74,19 @@ describe("hybrid search using mock channels", () => {
         contextUnitIds: ["context"], reviewReasons: ["Unconfirmed table continuation"], calculationStatus: "RESTRICTED",
         verifiedCalculationInput: false }],
     });
+  });
+
+  it("uses the activated supplemental edition for both channels and rejects prior edition hits", async () => {
+    const { service, search, vector, manifest } = setup();
+    const active = supplementalChunkRevision("f".repeat(64));
+    manifest.revision = active;
+    search.mockResolvedValue(keywordResponse([{ ...keywordHit("shared"), revision: active }]));
+    vector.mockResolvedValueOnce([{ ...vectorHit("shared"), revision: active }]);
+    const answer = await service.search(scope, "expenditure");
+    expect(answer.chunkRevision).toBe(active);
+    expect(vector.mock.calls[0]?.[0]).toEqual({ ...scope, revision: active });
+    vector.mockResolvedValueOnce([vectorHit("shared")]);
+    await expect(service.search(scope, "expenditure")).rejects.toThrow("out-of-scope or stale");
   });
 
   it("reuses document verification and starts both retrieval channels before either completes", async () => {

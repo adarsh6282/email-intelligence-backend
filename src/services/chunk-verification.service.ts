@@ -4,6 +4,7 @@ import path from "node:path";
 import { prisma } from "../config/database";
 import { chunkingConfig } from "../config/chunking";
 import { doclingConfig } from "../config/docling";
+import { artifactPath } from "../config/workspace-profile";
 import type { ChunkInput } from "../types/chunking.types";
 import type { ValidationReport } from "../types/validation.types";
 import { validateChunkIdentity } from "../utils/chunk-integrity";
@@ -22,6 +23,9 @@ export async function verifyChunkCoverage(emailId: string, report: ValidationRep
   captureSources?: (sources: readonly NumericSourceUnit[]) => void) {
   if (!report.retrievalEligible || !chunks.length) throw new Error("No eligible complete Ollama chunk set");
   const documentId = report.documentId;
+  const revision = report.chunkRevision ?? chunkingConfig.revision;
+  const recovered = new Map((report.recoveryEvidence ?? []).map(entry => [entry.id, entry]));
+  const recoveryBodies = new Map<string, { start: number; end: number; text: string }[]>();
   const selection = await new FinancialV6Service().selectForDocument(emailId, documentId, report.sourceSha256);
   if (!selection.revision || selection.documentFinancialHash !== report.financialRevisionHash) {
     throw new Error("Financial V6 verification changed before chunk read-back");
@@ -52,7 +56,7 @@ export async function verifyChunkCoverage(emailId: string, report: ValidationRep
   let modelDigest = "", model = "", embeddingContextLength = 0;
 
   for (const [index, chunk] of chunks.entries()) {
-    validateChunkIdentity(chunk, documentId);
+    validateChunkIdentity(chunk, documentId, revision);
     if (chunk.ordinal !== index + 1 || keys.has(chunk.chunkKey)) throw new Error("Duplicate key or incomplete ordinal coverage");
     keys.add(chunk.chunkKey);
     counts[chunk.type]++;
@@ -128,6 +132,20 @@ export async function verifyChunkCoverage(emailId: string, report: ValidationRep
       chartPictures.set(visual.id, pictures);
       needsReview = true;
     } else if (chunk.type === "CHART") throw new Error("Chart chunk lacks its extraction reference");
+    if (metadata.recoveryId) {
+      const item = recovered.get(metadata.recoveryId);
+      const { bodyStart: start, bodyEnd: end } = metadata;
+      if (!item || chunk.type !== "NARRATIVE" || !chunk.needsReview || chunk.sourceUnitIds.length ||
+          chunk.threadSegmentId || chunk.visualExtractionId || canonical(chunk.pageNumbers) !== canonical([item.page]) ||
+          metadata.recoveryRawSha256 !== item.rawSha256 || metadata.strategy !== "review-only-ocr-recovery" ||
+          !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start ||
+          chunk.content !== "Supplementary OCR recovery (requires review)\n" + item.text.slice(start, end)) {
+        throw new Error("Invalid supplementary OCR chunk");
+      }
+      const parts = recoveryBodies.get(item.id) ?? [];
+      parts.push({ start, end, text: item.text.slice(start, end) });
+      recoveryBodies.set(item.id, parts);
+    }
     for (const page of metadata.missingVisualPages ?? []) {
       if (chunk.type !== "PICTURE" || !expectedMissing.has(page) || !chunk.pageNumbers.includes(page)) {
         throw new Error("Invalid missing visual marker");
@@ -136,6 +154,13 @@ export async function verifyChunkCoverage(emailId: string, report: ValidationRep
       needsReview = true;
     }
     if (needsReview && !chunk.needsReview) throw new Error("Chunk suppressed source review requirements");
+  }
+  for (const item of recovered.values()) {
+    const parts = (recoveryBodies.get(item.id) ?? []).sort((a, b) => a.start - b.start);
+    if (parts[0]?.start !== 0 || parts.at(-1)?.end !== item.text.length ||
+        parts.some((part, index) => index > 0 && part.start !== parts[index - 1]?.end)) {
+      throw new Error("Incomplete supplementary OCR coverage");
+    }
   }
 
   for (const segment of segments) {
@@ -154,7 +179,7 @@ export async function verifyChunkCoverage(emailId: string, report: ValidationRep
   return {
     documentId, sourceSha256: report.sourceSha256, financialRevision: selection.revision,
     financialManifestHash: selection.manifestHash, financialRevisionHash: selection.documentFinancialHash,
-    revision: chunkingConfig.revision, algorithm: chunkingConfig.algorithm,
+    revision, algorithm: chunkingConfig.algorithm,
     embedding: { provider: chunkingConfig.provider, model, digest: modelDigest, dimensions: chunkingConfig.dimensions,
       contextLength: embeddingContextLength, prefixes: embeddingPrefixes },
     tokenizerStrategy, targetTokenBudget: chunkingConfig.maxTokens, similarityThreshold: chunkingConfig.similarityThreshold,
@@ -169,7 +194,7 @@ type ChunkManifest = Awaited<ReturnType<typeof verifyChunkCoverage>>;
 
 export async function verifyChunkManifest(emailId: string, manifest: ChunkManifest, options: { publish?: boolean; ollamaVersion?: string } = {}) {
   if (!/^[0-9a-f-]{36}$/i.test(emailId)) throw new Error("Invalid chunk manifest email identifier");
-  const directory = path.resolve(".data", "chunks", chunkingConfig.revision, emailId);
+  const directory = artifactPath("chunks", manifest.revision, emailId);
   const filename = path.join(directory, "manifest.json");
   if (options.publish) {
     await mkdir(directory, { recursive: true });

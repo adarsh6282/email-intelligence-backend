@@ -11,6 +11,8 @@ export interface ValidationIssue {
 }
 
 export interface ValidationReport {
+  chunkRevision?: string;
+  recoveryEvidence?: { id: string; page: number; rawSha256: string; text: string }[];
   documentId: string;
 
   sourceSha256: string;

@@ -3,10 +3,10 @@ import {
   GetObjectCommand,
 } from "@aws-sdk/client-s3";
 
-import { s3, S3_BUCKET } from "../config/s3";
+import { originalObjectKey, s3, S3_BUCKET } from "../config/s3";
 
 const testS3Connection = async () => {
-  const key = "originals/connection-test.txt";
+  const key = originalObjectKey("connection-test.txt");
 
   const content = "Email Intelligence S3 connection successful";
 

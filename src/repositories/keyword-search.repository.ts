@@ -51,7 +51,7 @@ export function keywordSearchSql(scope: KeywordScope, parsed: KeywordQuery, conf
         c."evidenceJson"::jsonb AS evidence
       FROM "Chunk" c JOIN "Document" d ON d.id = c."documentId" JOIN "Attachment" a ON a.id = d."attachmentId"
       WHERE a."emailId" = ${scope.emailId}::uuid AND d.id = ${scope.documentId}::uuid
-        AND c.revision = ${chunkingConfig.revision} AND d."sourceSha256" = ${scope.sourceSha256}
+        AND c.revision = ${scope.revision ?? chunkingConfig.revision} AND d."sourceSha256" = ${scope.sourceSha256}
         AND c."contentSha256" = encode(sha256(convert_to(c.content, 'UTF8')), 'hex')
         AND c."evidenceJson"::jsonb ->> 'documentSha256' = ${scope.sourceSha256}
         AND c."evidenceJson"::jsonb ->> 'financialRevision' = ${scope.financialRevision}

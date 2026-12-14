@@ -15,6 +15,7 @@ import type {
   ChunkType,
   ChunkEvidence,
 } from "../types/chunking.types";
+import type { ValidationReport } from "../types/validation.types";
 
 const hash = (value: string) =>
   createHash("sha256")
@@ -93,7 +94,8 @@ export class ChunkingService {
 
   async createChunks(
     emailId: string,
-    options: { maxPages?: number; missingVisualPages?: number[]; signal?: AbortSignal } = {},
+    options: { maxPages?: number; missingVisualPages?: number[]; signal?: AbortSignal;
+      report?: ValidationReport; primaryChunks?: ChunkInput[] } = {},
   ): Promise<ChunkInput[]> {
 
     // 1. Retrieve the document.
@@ -116,6 +118,17 @@ export class ChunkingService {
     const identity = await this.embeddingService.identity(options.signal);
 
     const chunks: ChunkInput[] = [];
+    const revision = options.report?.chunkRevision ?? chunkingConfig.revision;
+    for (const { chunkKey: _key, ...primary } of options.primaryChunks ?? []) {
+      if (primary.type === "CHART" || primary.type === "PICTURE") continue;
+      const evidence = JSON.parse(primary.evidenceJson);
+      if (primary.documentId !== document.id || evidence.model !== identity.model ||
+          evidence.modelDigest !== identity.digest || evidence.embeddingContextLength !== identity.contextLength || evidence.recoveryId) {
+        throw new Error("Primary chunk seed does not match the document and installed embedding model");
+      }
+      const record = { ...primary, ordinal: chunks.length + 1, revision };
+      chunks.push({ ...record, chunkKey: chunkKey(record) });
+    }
 
     // 2. Retrieve normalized source units.
 
@@ -258,7 +271,7 @@ export class ChunkingService {
         const record = {
           documentId: document.id,
 
-          revision: chunkingConfig.revision,
+          revision,
 
           type,
           content,
@@ -304,6 +317,7 @@ export class ChunkingService {
     const orderedUnits = units
       .filter(unit => inScope(unit.pageNumbers))
       .filter((unit) => unit.type !== "TABLE_CELL")
+      .filter(unit => !options.primaryChunks || unit.type === "PICTURE")
       .sort(
         (a, b) =>
           (a.pageNumbers[0] ?? Number.MAX_SAFE_INTEGER) -
@@ -946,7 +960,7 @@ export class ChunkingService {
         },
       });
 
-    for (const segment of segments) {
+    for (const segment of options.primaryChunks ? [] : segments) {
 
       await addChunk(
         "EMAIL",
@@ -988,6 +1002,12 @@ export class ChunkingService {
 
         `Email segment ${segment.ordinal} (${segment.type === "CURRENT_MESSAGE" ? "current message" : "historical content"})\n`
       );
+    }
+
+    for (const item of (options.report?.recoveryEvidence ?? []).filter(entry => inScope([entry.page]))) {
+      await addChunk("NARRATIVE", item.text, { pageNumbers: [item.page], needsReview: true,
+        metadata: { strategy: "review-only-ocr-recovery", recoveryId: item.id, recoveryRawSha256: item.rawSha256 } },
+      "Supplementary OCR recovery (requires review)\n");
     }
 
     // 11. Verify that every source unit is represented.

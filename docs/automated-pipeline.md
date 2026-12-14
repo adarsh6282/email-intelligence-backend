@@ -1,5 +1,23 @@
 # Step 32 backend pipeline
 
+Use the [isolated E2E workspace](e2e-workspace.md) to upload the original assessment EML again with a clean database and separate storage.
+
+## Complete supplemental evidence for the existing assessment
+
+Keep local Docling and Ollama available and run this from PowerShell. The command explicitly enables both optional stages for this run.
+
+```powershell
+Set-Location 'C:\Users\kpada\OneDrive\Documents\email-to-answer\server'
+$env:EMAIL_WORKSPACE_PROFILE = 'existing'
+npx.cmd ts-node src/scripts/resume-supplemental-evidence.ts 06851e74-35aa-4014-903f-b320097b55f8 --expected-pages 254 --expected-batches 51 --max-visual-pages 72 --max-recovery-pages 8
+```
+
+The command accepts a READY job and verifies the existing batches, Financial V6, primary chunk manifest, and original embedding manifest. It then runs Granite Vision only on picture pages without a verified completion. OCR recovery uses one zero-additional-rotation, contrast-enhanced variant per eligible page and applies the configured renderer cap. The resumed output keeps eligible, source-validated OCR alternatives as review-only retrieval material. Attempts with weak or unverifiable output remain flagged, as do the original quality warnings. Chart rows remain review evidence.
+
+The command reuses the primary narrative, table, and email chunks and copies their verified vectors when the content and model match. It builds a separate index for updated picture references, chart rows, and accepted OCR alternatives. After full read-back, it publishes the validation report and marks the same job READY in one database transaction. The active index revision changes cache identity. Older answers remain available in history.
+
+An interrupted run leaves the job at INDEXING with a supplemental checkpoint. Rerun the same command to reuse completed attempts and resume indexing. Start the current API code if an older server is running, then refresh **Processing status**.
+
 The worker advances from clean, versioned storage through PDF inspection, extraction, normalization, quality, configured visuals and recovery, Financial V6, thread reconstruction, validation, chunks, embeddings, and committed index verification. A verified index is required for `READY`. Review flags and calculation restrictions stay in effect.
 
 The worker and explicit resume command share a per-email PostgreSQL lease. PgBoss retries interrupted work with a bounded retry policy and heartbeat. A conflicting committed hash, scope, or revision blocks readiness. Existing V6 manifests retain their original verification algorithm. New V6 manifests identify the primary-source algorithm, which derives its input in memory from that document's normalized cells. A verified document with no data cells can have an empty financial revision.
@@ -96,7 +114,7 @@ All routes require an explicitly configured bearer token and a loopback connecti
 | Route under `/api/emails` | Request | Response |
 | --- | --- | --- |
 | `POST /upload` | Multipart field `file` with an EML | 202, `{ success, data: { emailId, fileId, jobId, status, sha256 } }` |
-| `GET /?limit=20&offset=0` | Optional pagination | `{ success, data: { emails, nextOffset } }` |
+| `GET /?limit=20&offset=0` | Optional pagination | `{ success, data: { emails, nextOffset, maxUploadBytes } }` |
 | `GET /:emailId` | Email UUID | `{ success, data: EmailDetails }` |
 | `GET /:emailId/status` | Email UUID | `{ success, data: ProcessingProgress }` |
 | `POST /:emailId/ask` | JSON `{ question }` | `AnswerResponse` |

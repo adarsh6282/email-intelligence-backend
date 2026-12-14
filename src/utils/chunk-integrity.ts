@@ -7,9 +7,9 @@ export function chunkKey(record: Omit<ChunkInput, "chunkKey">) {
   return sha256(canonical(record));
 }
 
-export function validateChunkIdentity(chunk: ChunkInput, documentId: string) {
+export function validateChunkIdentity(chunk: ChunkInput, documentId: string, revision: string = chunkingConfig.revision) {
   const { chunkKey: key, ...record } = chunk;
-  if (chunk.documentId !== documentId || chunk.revision !== chunkingConfig.revision ||
+  if (chunk.documentId !== documentId || chunk.revision !== revision ||
       !chunk.content.trim() || chunk.contentSha256 !== sha256(chunk.content) ||
       chunk.tokenCount !== estimateTokens(chunk.content) || chunk.tokenCount > chunkingConfig.maxTokens ||
       key !== chunkKey(record)) throw new Error("Invalid Ollama chunk content, token estimate, or deterministic key");

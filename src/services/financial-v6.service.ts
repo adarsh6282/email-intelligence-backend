@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { link, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { artifactPath } from "../config/workspace-profile";
 import { prisma } from "../config/database";
 import type { Prisma } from "../generated/prisma/client";
 import { FinancialV6Repository, financialScope, verifyImmutableRevision } from "../repositories/financial-v6.repository";
@@ -204,7 +205,7 @@ async function prepare(db: Prisma.TransactionClient, emailId: string, fromSource
 
 function manifestPath(emailId: string) {
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(emailId)) throw new Error("Invalid email UUID");
-  return path.resolve(".data", "financial-v6", emailId, "manifest.json");
+  return artifactPath("financial-v6", emailId, "manifest.json");
 }
 
 type FinancialV6Manifest = Awaited<ReturnType<typeof prepare>>["manifest"];

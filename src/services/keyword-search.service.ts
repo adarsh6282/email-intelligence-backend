@@ -7,6 +7,7 @@ import { parseKeywordQuery, type TextSearchConfig } from "../utils/keyword-query
 import type { NumericSourceUnit } from "../utils/numeric-evidence";
 import { verifyChunkCoverage, verifyChunkManifest } from "./chunk-verification.service";
 import { ValidationService } from "./validation.service";
+import { supplementalCheckpoint } from "../config/chunking";
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -44,13 +45,15 @@ export class KeywordSearchService {
   async prepare(scope: EmbeddingScope) {
     if (!uuid.test(scope.emailId) || !uuid.test(scope.documentId)) throw new Error("Invalid keyword search scope");
     const authorized = await prisma.document.findFirst({
-      where: { id: scope.documentId, attachment: { emailId: scope.emailId } }, select: { id: true },
+      where: { id: scope.documentId, attachment: { emailId: scope.emailId } },
+      select: { id: true, attachment: { select: { email: { select: { job: { select: { error: true } } } } } } },
     });
     if (!authorized) return null;
+    if (authorized.attachment?.email.job?.error === supplementalCheckpoint) throw new Error("Supplemental evidence is being prepared");
     const report = await new ValidationService().validateDocument(scope.emailId);
     if (report.documentId !== scope.documentId || !report.retrievalEligible || !report.financialRevision ||
         !report.financialRevisionHash || !report.financialManifestHash) throw new Error("Document validation blocks keyword retrieval");
-    const committed = await new ChunkRepository().readCommittedRows(scope.documentId);
+    const committed = await new ChunkRepository().readCommittedRows(scope.documentId, report.chunkRevision);
     const ids = new Map(committed.map(chunk => [chunk.chunkKey, chunk.id]));
     const chunks = committed.map(({ id: _id, createdAt: _createdAt, ...chunk }) => chunk);
     const sources = new Map<string, NumericSourceUnit>();
@@ -61,7 +64,7 @@ export class KeywordSearchService {
     });
     await verifyChunkManifest(scope.emailId, manifest);
     const verified = verifiedEvidenceMap(chunks);
-    const checked: KeywordScope = { ...scope, sourceSha256: report.sourceSha256, financialRevision: report.financialRevision,
+    const checked: KeywordScope = { ...scope, revision: manifest.revision, sourceSha256: report.sourceSha256, financialRevision: report.financialRevision,
       financialRevisionHash: report.financialRevisionHash, financialManifestHash: report.financialManifestHash };
     const assertEvidence = (hit: EvidenceHit & { chunkId: string; documentId: string; revision: string }) => {
       if (hit.documentId !== scope.documentId || hit.revision !== manifest.revision || ids.get(hit.chunkKey) !== hit.chunkId) {

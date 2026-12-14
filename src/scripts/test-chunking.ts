@@ -19,22 +19,23 @@ async function main() {
   if (!report.retrievalEligible) throw new Error("Document validation blocks Ollama chunk generation or verification");
   const repository = new ChunkRepository();
   if (values["verify-only"]) {
-    const verified = await verifyChunkCoverage(emailId, report, await repository.readCommitted(report.documentId));
+    const verified = await verifyChunkCoverage(emailId, report, await repository.readCommitted(report.documentId, report.chunkRevision));
     console.log(JSON.stringify({ ...verified, ...await verifyChunkManifest(emailId, verified),
       mode: "verify-only", wallMs: Math.round(performance.now() - start) }, null, 2));
     return;
   }
+  if (report.chunkRevision && !values.preview) throw new Error("Use --verify-only for the active supplemental revision");
 
   const embedding = new EmbeddingService();
   const identity = await embedding.identity();
   const { version } = await embedding.client.version();
   const chunking = new ChunkingService(embedding);
   const maxPages = values.preview ? 8 : undefined;
-  const chunks = await chunking.createChunks(emailId, { maxPages, missingVisualPages: missingVisualPages(report) });
+  const chunks = await chunking.createChunks(emailId, { maxPages, missingVisualPages: missingVisualPages(report), report });
   const installed = (await embedding.client.tags()).models.find(model => model.name === identity.model);
   if (installed?.digest.replace(/^sha256:/, "") !== identity.digest) throw new Error("Embedding digest changed during chunking");
   if (values.preview) {
-    console.log(JSON.stringify({ mode: "bounded-preview", physicalPages: maxPages, revision: chunkingConfig.revision,
+    console.log(JSON.stringify({ mode: "bounded-preview", physicalPages: maxPages, revision: report.chunkRevision ?? chunkingConfig.revision,
       chunks: chunks.length, maximumEstimatedTokens: Math.max(0, ...chunks.map(chunk => chunk.tokenCount)),
       reviewChunks: chunks.filter(chunk => chunk.needsReview).length,
       embedding: identity, ollama: embedding.client.stats, wallMs: Math.round(performance.now() - start) }, null, 2));

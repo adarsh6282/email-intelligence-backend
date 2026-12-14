@@ -28,12 +28,13 @@ const maxSizeMB = Number(
 if (!Number.isFinite(maxSizeMB) || maxSizeMB <= 0) {
   throw new Error("Invalid MAX_UPLOAD_SIZE_MB");
 }
+export const maxUploadBytes = maxSizeMB * 1024 * 1024;
 
 export const upload = multer({
   storage,
 
   limits: {
-    fileSize: maxSizeMB * 1024 * 1024,
+    fileSize: maxUploadBytes,
     files: 1,
     fields: 0,
     parts: 2,
